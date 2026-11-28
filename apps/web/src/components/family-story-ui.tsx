@@ -129,10 +129,35 @@ export function SourcesNote({ title = "Sources and limits", children, testId = "
 }
 
 /** A two-way switch between pages (Story vs Real, Pretend credits vs Paper dollars). */
-export function Segmented({ label, items, testId }: {
-  label: string; testId?: string;
-  items: readonly { href: string; label: string; active: boolean; reality?: Reality }[];
+export function Segmented({ label, items, testId, tiles = false }: {
+  label: string; testId?: string; tiles?: boolean;
+  items: readonly { href: string; label: string; active: boolean; reality?: Reality; caption?: string; art?: ReactNode }[];
 }) {
+  if (tiles) {
+    // Illustrated entry tiles (issue #135): the caption and art are decorative,
+    // so each link's accessible name stays exactly its label.
+    return (
+      <nav aria-label={label} data-testid={testId}>
+        <ul className="grid grid-cols-2 gap-2 sm:gap-3">
+          {items.map(item => (
+            <li key={item.href}>
+              <Link href={item.href} aria-current={item.active ? "page" : undefined}
+                className={`group flex min-h-[64px] items-center gap-3 rounded-[20px] border-2 p-2 pr-3 transition-colors sm:p-2.5 ${item.active ? "border-family-action bg-surface shadow-[0_10px_24px_-16px_rgba(89,54,199,.6)]" : "border-line-soft bg-surface/70 hover:border-family-action/40 hover:bg-surface"}`}>
+                {item.art ? <span aria-hidden className="hidden h-12 w-16 shrink-0 overflow-hidden rounded-[14px] sm:block">{item.art}</span> : null}
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-[15px] font-extrabold leading-5 text-navy-strong">
+                    {item.reality ? <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${item.reality === "real" ? "bg-blue-strong" : "bg-yellow"}`}/> : null}
+                    {item.label}
+                  </span>
+                  {item.caption ? <span aria-hidden className="mt-0.5 block text-[12px] font-semibold leading-4 text-ink-2">{item.caption}</span> : null}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    );
+  }
   return (
     <nav aria-label={label} data-testid={testId}>
       <ul className="grid grid-cols-2 gap-1 rounded-full border border-line-soft bg-surface-soft p-1">
@@ -271,5 +296,33 @@ export function Term({ word, definition, testId }: { word: string; definition: s
         </span>
       ) : <span id={id} hidden/>}
     </>
+  );
+}
+
+/**
+ * The illustrated page banner (issue #135): the Home hero's language for
+ * every destination. "violet" for the Child's world, "calm" (soft lavender
+ * and mint, ink text) for the Parent. The scene is decorative.
+ */
+export function SceneBanner({ kicker: kick, title, subtitle, tag, scene, tone = "violet", testId, titleId }: {
+  kicker?: ReactNode; title: ReactNode; subtitle?: ReactNode; tag?: ReactNode; scene: ReactNode;
+  tone?: "violet" | "calm"; testId?: string; titleId?: string;
+}) {
+  const calm = tone === "calm";
+  return (
+    <section data-testid={testId} aria-labelledby={titleId}
+      className={`relative isolate overflow-hidden rounded-[28px] ${calm ? "border border-family-action/10 bg-[linear-gradient(165deg,#faf7ff_0%,#eee8fc_55%,#e3f4ea_100%)] text-navy-strong" : "bg-[linear-gradient(170deg,#4a2bab_0%,#5936c7_38%,#8a6ee6_72%,#c7b8f5_100%)] text-white"}`}>
+      <div aria-hidden className="pointer-events-none absolute bottom-0 right-0 -z-10 h-[96px] w-full overflow-hidden sm:h-[92%] sm:w-[56%] sm:[mask-image:linear-gradient(90deg,transparent,#000_22%)] lg:w-[54%]">{scene}</div>
+      <div className="px-5 pb-[100px] pt-4 sm:max-w-[48%] sm:px-7 sm:py-7 lg:px-9 lg:py-8">
+        {kick || tag ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {kick ? <p className={`${kicker} ${calm ? "text-family-action" : "text-white/90"}`}>{kick}</p> : null}
+            {tag}
+          </div>
+        ) : null}
+        <h1 id={titleId} className={`mt-1.5 font-display text-[28px] leading-[1.1] sm:text-[34px] lg:text-[38px] ${calm ? "" : "[text-shadow:0_2px_12px_rgba(42,20,120,.45)]"}`}>{title}</h1>
+        {subtitle ? <p className={`mt-2 max-w-[44ch] text-[15px] font-semibold leading-6 ${calm ? "text-navy" : "text-white/90"}`}>{subtitle}</p> : null}
+      </div>
+    </section>
   );
 }

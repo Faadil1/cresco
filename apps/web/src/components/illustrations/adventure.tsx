@@ -9,7 +9,7 @@
  * haze between layers and small details (flowers, pebbles, ripples, birds).
  * Gradient ids are made unique per instance with useId.
  */
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import { a11y } from "./palette";
 
 /** Adventure palette (kept beside the CSS tokens in globals.css). */
@@ -49,12 +49,12 @@ export const A = {
 type ArtProps = { className?: string; title?: string };
 
 /** Unique, CSS-safe id prefix for gradients inside one SVG instance. */
-function useUid() {
+export function useUid() {
   return "a" + useId().replace(/[^a-zA-Z0-9]/g, "");
 }
 
 /** A pine with a lit side and a shadow side on each tier. */
-function Pine({ x, y, s = 1, dark = false }: { x: number; y: number; s?: number; dark?: boolean }) {
+export function Pine({ x, y, s = 1, dark = false }: { x: number; y: number; s?: number; dark?: boolean }) {
   const lit = dark ? "#1d7a55" : "#2a9466";
   const shade = dark ? "#0b5139" : "#11704c";
   return (
@@ -73,7 +73,7 @@ function Pine({ x, y, s = 1, dark = false }: { x: number; y: number; s?: number;
 }
 
 /** A round broadleaf tree: three canopy masses, a rim light and a ground shadow. */
-function RoundTree({ x, y, s = 1, tone = "green" }: { x: number; y: number; s?: number; tone?: "green" | "autumn" }) {
+export function RoundTree({ x, y, s = 1, tone = "green" }: { x: number; y: number; s?: number; tone?: "green" | "autumn" }) {
   const [lit, mid, shade] = tone === "autumn" ? ["#f4b860", "#e59a45", "#c27632"] : ["#6fcf94", "#36a86e", "#1b7f52"];
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
@@ -90,7 +90,7 @@ function RoundTree({ x, y, s = 1, tone = "green" }: { x: number; y: number; s?: 
   );
 }
 
-function Bush({ x, y, s = 1, berries = false }: { x: number; y: number; s?: number; berries?: boolean }) {
+export function Bush({ x, y, s = 1, berries = false }: { x: number; y: number; s?: number; berries?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <ellipse cx="0" cy="2" rx="16" ry="3" fill="#0b3b2b" opacity=".15"/>
@@ -101,7 +101,7 @@ function Bush({ x, y, s = 1, berries = false }: { x: number; y: number; s?: numb
   );
 }
 
-function Rock({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+export function Rock({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M-12 0 Q-12 -9 -3 -11 Q8 -12 12 -3 Q13 0 12 0 Z" fill="#9c95b8"/>
@@ -111,7 +111,7 @@ function Rock({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   );
 }
 
-function Flowers({ points }: { points: readonly (readonly [number, number, string])[] }) {
+export function Flowers({ points }: { points: readonly (readonly [number, number, string])[] }) {
   return (
     <g>
       {points.map(([x, y, c], i) => (
@@ -126,7 +126,7 @@ function Flowers({ points }: { points: readonly (readonly [number, number, strin
   );
 }
 
-function GrassTufts({ points, color = "#2f9e6b" }: { points: readonly (readonly [number, number])[]; color?: string }) {
+export function GrassTufts({ points, color = "#2f9e6b" }: { points: readonly (readonly [number, number])[]; color?: string }) {
   return (
     <g stroke={color} strokeWidth="1.4" strokeLinecap="round" fill="none" opacity=".75">
       {points.map(([x, y], i) => <path key={i} d={`M${x} ${y} l-2 -6 M${x + 2} ${y} l0 -8 M${x + 4} ${y} l2 -6`}/>)}
@@ -134,7 +134,7 @@ function GrassTufts({ points, color = "#2f9e6b" }: { points: readonly (readonly 
   );
 }
 
-function Cloud({ x, y, s = 1, opacity = 0.9 }: { x: number; y: number; s?: number; opacity?: number }) {
+export function Cloud({ x, y, s = 1, opacity = 0.9 }: { x: number; y: number; s?: number; opacity?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={opacity}>
       <ellipse cx="0" cy="6" rx="34" ry="7" fill="#d8cdf7" opacity=".5"/>
@@ -144,7 +144,7 @@ function Cloud({ x, y, s = 1, opacity = 0.9 }: { x: number; y: number; s?: numbe
   );
 }
 
-function Birds({ x, y, color = "#fff" }: { x: number; y: number; color?: string }) {
+export function Birds({ x, y, color = "#fff" }: { x: number; y: number; color?: string }) {
   return (
     <g transform={`translate(${x} ${y})`} stroke={color} strokeWidth="1.8" strokeLinecap="round" fill="none" opacity=".85">
       <path d="M0 0 q4 -4 8 0 q4 -4 8 0"/><path d="M18 -10 q3 -3 6 0 q3 -3 6 0"/><path d="M-12 -14 q2.5 -2.5 5 0 q2.5 -2.5 5 0"/>
@@ -156,10 +156,10 @@ function Birds({ x, y, color = "#fff" }: { x: number; y: number; color?: string 
  * The young explorer: age-neutral, curious and cheerful, with a well-used
  * backpack and a rolled blanket for the journey, one hand waving.
  */
-export function ExplorerKid({ className, title, ground = false }: ArtProps & { ground?: boolean }) {
+export function ExplorerKid({ className, title, ground = false, style }: ArtProps & { ground?: boolean; style?: CSSProperties }) {
   const u = useUid();
   return (
-    <svg viewBox="0 0 120 200" overflow="visible" className={className} {...a11y(title)}>
+    <svg viewBox="0 0 120 200" overflow="visible" className={className} style={style} {...a11y(title)}>
       <defs>
         <linearGradient id={`${u}-shirt`} x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#3fb57a"/><stop offset="1" stopColor="#1d8457"/></linearGradient>
         <linearGradient id={`${u}-pack`} x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#f6a06c"/><stop offset="1" stopColor="#d9693a"/></linearGradient>
