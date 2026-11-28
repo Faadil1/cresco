@@ -10,6 +10,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { CheckCircle2, Lightbulb, RotateCcw } from "lucide-react";
+import { CardMeadow } from "@/components/illustrations/adventure-scenes";
 import { LessonIllustration } from "@/components/illustrations/scenes";
 import { ResultCard, panel, primaryBtn, secondaryBtn } from "@/components/family-story-ui";
 import type { LearningModule } from "@/lib/family-public-practice";
@@ -203,10 +204,10 @@ export function InteractiveLessonBody({ lesson, interactive, goal, done, onCompl
   const isCheck = beat.kind === "check";
   if (done && isCheck) return <div className="mx-auto w-full max-w-[720px]">{doneView}</div>;
   return (
-    <div className="flex flex-1 flex-col" data-testid="lesson-interactive">
+    <div className="flex flex-col" data-testid="lesson-interactive">
       <div className="flex items-center gap-3">
         <div className="flex flex-1 gap-1.5" role="progressbar" aria-label="Lesson steps" aria-valuemin={1} aria-valuemax={beats.length} aria-valuenow={step + 1}>
-          {beats.map((b, i) => <span key={b.id} className={`h-2 flex-1 rounded-full ${i <= step ? "bg-green-strong" : "bg-line"}`}/>)}
+          {beats.map((b, i) => <span key={b.id} className={`h-2.5 flex-1 rounded-full ${i < step ? "bg-green-strong" : i === step ? "bg-family-action" : "bg-line"}`}/>)}
         </div>
         <span className="shrink-0 text-[13px] font-bold text-navy-strong">{isCheck ? "Quick check" : `${step + 1} of ${beats.length - 1}`}</span>
       </div>
@@ -217,7 +218,8 @@ export function InteractiveLessonBody({ lesson, interactive, goal, done, onCompl
         </div>
       ) : null}
       {/* Wide screens: the activity plus a context panel (picture, aim, goal, full lesson). */}
-      <div className="mt-3 grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+      <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <div className="min-w-0">
         <article className={`${panel} min-w-0 overflow-hidden !p-0`}>
         {beat.kind === "decide" ? <LessonIllustration kind={lesson.illustration ?? "piggy"} title={`${lesson.title} illustration`} className="block h-auto max-h-[160px] w-full lg:hidden"/> : null}
         <div className="p-4 md:p-6">
@@ -228,9 +230,20 @@ export function InteractiveLessonBody({ lesson, interactive, goal, done, onCompl
           {beat.kind === "check" ? <CheckBeatView beat={beat} lesson={lesson} answer={answer} onAnswer={setAnswer}/> : null}
         </div>
       </article>
+      {/* Phones: pinned to the bottom. Desktop: right under the activity, no empty gap (issue #135). */}
+      <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex items-center gap-3 bg-gradient-to-t from-bg via-bg to-bg/0 px-4 pb-3 pt-4 lg:static lg:mx-0 lg:mt-3 lg:bg-none lg:p-0" data-testid="lesson-nav">
+        <button type="button" className={`${secondaryBtn} !px-4`} disabled={step === 0} onClick={() => setStep(step - 1)}>Back</button>
+        {isCheck
+          ? <button type="button" className={`flex-1 ${primaryBtn}`} disabled={!complete} onClick={onComplete}>Complete lesson</button>
+          : <button type="button" className={`flex-1 ${primaryBtn}`} disabled={!complete} onClick={() => setStep(step + 1)}>{beats[step + 1]?.kind === "check" ? "Quick check" : "Next idea"}</button>}
+      </div>
+        </div>
         <aside className="space-y-3 lg:sticky lg:top-4" aria-label="About this lesson">
-          <div className="hidden overflow-hidden rounded-[20px] border border-line-soft bg-surface lg:block" data-testid="lesson-context">
-            <LessonIllustration kind={lesson.illustration ?? "piggy"} title={`${lesson.title} illustration`} className="block h-auto max-h-[170px] w-full bg-surface-soft"/>
+          <div className="hidden overflow-hidden rounded-[22px] border border-line-soft bg-surface shadow-[var(--cresco-shadow-card)] lg:block" data-testid="lesson-context">
+            <div className="relative grid h-[150px] place-items-center overflow-hidden">
+              <CardMeadow className="absolute inset-0 h-full w-full"/>
+              <LessonIllustration kind={lesson.illustration ?? "piggy"} title={`${lesson.title} illustration`} className="relative block h-[120px] w-auto"/>
+            </div>
             <div className="space-y-2 p-4">
               {interactive.objective ? <p className="text-[14px] leading-6 text-navy"><strong className="block text-[12px] font-extrabold uppercase tracking-[0.08em] text-green-strong">In this lesson you will</strong>{interactive.objective}</p> : null}
               {note ? <p data-testid="goal-note-side" className="rounded-[12px] bg-yellow-soft px-3 py-2 text-[14px] leading-6 text-navy-strong"><strong>For your {goal.label.toLowerCase()}: </strong>{note.replace(/^For your [^:]+:\s*/, "")}</p> : null}
@@ -252,12 +265,6 @@ export function InteractiveLessonBody({ lesson, interactive, goal, done, onCompl
           </details>
         ) : null}
         </aside>
-      </div>
-      <div className="sticky bottom-0 z-10 -mx-4 mt-4 flex items-center gap-3 bg-gradient-to-t from-bg via-bg to-bg/0 px-4 pb-3 pt-4">
-        <button type="button" className={`${secondaryBtn} !px-4`} disabled={step === 0} onClick={() => setStep(step - 1)}>Back</button>
-        {isCheck
-          ? <button type="button" className={`flex-1 ${primaryBtn}`} disabled={!complete} onClick={onComplete}>Complete lesson</button>
-          : <button type="button" className={`flex-1 ${primaryBtn}`} disabled={!complete} onClick={() => setStep(step + 1)}>{beats[step + 1]?.kind === "check" ? "Quick check" : "Next idea"}</button>}
       </div>
     </div>
   );

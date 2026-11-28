@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Check, CheckCircle2, ExternalLink, Play } from "lucide-react";
 import { LessonIllustration } from "@/components/illustrations/scenes";
-import { ChapterEmblem, ChapterLandscape, MountainScene, type ChapterScene } from "@/components/illustrations/adventure";
+import { ChapterEmblem, ChapterLandscape, ExplorerKid, MountainScene, type ChapterScene } from "@/components/illustrations/adventure";
 import { GoalJar } from "@/components/family-story-home";
 import { useFamilyStory } from "@/components/family-story-provider";
 import { LESSON_ACTIVITIES } from "@/lib/family-learning-depth";
@@ -53,6 +53,12 @@ export function LearnChapter() {
     return { ...chapter, items, done: items.filter(item => done.includes(item.id)).length, scene: CHAPTER_SCENE[chapter.id] ?? "meadow" };
   });
   const order = chapters.flatMap(chapter => chapter.items.map(item => item.id));
+  // Personalised order (issue #135): the next lesson follows the goal's path, which can sit in
+  // another chapter than the trail order suggests. Say where it is and why.
+  const nextChapterIndex = next ? chapters.findIndex(chapter => chapter.items.some(item => item.id === next.id)) : -1;
+  const nextChapter = nextChapterIndex >= 0 ? chapters[nextChapterIndex] : undefined;
+  const earlierOpen = nextChapterIndex > 0 && chapters.slice(0, nextChapterIndex).some(chapter => chapter.done < chapter.items.length);
+  const pathStep = next ? path.findIndex(item => item.id === next.id) + 1 : 0;
   return (
     <div className="space-y-5 pt-1 md:pt-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -75,12 +81,22 @@ export function LearnChapter() {
           {next ? (
             <section className="family-card overflow-hidden border border-family-action/15 max-lg:grid max-lg:grid-cols-[120px_1fr] sm:max-lg:grid-cols-[180px_1fr]" aria-labelledby="up-next-title" data-testid="learn-up-next-card">
               <div className="relative h-full min-h-[150px] overflow-hidden bg-[linear-gradient(170deg,#5936c7,#8a6ee6_70%,#c7b8f5)] lg:h-[150px]">
-                <MountainScene className="absolute inset-0 h-full w-full"/>
+                <MountainScene className="absolute inset-0 h-full w-full max-lg:hidden"/>
+                <ExplorerKid ground className="absolute bottom-3 left-1/2 h-[104px] w-[62px] -translate-x-1/2 lg:hidden"/>
               </div>
               <div className="p-4 lg:p-5">
                 <p className="text-[12px] font-extrabold uppercase tracking-wider text-family-action">Up next · {next.minutes} min</p>
                 <h2 id="up-next-title" className="mt-1 font-display text-[20px] leading-6 text-navy-strong">{next.title}</h2>
                 <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-ink-2">{next.concept}</p>
+                {nextChapter ? (
+                  <p className="mt-2 rounded-[12px] bg-lavender-soft px-3 py-2 text-[13px] leading-5 text-navy-strong" data-testid="learn-next-why">
+                    <strong>Chapter {nextChapterIndex + 1} · {nextChapter.title}.</strong>{" "}
+                    {earlierOpen
+                      ? `Picked for your ${goal.label.toLowerCase()}: it is stop ${pathStep} of your path, even though earlier chapters still have open lessons. Any stop is open if you prefer another.`
+                      : `Stop ${pathStep} of your path for your ${goal.label.toLowerCase()}.`}
+                    {" "}<a href={`#stop-${next.id}`} className="font-bold text-family-action underline underline-offset-4">Show it on the trail</a>
+                  </p>
+                ) : null}
                 <Link href={`/try/learn/${next.id}`} className={`mt-3 w-full ${primaryBtn} !min-h-11 !px-4`} data-testid="learn-up-next">
                   {done.length ? "Continue" : "Start"}<ArrowRight aria-hidden className="size-4"/>
                 </Link>
@@ -128,6 +144,7 @@ export function LearnChapter() {
                   <h3 id={`chapter-${chapter.id}`} className="font-display text-[19px] leading-6 text-navy-strong">{chapter.title}</h3>
                   <p className="text-[13px] leading-5 text-ink-2">{chapter.blurb}</p>
                   <span className="mt-1.5 inline-block rounded-full bg-green-soft px-2.5 py-0.5 text-[12px] font-extrabold text-green-strong" data-testid={`learn-chapter-${chapter.id}-done`}>{chapter.done} of {chapter.items.length} done</span>
+                  {n === nextChapterIndex ? <span className="ml-1.5 mt-1.5 inline-block rounded-full bg-family-action px-2.5 py-0.5 text-[12px] font-extrabold text-white">Your next stop is here</span> : null}
                 </div>
               </header>
               <ol aria-label={`${chapter.title} lessons`} className="relative px-3 pb-5 pt-4 [--reserve:236px] sm:px-6 sm:[--reserve:330px]">
@@ -137,7 +154,7 @@ export function LearnChapter() {
                   const x = TRAIL_X[i % TRAIL_X.length];
                   const stop = order.indexOf(lesson.id) + 1;
                   return (
-                    <li key={lesson.id} className="relative h-[88px]">
+                    <li key={lesson.id} id={`stop-${lesson.id}`} className="relative h-[88px] scroll-mt-28">
                       {i < chapter.items.length - 1 ? <TrailSegment from={x} to={TRAIL_X[(i + 1) % TRAIL_X.length]}/> : null}
                       <div className="absolute inset-y-0" style={{ left: `calc(${x} * (100% - var(--reserve)))` }}>
                         <Link href={`/try/learn/${lesson.id}`} aria-current={isNext ? "step" : undefined} data-testid={`learn-lesson-${lesson.id}`}
@@ -190,6 +207,9 @@ export function LessonReader({ id }: { id: string }) {
   const correct = answer === lesson.answer;
   const complete = () => dispatch({ type: "practice", action: { type: "complete", role: parent ? "parent" : "child", lessonId: lesson.id } });
   // Interactive lessons (issues #130, #132): activities then a check, same completion action.
+  const lessonChapterIndex = LESSON_CHAPTERS.findIndex(chapter => chapter.lessons.includes(lesson.id));
+  const lessonChapter = lessonChapterIndex >= 0 ? LESSON_CHAPTERS[lessonChapterIndex] : undefined;
+  const lessonScene: ChapterScene = CHAPTER_SCENE[lessonChapter?.id ?? "money"] ?? "meadow";
   const interactive = parent ? null : interactiveLessonFor(lesson.id, { label: goal.label, target: goal.target, saved: story.practice.saved });
   const doneView = (
           <article className={`${panel} text-center`} data-testid="lesson-done">
@@ -222,10 +242,16 @@ export function LessonReader({ id }: { id: string }) {
   );
   if (interactive) {
     return (
-      <div className="flex min-h-[calc(100dvh-170px)] flex-col">
-        <header className="mb-3">
-          <p className="cresco-section-kicker">Lesson {index + 1} · {lesson.minutes} min · Interactive</p>
-          <h1 className="mt-1 font-display text-[clamp(24px,4.4vw,34px)] leading-[1.12] text-navy-strong">{lesson.title}</h1>
+      <div className="flex flex-col">
+        <header className="relative mb-3 flex items-center gap-3 overflow-hidden rounded-[24px] border border-line-soft bg-surface p-3 pr-4 shadow-[var(--cresco-shadow-card)] sm:p-4">
+          <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-[18px] bg-[radial-gradient(circle_at_50%_40%,#ffffff,#eaf7ef)] ring-2 ring-[#ecd9ad]"><ChapterEmblem scene={lessonScene} className="h-10 w-12"/></span>
+          <div className="relative z-10 min-w-0 flex-1">
+            <p className="cresco-section-kicker text-orange-text">{lessonChapter ? `Chapter ${lessonChapterIndex + 1} · ${lessonChapter.title} · ` : ""}Lesson {index + 1} · {lesson.minutes} min · Interactive</p>
+            <h1 className="mt-0.5 font-display text-[clamp(22px,4vw,32px)] leading-[1.12] text-navy-strong">{lesson.title}</h1>
+          </div>
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[300px] md:block [mask-image:linear-gradient(90deg,transparent,#000_40%)]">
+            <ChapterLandscape scene={lessonScene} className="h-full w-full"/>
+          </div>
         </header>
         <InteractiveLessonBody lesson={lesson} interactive={interactive} goal={{ label: goal.label, target: goal.target, saved: story.practice.saved }}
           done={done} onComplete={complete} doneView={doneView} note={note}/>
