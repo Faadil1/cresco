@@ -12,6 +12,7 @@ import { EXTENDED_LESSON_ACTIVITIES } from "@/lib/family-learning-expansion";
 import { FamilyLessonLab } from "@/components/family-lesson-lab";
 import { InteractiveLessonBody } from "@/components/family-lesson-interactive";
 import { LESSON_CHAPTERS, interactiveLessonFor } from "@/lib/family-lesson-interactions";
+import { parentInteractiveLessonFor } from "@/lib/family-parent-lesson-catalogue";
 import { JourneyTrack, ResultCard, pageTitle, panel, primaryBtn, secondaryBtn } from "@/components/family-story-ui";
 import {
   PARENT_LEARNING, selectedPracticeGoal,
@@ -210,7 +211,7 @@ export function LessonReader({ id }: { id: string }) {
   const lessonChapterIndex = LESSON_CHAPTERS.findIndex(chapter => chapter.lessons.includes(lesson.id));
   const lessonChapter = lessonChapterIndex >= 0 ? LESSON_CHAPTERS[lessonChapterIndex] : undefined;
   const lessonScene: ChapterScene = CHAPTER_SCENE[lessonChapter?.id ?? "money"] ?? "meadow";
-  const interactive = parent ? null : interactiveLessonFor(lesson.id, { label: goal.label, target: goal.target, saved: story.practice.saved });
+  const interactive = parent ? parentInteractiveLessonFor(lesson.id) : interactiveLessonFor(lesson.id, { label: goal.label, target: goal.target, saved: story.practice.saved });
   const doneView = (
           <article className={`${panel} text-center`} data-testid="lesson-done">
             <CheckCircle2 aria-hidden className="mx-auto size-12 text-green-strong"/>
@@ -246,7 +247,7 @@ export function LessonReader({ id }: { id: string }) {
         <header className="relative mb-3 flex items-center gap-3 overflow-hidden rounded-[24px] border border-line-soft bg-surface p-3 pr-4 shadow-[var(--cresco-shadow-card)] sm:p-4">
           <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-[18px] bg-[radial-gradient(circle_at_50%_40%,#ffffff,#eaf7ef)] ring-2 ring-[#ecd9ad]"><ChapterEmblem scene={lessonScene} className="h-10 w-12"/></span>
           <div className="relative z-10 min-w-0 flex-1">
-            <p className="cresco-section-kicker text-orange-text">{lessonChapter ? `Chapter ${lessonChapterIndex + 1} · ${lessonChapter.title} · ` : ""}Lesson {index + 1} · {lesson.minutes} min · Interactive</p>
+            <p className="cresco-section-kicker text-orange-text">{lessonChapter ? `Chapter ${lessonChapterIndex + 1} · ${lessonChapter.title} · ` : ""}{parent ? "Parent lesson" : "Lesson"} {index + 1} · {lesson.minutes} min · Interactive</p>
             <h1 className="mt-0.5 font-display text-[clamp(22px,4vw,32px)] leading-[1.12] text-navy-strong">{lesson.title}</h1>
           </div>
           <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[300px] md:block [mask-image:linear-gradient(90deg,transparent,#000_40%)]">

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { waitForFamilyReady } from "./family-ready.mjs";
+import { waitForFamilyReady, completeInteractiveLesson } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -322,7 +322,8 @@ test("changing the Key makes an earlier request stale, and learning never change
   await page.getByRole("link", { name: /^parent home$/i }).first().click();
   await page.getByRole("link", { name: /your learning path/i }).click();
   await page.getByRole("link", { name: /understand my key/i }).click();
-  await finishLesson(page);
+  // Parent lessons are interactive since issue #136: activities, then the vetted check.
+  await completeInteractiveLesson(page);
   await expect(page.getByRole("link", { name: /back to the parent/i })).toBeVisible();
   await page.getByRole("link", { name: /back to the parent/i }).click();
   await expect(page.getByText(/decides alone up to 30 credits/i)).toBeVisible();
