@@ -6,11 +6,12 @@
  * prices, fictional credits, goal savings kept apart from practice choices.
  */
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Building2, CheckCircle2, Clock3, Receipt, XCircle } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ArrowRight, CheckCircle2, Clock3, FlaskConical, Minus, Plus, Receipt, XCircle } from "lucide-react";
+import { CardMeadow, RealCompanyArt, SavingsGardenScene } from "@/components/illustrations/adventure-scenes";
 import { useFamilyStory, useRealMarketPractice } from "@/components/family-story-provider";
 import {
-  CompanyArt, RealityTag, Segmented, SourcesNote, Stat, kicker, pageTitle, panel, primaryBtn, secondaryBtn, sectionTitle,
+  CompanyArt, RealityTag, SceneBanner, Segmented, SourcesNote, kicker, panel, primaryBtn, secondaryBtn, sectionTitle,
 } from "@/components/family-story-ui";
 import { summarizeRealMarket } from "@/lib/family-real-market-sandbox";
 import { REAL_COMPANY_RESEARCH } from "@/lib/family-real-companies";
@@ -37,20 +38,49 @@ const usd = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency
 function PortfolioHeader({ active }: { active: "pretend" | "paper" }) {
   return (
     <header className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className={pageTitle}>Portfolio</h1>
-          <p className="mt-1 text-[15px] leading-6 text-ink-2">
-            {active === "pretend" ? "What your pretend credits are doing, and what happened to each choice." : "Your separate paper portfolio of real company names, in imaginary dollars."}
-          </p>
-        </div>
-        <RealityTag kind={active === "pretend" ? "pretend" : "real"}/>
-      </div>
-      <Segmented label="Portfolio sections" testId="portfolio-sections" items={[
-        { href: "/try/portfolio", label: "Pretend credits", active: active === "pretend", reality: "pretend" },
-        { href: "/try/portfolio/paper", label: "Paper dollars", active: active === "paper", reality: "real" },
+      <SceneBanner titleId="portfolio-title" title="Portfolio" kicker={active === "pretend" ? "Pretend credits" : "Paper dollars"}
+        tag={<RealityTag kind={active === "pretend" ? "pretend" : "real"}/>} scene={<SavingsGardenScene className="h-full w-full"/>}
+        subtitle={active === "pretend" ? "What your pretend credits are doing, and what happened to each choice." : "Your separate paper portfolio of real company names, in imaginary dollars."}/>
+      <Segmented label="Portfolio sections" testId="portfolio-sections" tiles items={[
+        { href: "/try/portfolio", label: "Pretend credits", active: active === "pretend", reality: "pretend", caption: "Your 100 credits and My Key" },
+        { href: "/try/portfolio/paper", label: "Paper dollars", active: active === "paper", reality: "real", caption: "Real company names · imaginary $" },
       ]}/>
     </header>
+  );
+}
+
+/** A small allocation ring from real state. Decorative geometry, described in words for screen readers. */
+function AllocationRing({ segments, label, center }: { segments: readonly { value: number; color: string }[]; label: string; center: ReactNode }) {
+  const total = segments.reduce((sum, seg) => sum + Math.max(0, seg.value), 0);
+  const r = 42, c = 2 * Math.PI * r;
+  let offset = 0;
+  return (
+    <div className="relative grid size-[132px] shrink-0 place-items-center">
+      <svg viewBox="0 0 108 108" role="img" aria-label={label} className="absolute inset-0 size-full -rotate-90">
+        <circle cx="54" cy="54" r={r} fill="none" stroke="#f1e8d6" strokeWidth="14"/>
+        {total > 0 ? segments.map((seg, i) => {
+          const len = c * Math.max(0, seg.value) / total;
+          const el = <circle key={i} cx="54" cy="54" r={r} fill="none" stroke={seg.color} strokeWidth="14" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-offset}/>;
+          offset += len;
+          return el;
+        }) : null}
+      </svg>
+      <div aria-hidden className="relative text-center leading-tight">{center}</div>
+    </div>
+  );
+}
+
+function Legend({ items }: { items: readonly { label: string; value: ReactNode; color: string }[] }) {
+  return (
+    <ul className="grid gap-2 text-[14px]">
+      {items.map(item => (
+        <li key={item.label} className="flex items-center gap-2">
+          <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: item.color }}/>
+          <span className="min-w-0 flex-1 text-ink-2">{item.label}</span>
+          <span className="font-extrabold text-navy-strong">{item.value}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -83,20 +113,21 @@ export function PortfolioScreen() {
     <div className="space-y-5" data-testid="portfolio-screen">
       <PortfolioHeader active="pretend"/>
 
-      <section className={panel} aria-label="Practice summary" data-testid="portfolio-summary">
-        <h2 className={sectionTitle}>My 100 pretend credits</h2>
-        <div className="mt-3" data-testid="portfolio-allocation">
-          <div className="flex h-4 overflow-hidden rounded-full bg-surface-soft" role="img"
-            aria-label={`${p.saved} saved, ${p.spent} invested in practice, ${free} available out of 100 pretend credits`}>
-            <span className="bg-green-strong" style={{ width: `${p.saved}%` }}/>
-            <span className="bg-yellow" style={{ width: `${p.spent}%` }}/>
-          </div>
+      <section className={`${panel} grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center`} aria-label="Practice summary" data-testid="portfolio-summary">
+        <div data-testid="portfolio-allocation" className="flex justify-center">
+          <AllocationRing label={`${p.saved} saved, ${p.spent} invested in practice, ${free} available out of 100 pretend credits`}
+            segments={[{ value: p.saved, color: "#147b56" }, { value: p.spent, color: "#f6c76a" }, { value: free, color: "#b9a8f0" }]}
+            center={<><span className="block font-display text-[26px] text-navy-strong">100</span><span className="block text-[12px] font-bold text-ink-2">pretend credits</span></>}/>
         </div>
-        <dl className="mt-3 grid grid-cols-3 gap-2">
-          <Stat label={`Saved for ${goal.label.toLowerCase()}`} value={<>{p.saved}<span className="text-[14px] font-semibold text-ink-2">/{goal.target}</span></>} hint="Never moves with prices"/>
-          <Stat label="In practice choices" value={<span data-testid="portfolio-spent">{p.spent}</span>} hint={`${held.length} holding${held.length === 1 ? "" : "s"}`}/>
-          <Stat label="Free to use" value={<span data-testid="portfolio-available">{free}</span>} hint={`Key: ${p.key.maxPerAction} a choice`}/>
-        </dl>
+        <div className="min-w-0">
+          <p className="text-[13px] font-bold text-ink-2">My pretend credits</p>
+          <h2 className="font-display text-[26px] leading-8 text-navy-strong">100 credits, three jobs</h2>
+          <div className="mt-3"><Legend items={[
+            { label: `Saved for ${goal.label.toLowerCase()} (never moves with prices)`, value: <>{p.saved}<span className="text-[13px] font-semibold text-ink-2">/{goal.target}</span></>, color: "#147b56" },
+            { label: `In practice choices · ${held.length} holding${held.length === 1 ? "" : "s"}`, value: <span data-testid="portfolio-spent">{p.spent}</span>, color: "#f6c76a" },
+            { label: `Free to use · Key: ${p.key.maxPerAction} a choice`, value: <span data-testid="portfolio-available">{free}</span>, color: "#b9a8f0" },
+          ]}/></div>
+        </div>
       </section>
 
       <section aria-labelledby="holdings-title" className={panel}>
@@ -122,7 +153,7 @@ export function PortfolioScreen() {
                 return (
                   <li key={asset.code}>
                     <Link href={`/try/explore/${item.id}`} className="flex min-h-16 items-center gap-3 py-3">
-                      <CompanyArt id={item.id} name={asset.name} className="h-12 w-14 shrink-0 overflow-hidden rounded-[12px]"/>
+                      <span className="relative grid h-12 w-14 shrink-0 place-items-center overflow-hidden rounded-[14px]"><CardMeadow className="absolute inset-0 h-full w-full"/><CompanyArt id={item.id} name={asset.name} className="relative h-10 w-10"/></span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[15px] font-bold text-navy-strong">{asset.name}</span>
                         <span className="block text-[13px] text-ink-2">{p.holdings[asset.code].toFixed(2)} pretend units · {Math.round(asset.weight * 100)}% of holdings · cost {fmt(asset.cost)}</span>
@@ -203,49 +234,102 @@ export function PortfolioScreen() {
   );
 }
 
+const PAPER_COLORS: Record<string, string> = { apple: "#5936c7", microsoft: "#5d9bd0", costco: "#cf6a3c", shopify: "#2f9e6b" };
+/** Share of a total, with one decimal when needed, so the parts always add up visibly. */
+const pct = (part: number, total: number) => { const v = Math.round(1000 * part / total) / 10; return `${Number.isInteger(v) ? v : v.toFixed(1)}%`; };
+const signed = (cents: number) => `${cents > 0 ? "+" : cents < 0 ? "−" : ""}${usd(Math.abs(cents))}`;
+
 /** The imaginary-USD paper book of real company names. Never summed with pretend credits. */
 export function PaperPortfolioScreen() {
   const { market } = useRealMarketPractice();
   const m = summarizeRealMarket(market);
   const name = (id: string) => REAL_COMPANY_RESEARCH.find(c => c.id === id);
+  // Allocation by value when every holding has a price; otherwise by cost, and it says so.
+  const byValue = m.allPriced;
+  const parts = [
+    { label: "Imaginary cash", cents: m.cashCents, color: "#b9a8f0" },
+    ...m.holdings.map(h => ({ label: `${name(h.id)?.name ?? h.id} (paper)`, cents: (byValue ? h.valueCents : h.costBasisCents) ?? 0, color: PAPER_COLORS[h.id] ?? "#147b56" })),
+  ];
+  const partsTotal = parts.reduce((sum, part) => sum + part.cents, 0) || 1;
+  const history = [...market.receipts].sort((a, b) => b.id - a.id);
   return (
     <div className="space-y-5" data-testid="paper-portfolio-screen">
       <PortfolioHeader active="paper"/>
-      <section className={panel} aria-label="Paper portfolio summary">
-        <h2 className={sectionTitle}>$1,000 of imaginary dollars</h2>
-        <dl className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-          <Stat label="Portfolio value" value={m.equityCents === null ? "Needs a price" : usd(m.equityCents)} testId="paper-equity"/>
-          <Stat label="Imaginary cash" value={usd(m.cashCents)} testId="paper-cash"/>
-          <Stat label="Gain or loss now" value={m.unrealizedCents === null ? "Needs a price" : usd(m.unrealizedCents)} testId="paper-unrealized"/>
-          <Stat label="Since the start" value={m.changeFromStartCents === null ? "Needs a price" : usd(m.changeFromStartCents)} testId="paper-return"/>
+      <section className={`${panel} grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]`} aria-label="Paper portfolio summary">
+        <div className="min-w-0">
+          <p className="text-[13px] font-bold text-ink-2">Total value (imaginary dollars)</p>
+          <p className="mt-0.5 font-display text-[34px] leading-10 text-navy-strong" data-testid="paper-equity">{m.equityCents === null ? "Needs a price" : usd(m.equityCents)}</p>
+          <p className="text-[14px] text-ink-2">Started with {usd(100000)} · since the start: <strong className="text-navy-strong" data-testid="paper-return">{m.changeFromStartCents === null ? "Needs a price" : signed(m.changeFromStartCents)}</strong></p>
+          <div className="mt-4 flex h-3.5 overflow-hidden rounded-full bg-surface-soft" role="img"
+            aria-label={`Paper allocation ${byValue ? "by value" : "by cost, because a price is missing"}: ${parts.map(part => `${part.label} ${usd(part.cents)}`).join(", ")}`}>
+            {parts.map(part => <span key={part.label} style={{ width: `${100 * part.cents / partsTotal}%`, background: part.color }}/>)}
+          </div>
+          <div className="mt-3"><Legend items={parts.map(part => ({ label: part.label, value: `${usd(part.cents)} · ${pct(part.cents, partsTotal)}`, color: part.color }))}/></div>
+          {!byValue ? <p className="mt-2 text-[13px] text-ink-2">Shown by cost: one of your positions has no price yet.</p> : null}
+        </div>
+        <dl className="grid grid-cols-2 content-start gap-2">
+          <div className="rounded-[16px] bg-surface-soft p-3"><dt className="text-[13px] font-semibold text-ink-2">Imaginary cash</dt><dd className="text-[20px] font-extrabold text-navy-strong" data-testid="paper-cash">{usd(m.cashCents)}</dd></div>
+          <div className="rounded-[16px] bg-surface-soft p-3"><dt className="text-[13px] font-semibold text-ink-2">Gain or loss now</dt><dd className="text-[20px] font-extrabold text-navy-strong" data-testid="paper-unrealized">{m.unrealizedCents === null ? "Needs a price" : signed(m.unrealizedCents)}</dd></div>
+          <div className="rounded-[16px] bg-surface-soft p-3"><dt className="text-[13px] font-semibold text-ink-2">Paper positions</dt><dd className="text-[20px] font-extrabold text-navy-strong">{m.holdings.length}</dd></div>
+          <div className="rounded-[16px] bg-surface-soft p-3"><dt className="text-[13px] font-semibold text-ink-2">From paper sells</dt><dd className="text-[20px] font-extrabold text-navy-strong">{signed(m.realizedCents)}</dd></div>
         </dl>
       </section>
+
       <section className={panel} aria-labelledby="paper-holdings-title">
-        <h2 id="paper-holdings-title" className={sectionTitle}>Paper positions</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="paper-holdings-title" className={sectionTitle}>Paper positions</h2>
+          <div className="flex gap-2">
+            <Link href="/try/explore/real" className={`${m.holdings.length ? secondaryBtn : primaryBtn} !min-h-11 !px-4`} data-testid="paper-go-real">
+              {m.holdings.length ? <><Plus aria-hidden className="size-4"/>Paper buy</> : <>Go to real companies<ArrowRight aria-hidden className="size-4"/></>}
+            </Link>
+            {m.holdings.length ? <Link href="/try/explore/real" className={`${secondaryBtn} !min-h-11 !px-4`}><Minus aria-hidden className="size-4"/>Paper sell</Link> : null}
+          </div>
+        </div>
         {m.holdings.length ? (
-          <ul className="mt-3 divide-y divide-line-soft" data-testid="paper-holdings">
+          <ul className="mt-3 grid gap-2" data-testid="paper-holdings">
             {m.holdings.map(h => (
-              <li key={h.id} className="flex min-h-16 items-center gap-3 py-3">
-                <Building2 aria-hidden className="size-6 shrink-0 text-blue-strong"/>
+              <li key={h.id} className="flex min-h-16 items-center gap-3 rounded-[18px] border border-line-soft p-2.5">
+                <RealCompanyArt id={h.id} className="h-12 w-[68px] shrink-0 overflow-hidden rounded-[12px]"/>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-bold text-navy-strong">{name(h.id)?.name} <span className="text-[13px] font-semibold text-ink-2">{name(h.id)?.ticker}</span></span>
-                  <span className="block text-[13px] text-ink-2">{(h.sharesHundredths / 100).toFixed(2)} paper shares · cost {usd(h.costBasisCents)}{h.quote ? ` · your price from ${h.quote.asOf}` : ""}</span>
+                  <span className="block text-[13px] text-ink-2">{(h.sharesHundredths / 100).toFixed(2)} paper shares · cost {usd(h.costBasisCents)}</span>
+                  {h.quote ? <span className="block text-[12px] text-ink-2">Your price {usd(h.quote.priceCents)} from {h.quote.asOf} · {h.quote.reference} · not verified</span> : null}
                 </span>
                 <span className="text-right text-[15px] font-bold text-navy-strong">{h.valueCents === null ? "No price" : usd(h.valueCents)}
-                  {h.unrealizedCents !== null ? <span className={`block text-[13px] font-semibold ${h.unrealizedCents < 0 ? "text-loss-text" : h.unrealizedCents > 0 ? "text-green-strong" : "text-ink-2"}`}>{h.unrealizedCents >= 0 ? "+" : ""}{usd(h.unrealizedCents)}</span> : null}</span>
+                  {h.unrealizedCents !== null ? <span className={`block text-[13px] font-semibold ${h.unrealizedCents < 0 ? "text-loss-text" : "text-ink-2"}`}>{signed(h.unrealizedCents)}</span> : null}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="mt-3 rounded-[16px] bg-surface-soft p-4" data-testid="paper-empty">
-            <p className="text-[15px] font-semibold text-navy-strong">No paper positions yet.</p>
-            <p className="mt-1 text-[14px] leading-6 text-ink-2">Pick a real company, understand how it earns money, then try a paper trade.</p>
+          <div className="mt-3 flex items-center gap-4 rounded-[18px] bg-surface-soft p-4" data-testid="paper-empty">
+            <RealCompanyArt id="shopify" className="hidden h-16 w-24 shrink-0 overflow-hidden rounded-[14px] sm:block"/>
+            <div>
+              <p className="text-[15px] font-semibold text-navy-strong">No paper positions yet.</p>
+              <p className="mt-1 text-[14px] leading-6 text-ink-2">Pick a real company, understand how it earns money, then try a paper trade.</p>
+            </div>
           </div>
         )}
-        <Link href="/try/explore/real" className={`mt-4 ${m.holdings.length ? secondaryBtn : primaryBtn}`} data-testid="paper-go-real">
-          {m.holdings.length ? "Trade or research more" : "Go to real companies"}<ArrowRight aria-hidden className="size-4"/>
-        </Link>
       </section>
+
+      <section className={panel} aria-labelledby="paper-history-title" data-testid="paper-history">
+        <h2 id="paper-history-title" className={sectionTitle}>Trade history</h2>
+        {history.length ? (
+          <ol className="mt-3 grid gap-2">
+            {history.map(r => (
+              <li key={r.id} className="flex items-start gap-3 rounded-[14px] bg-surface-soft px-3 py-2.5 text-[14px] text-navy-strong">
+                <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-full ${r.kind === "BUY" ? "bg-family-action-soft text-family-action" : "bg-yellow-soft text-orange-text"}`}>{r.kind === "BUY" ? <Plus className="size-4"/> : <Minus className="size-4"/>}</span>
+                <span className="min-w-0 flex-1"><strong>Paper {r.kind === "BUY" ? "buy" : "sell"}: {(r.sharesHundredths / 100).toFixed(2)} {name(r.symbol)?.ticker} at {usd(r.priceCents)}</strong>
+                  <span className="block text-[13px] text-navy">{usd(r.totalCents)} imaginary · your price from {r.asOf} ({r.reference}) · simulation, no real order</span></span>
+              </li>
+            ))}
+          </ol>
+        ) : <p className="mt-2 text-[14px] text-ink-2">No paper trades yet. Each paper buy or sell appears here with its price and date.</p>}
+      </section>
+
+      <p className="flex items-start gap-3 rounded-[20px] border border-family-action/15 bg-lavender-soft p-4 text-[14px] leading-6 text-navy-strong">
+        <FlaskConical aria-hidden className="mt-0.5 size-5 shrink-0 text-family-action"/>
+        <span><strong>This is a simulation.</strong> You learn to invest without real money: no account, no order, no payment. These imaginary dollars are never added to your pretend credits.</span>
+      </p>
       <SourcesNote>
         <p>Paper dollars are imaginary. There is no brokerage, account, order or payment, and nothing is saved after you close the tab.</p>
         <p>Prices are the ones you typed in yourself, with the date you gave. They are not verified and are not live.</p>
