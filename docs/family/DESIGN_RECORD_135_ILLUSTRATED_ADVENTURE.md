@@ -66,3 +66,33 @@ npm.cmd run start:vinext -- --ip 127.0.0.1 --port 3100
 Then open http://127.0.0.1:3100/try/home and http://127.0.0.1:3100/try/learn. State lives in memory, so a refresh starts a new family.
 - **Phone view:** use Edge DevTools device mode (iPhone 12 Pro, 390×844).
 - **Goal and progress:** to see Home with a goal and progress, start at http://127.0.0.1:3100/try, choose a goal and finish a lesson.
+
+## Round 3 (2026-11-28): the approved identity on every screen
+Founder approved Home and Learn after a Windows review, and asked to extend the identity to Explore, Portfolio and Parent, plus six improvements. Palette, typography and illustrated adventure unchanged.
+
+| Request | What changed |
+|---|---|
+| **Same identity everywhere** | New original scenes (`illustrations/adventure-scenes.tsx`): a market street (story companies), a city with a shop, warehouse and van (real companies), a savings garden of coin stacks with sprouts (portfolios), a parent and child on a bench under a tree (Parent), and logo-free business tiles for Apple, Microsoft, Costco and Shopify (devices, cloud, warehouse, online shop). A shared `SceneBanner` replaces plain page titles: violet for the Child, calm lavender-to-mint with ink text for the Parent. Section switches (story or real, pretend or paper) became illustrated tiles. |
+| **Onboarding and lesson screens** | **Welcome:** the mountain, explorer and goal-flag card. **Setup steps:** a small strip in which the explorer moves along the trail at each step. **Lesson headers:** the chapter emblem, "Chapter N · name" and a soft chapter landscape. **Lesson context panel:** the art on a meadow. **Progress bar:** done steps in forest, the current one in violet. |
+| **Desktop gap between activity and buttons** | Back and Next now sit right under the activity on desktop. Phones keep them pinned to the bottom. The interactive page no longer forces a full-viewport height. Regression test: gap ≤ 24 px. |
+| **Personalised order across chapters** | The Up next card says "Chapter N · name" and why: it is stop K of the goal's path, even though earlier chapters still have open lessons, and any stop is open. A "Show it on the trail" link jumps to the stop. The chapter that holds it shows "Your next stop is here". |
+| **Real-company discovery** | Picture tiles for the four companies. A four-step path strip (Understand → Your reason → Price → Paper trade) driven only by real state (reason chosen, a price saved, a paper trade for that company); each step jumps to its place. On desktop, once a reason is chosen: "Ready: read the price, then try a paper trade". Everything else is unchanged: SEC facts, opt-in TradingView, the single reason state and the blocked-buy recovery. |
+| **Polished, separate portfolios** | **Pretend:** an allocation ring and legend (saved, in practice, free; always 100 credits), holdings with art. **Paper:** total value with change since the start, an allocation bar and legend (cash plus each position, by value, or by cost when a price is missing, stated). Percentages use one decimal where needed, so they always add up. Positions show the typed price, date, source and "not verified", plus Paper buy and sell, a trade history and a simulation note. Never summed, no dollar amounts on the pretend page, no time series, gains not celebrated. |
+| **Parent: mature and reassuring** | A calm banner, the simulation statement with a shield, and three columns. Needs you comes first, with the child's lesson progress. Then the goal, the learning path and Talk it through. Then My Key (permissions and limits), "Change the Key on purpose" and Activity. Then the loop, a tip and a timeline of activity. The request page and its approve-once, decline and stale behaviour are unchanged. |
+
+**Deviations from the concept board (kept on purpose):**
+- No avatar or child name; the Parent sees "Your child".
+- No Costco photo: logo-free illustrations instead.
+- No "closing price" or synthetic 1M/3M/1Y chart: the price is only what the child typed, and it is labelled.
+- Profile stays a tab.
+
+**Tests:**
+- `e2e/family-acceptance-135.spec.mjs`, run on desktop and phone:
+  - the Learn chapter explanation;
+  - the desktop lesson gap;
+  - the real-company path strip with a paper buy, books reconciling and staying apart;
+  - Parent priorities and approve once;
+  - a single h1, named images and no overflow on seven routes.
+- Seven existing assertions were kept as they are. The UI was changed back to the wording they expect: "Interactive", "Change the Key on purpose", "Your learning path", "Your child decides alone up to N credits", "N of 7 Parent lessons done", the setup step 3 summary above the sticky button, and three overview groups.
+
+**Screenshots:** `issue-135/r3-before` and `r3-after`, from `capture-135-r3.mjs`, at 1440, 1280, 390 and 375. The "before" Parent captures on phones are missing because the script clicked a hidden link in that run; the "after" set is complete, with no horizontal overflow.
