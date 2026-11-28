@@ -9,10 +9,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, ChevronRight, HeartHandshake, KeyRound, RotateCcw, ShieldCheck, Sparkles, Target, Users } from "lucide-react";
 import type { ReactNode } from "react";
-import { KidBust } from "@/components/illustrations/people";
+import { MountainScene } from "@/components/illustrations/adventure";
 import { BadgeArt } from "@/components/illustrations/badges";
 import { useFamilyStory } from "@/components/family-story-provider";
-import { pageTitle, panel } from "@/components/family-story-ui";
+import { SceneBanner, panel } from "@/components/family-story-ui";
 import { remainingPeriod, selectedPracticeGoal } from "@/lib/family-public-practice";
 import { GOAL_STORY, INTERESTS, childPathFor, practiceWins } from "@/lib/family-story-state";
 
@@ -41,14 +41,8 @@ export function ProfileScreen() {
   const interests = INTERESTS.filter(i => story.interests.includes(i.id)).map(i => i.label);
   return (
     <div className="space-y-4 md:space-y-5" data-testid="profile-screen">
-      <h1 className={pageTitle}>Profile</h1>
-      <section className={`${panel} flex items-center gap-4 !p-4`} aria-label="Practice learner">
-        <KidBust className="size-16 shrink-0"/>
-        <div>
-          <p className="text-[17px] font-extrabold text-navy-strong">Practice learner</p>
-          <p className="text-[13px] leading-5 text-ink-2">No name, age or account needed. Everything here lives only in this browser tab.</p>
-        </div>
-      </section>
+      <SceneBanner titleId="profile-title" title="Profile" kicker="Practice learner" scene={<MountainScene className="h-full w-full"/>}
+        subtitle="No name, age or account needed. Everything here lives only in this browser tab."/>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className={`${panel} !px-3 !py-2`} aria-label="My practice">

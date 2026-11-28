@@ -22,7 +22,7 @@ function FamilyOnboardingScene({ step, title, subtitle, children, footer, testId
   testId: string;
 }) {
   return (
-    <div data-testid={testId} className="mx-auto flex min-h-[calc(100dvh-150px)] w-full max-w-[620px] flex-col px-0 pb-6">
+    <div data-testid={testId} className="mx-auto flex min-h-[calc(100dvh-150px)] w-full max-w-[620px] flex-col px-0 pb-6 md:min-h-0">
       <header className="pt-2 text-center">
         <div className="mb-6 flex items-center gap-3">
           <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}
@@ -40,8 +40,9 @@ function FamilyOnboardingScene({ step, title, subtitle, children, footer, testId
         <h1 className="mx-auto mt-2 max-w-[19ch] font-display text-[clamp(30px,6vw,43px)] leading-[1.07] text-navy-strong">{title}</h1>
         <p className="mx-auto mt-3 max-w-[40ch] text-[14px] leading-6 text-ink-2">{subtitle}</p>
       </header>
-      <div className="cresco-editorial-panel mt-6 flex-1 rounded-[24px] bg-surface p-5 md:flex-none md:p-7">{children}</div>
-      <div className="sticky bottom-0 z-10 mt-auto bg-gradient-to-t from-bg via-bg to-bg/0 pt-3">{footer}</div>
+      <div className="cresco-editorial-panel mt-6 flex-1 rounded-[24px] bg-surface p-5 shadow-[var(--cresco-shadow-card)] md:flex-none md:p-7">{children}</div>
+      {/* Phones: pinned to the bottom. Desktop: right under the choices, not at the far end of a stretched page (issue #136). */}
+      <div className="sticky bottom-0 z-10 mt-auto bg-gradient-to-t from-bg via-bg to-bg/0 pt-3 md:static md:mt-5 md:bg-none md:pt-0">{footer}</div>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Info } from "lucide-react";
 import { LessonIllustration } from "@/components/illustrations/scenes";
+import { CardMeadow } from "@/components/illustrations/adventure-scenes";
 import { sampleTrendPath, type FamilyExploreCase } from "@/lib/family-public-explore-data";
 import type { IllustrationKey } from "@/domain/types";
 import type { ChapterStatus } from "@/lib/family-story-state";
@@ -32,13 +33,18 @@ export const secondaryBtn = "inline-flex min-h-12 items-center justify-center ga
 /** Page heading with optional art. Art is decorative; its title says what it shows. */
 export function ChapterHeading({ kicker, title, intro, art }: { kicker?: string; title: string; intro?: ReactNode; art?: ReactNode }) {
   return (
-    <header className="grid items-center gap-4 md:grid-cols-[1fr_auto] md:gap-8">
+    <header className="grid items-center gap-4 md:grid-cols-[1fr_auto] md:gap-8 md:rounded-[24px] md:border md:border-line-soft md:bg-surface md:p-5 md:shadow-[var(--cresco-shadow-card)] lg:p-6">
       <div>
         {kicker ? <p className="cresco-section-kicker mb-2">{kicker}</p> : null}
         <h1 className={pageTitle}>{title}</h1>
         {intro ? <div className="mt-2 max-w-[60ch] text-[15px] leading-6 text-ink-2">{intro}</div> : null}
       </div>
-      {art ? <div className="mx-auto hidden w-full max-w-[260px] md:block">{art}</div> : null}
+      {art ? (
+        <div className="relative mx-auto hidden h-[150px] w-[240px] place-items-center overflow-hidden rounded-[20px] md:grid">
+          <CardMeadow className="absolute inset-0 h-full w-full"/>
+          <div className="relative w-[180px] [&_img]:rounded-[14px] [&_svg]:rounded-[14px]">{art}</div>
+        </div>
+      ) : null}
     </header>
   );
 }

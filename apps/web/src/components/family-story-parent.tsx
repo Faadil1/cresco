@@ -238,7 +238,7 @@ export function ParentRequest() {
         <p className="text-[12px] font-bold uppercase tracking-wider text-green-strong">Request #{request.id} · {({ pending: "waiting for you", "approved-once": "approved once", declined: "declined", used: "used", stale: "expired" } as const)[request.status]}</p>
         <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[13px]">
           <div className="col-span-2"><dt className="text-ink-2">Exact simulated action</dt><dd className="font-bold text-navy-strong">Practice {request.asset} for {request.amount} credits</dd></div>
-          <div className="col-span-2"><dt className="text-ink-2">Why your child chose it</dt><dd className="font-bold text-navy-strong" data-testid="child-reason">{reason?.label ?? "No reason given"}</dd></div>
+          <div className="col-span-2 rounded-[14px] border-l-4 border-family-action bg-lavender-soft px-3 py-2"><dt className="text-ink-2">Why your child chose it</dt><dd className="text-[15px] font-bold text-navy-strong" data-testid="child-reason">{reason ? `“${reason.label}”` : "No reason given"}</dd></div>
           <div className="col-span-2" data-testid="parent-goal-card"><dt className="text-ink-2">Their goal</dt><dd className="font-bold text-navy-strong">{goal.label}: {p.saved} of {goal.target} credits set aside</dd></div>
           <div className="col-span-2"><dt className="text-ink-2">Your Key</dt><dd className="font-bold text-navy-strong">{p.key.maxPerAction} credits per choice · {current ? "asked under the current Key" : "asked under an older Key"}</dd></div>
         </dl>
