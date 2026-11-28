@@ -96,3 +96,64 @@ Founder approved Home and Learn after a Windows review, and asked to extend the 
 - Seven existing assertions were kept as they are. The UI was changed back to the wording they expect: "Interactive", "Change the Key on purpose", "Your learning path", "Your child decides alone up to N credits", "N of 7 Parent lessons done", the setup step 3 summary above the sticky button, and three overview groups.
 
 **Screenshots:** `issue-135/r3-before` and `r3-after`, from `capture-135-r3.mjs`, at 1440, 1280, 390 and 375. The "before" Parent captures on phones are missing because the script clicked a hidden link in that run; the "after" set is complete, with no horizontal overflow.
+
+## Round 4 (2026-11-28): product finishing (issue #136)
+The founder approved the visual direction after a Windows review of `cb01e94`. Work was based on the written observations in #136; the founder's screen recording was not provided in this session and was not watched.
+
+### Real companies: simpler path to a first paper buy
+- **Desktop:**
+  - The page is now two columns. The company facts and the reason sit on the left. On the right is a sticky **paper trade desk**: price entry, then the trade, then the held quantity, cost, value, change on paper, cash left and the last three paper trades. The child no longer scrolls between the price, the trade and the result.
+  - "Explain the result" stays on the left, under the facts.
+- **One reason prompt at a time:**
+  - If the child starts the trade first, the choices appear at the trade, and step 1 shows "You are answering this next to the paper trade" with "Answer here instead".
+  - If the child comes from step 1, the choices stay there and the desk only points to them.
+  - Both places set the same, single state.
+  - The blocked-buy recovery from #132 (inline keyboard recovery, jump and come back) is unchanged.
+- **Learning order (all sizes):** what the company does, how money comes in, who pays, official SEC results, then the reason. The extra research question and "What could go wrong?" follow, and nothing was removed. On phones, "Next" now sits right under the reason and scrolls to step 2.
+- **Measured** (`issue-136/measure-real-journey.mjs`, from opening Real companies to a first paper buy; test price $250.00):
+
+| Width | Actions before → after | Scrolling before → after | Page height before → after |
+|---|---|---|---|
+| 1440 | 4 → 4 | 1479 → 1059 px (−28%) | 2936 → 2662 |
+| 1280 | 4 → 4 | 1529 → 1109 px (−27%) | 2936 → 2662 |
+| 390 | 5 → 5 | 2270 → 1269 px (−44%) | 2055 → 2055 |
+| 375 | 5 → 5 | 2334 → 1317 px (−44%) | 2087 → 2087 |
+
+  The number of actions is already the minimum: reason, (Next on phones), price, save, buy. An intermediate desktop layout scrolled only about 620 px, but it put the reason before the official results. That order was rejected so that no learning would be lost.
+
+### Seven interactive Parent lessons
+- **Where:** `src/lib/family-parent-lesson-catalogue.ts`, separate from the Child path. Each lesson has an objective, two different activities and the lesson's vetted check, with a hint for every wrong answer and free retries.
+
+| Lesson | Activities |
+|---|---|
+| Money and family conversations | Choose an opening line; sort needs, wants and goals |
+| Understand My Key | Sort what a child decides alone; sketch a month's plan on paper |
+| Risk before permission | An "all in one company?" decision with invented numbers; sort savings, investments and tokens |
+| Decide at the boundary | Evaluate an example request (approve once, decline, raise the Key); match each action to what it changes |
+| Grow autonomy together | Respond to a practice loss; sort what can widen a Key |
+| Digital safety | Sort what is safe to share; respond to an urgent fake message |
+| Guide research | Answer "will it go up?"; sort facts from guesses |
+
+- **Practice only:** every lesson says it is practice only. Completing one adds it to the Parent's own progress, once. It never changes the Key, a request, the Child's progress or either ledger.
+- **Tests:** unit tests, plus a browser test that completes all seven with a wrong answer first while a request stays pending.
+
+### Secondary screens and onboarding
+- **Shared page heading** (decision, result, Parent request, My Key, Together): a card on desktop, with its artwork on a meadow tile.
+- **Profile:** now opens with the illustrated banner.
+- **Parent request:** the child's reason is shown as a quote.
+- **Onboarding on desktop:** the page no longer stretches to full height, so Back and Next sit about 52 px under the choices. Phones keep them pinned to the bottom.
+
+### Tests changed (behaviour intentionally changed)
+- `family-real-world.spec.mjs`: the old assertion that the chart and the trade sit side by side was replaced. The new one checks that the desk is beside the facts and that the price comes before the trade.
+- `family-story-journey.spec.mjs`: "Understand My Key" is now completed with the interactive helper. The Key and progress assertions are unchanged.
+
+### Family pilot
+See `docs/family/FAMILY_PILOT_PLAN_DRAFT_20261128.md`. It is a draft only: no recruitment and no sessions until the owner approves it.
+
+### Still blocked or open
+- **Licensed market data:** an owner gate (written rights and a price from Marketstack or Twelve Data). Not started here.
+- **Pinned Windows pilot guard:** unchanged, so it keeps failing (`UNTESTED_CHANGE`) by design.
+- **Hosted contract observation:** fails as before, because it checks the live hosted site, not this branch.
+- **Founder recording:** not reviewed (not available in this session).
+
+**Screenshots:** this round's "before" is `issue-135/r3-after` (same code as `cb01e94`). The "after" set is `issue-136/after`, at four widths, with no horizontal overflow.

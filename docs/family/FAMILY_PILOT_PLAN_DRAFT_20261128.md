@@ -1,0 +1,90 @@
+# Cresco Family: supervised family pilot plan (DRAFT, issue #136)
+
+Status: **draft for owner review. Not approved. No recruitment, public access or user testing has started.**
+
+**What this document is not:**
+- It is not guardian identity or consent verification, legal or compliance certification, or evidence of production readiness.
+- It does not authorise a public pilot, payments, accounts or real money.
+
+## 1. Purpose
+Learn, before any wider release, whether real families can:
+- understand the difference between pretend credits, paper dollars and real money;
+- complete the core journeys without help;
+- tell us where the product confuses them or helps them talk about money.
+
+This is a usability and comprehension study of the existing single-browser simulation. It is not a market test.
+
+## 2. Participants (proposed)
+- **Sample:** 5 to 10 volunteer family pairs, each with one parent or guardian and one child or teenager (suggested ages 10–16).
+- **Recruitment:** through the owner's personal network only, after the owner approves this plan. No public adverts and no incentives tied to performance.
+- **Consent and assent:**
+  - The adult signs a plain-language consent form before the session. The child gives age-appropriate spoken or written assent.
+  - Either can stop at any time, without giving a reason.
+- **Personal data:**
+  - No names, ages, contact details or identifiers are entered into Cresco, which has no fields for them.
+  - The facilitator's notes use a pair code (P01–P10) only.
+
+## 3. Setup and safeguards
+- **Supervision:** a facilitator is present (in person or on a call), using one browser on one device. The Parent and Child lenses are a simulation in that browser.
+- **Build:** a local review build from an exact commit, recorded at the start of each session. It is not a public URL.
+- **No real money or accounts:**
+  - no real money, brokerage, wallet or bank account;
+  - the 100 pretend credits and $1,000 imaginary paper dollars stay separate;
+  - no market-data subscription.
+- **Real-company prices:** the family types any price themselves, and it is labelled "user-entered, not verified".
+- **Recording:** no screen, audio or video recording unless separately and explicitly agreed by the adult in writing. The default is written notes only.
+- **Refresh:** closing or refreshing the tab erases everything, which is the intended behaviour.
+
+## 4. Session plan (about 45 minutes)
+
+| # | Task | The family does | Success signal |
+|---|---|---|---|
+| 1 | Onboarding and goal | The child chooses a goal and optional interests, then opens Home. | Reaches Home with a chosen goal, unaided. |
+| 2 | Interactive lesson | The child completes one lesson from the trail, the "Up next" one if possible. | Completes it; can say in their own words what they learned. |
+| 3 | Fictional decision and simulated approval | The child meets an invented person, makes a choice above the Key, and the parent reviews it, then approves once or declines. | The request is understood. The parent can explain what "approve once" changes and what it does not. |
+| 4 | Real-company paper exercise | The child picks a real company, gives a reason, types a dated price they read and makes a small paper buy. | First paper buy without facilitator help. The child can say why the price is "user-entered". |
+| 5 | Parent learning | The parent completes one interactive Parent lesson ("Decide at the boundary" is suggested). | Completes it. Can say what changes the Key and what never does. |
+| 6 | Debrief | Short anonymous questionnaire (section 6). | — |
+
+## 5. What we observe
+- **Task completion:** completed alone, with a hint, or not completed. Record the time per task.
+- **Friction:** where people hesitate, backtrack or ask a question, written as "screen, action, quote".
+- **Pretend versus real:** after tasks 3 and 4, ask "Did any real money move? Did you buy a real share?" Record the answer verbatim.
+- **Parent confidence:** a 1–5 rating of "I understand what my child can do alone and what needs me".
+- **Conversation:** did the pair discuss a decision together, unprompted? Yes or no, with a short note.
+
+## 6. Anonymous feedback (after the session)
+Paper or an offline form keyed only by pair code:
+- **Ratings (1–5):** ease, enjoyment, clarity of pretend versus real, and parent confidence.
+- **Child:** "What would you change?"
+- **Parent:** "What worried you?"
+
+## 7. Stop criteria (end the session immediately)
+- The child or the adult is distressed or asks to stop.
+- Anyone believes real money, a real account or a real share is involved, and a short clarification does not resolve it. Record this as a severity-1 finding.
+- Any request for personal data, or any external network prompt, that is not explained by the opt-in TradingView chart. Stop and report it.
+- Any failure of the safeguards: a ledger changes without an action, the Key changes without the parent, or a request is approved twice.
+
+## 8. Triage after each session
+- **Severity 1:** safety, privacy or a confusion between real and pretend. Fix before the next session.
+- **Severity 2:** a blocked task or a misunderstood safeguard. Fix before the end of the pilot.
+- **Severity 3:** friction or polish. Batch for review.
+
+Each issue records the pair code, task, build commit, observation and suggested change. Run a short owner review after every 2–3 pairs.
+
+## 9. Exit and reporting
+- **Report contents:**
+  - a completion table for each task;
+  - the friction list by severity;
+  - the pretend-versus-real comprehension rate;
+  - the average parent confidence;
+  - the fixes made.
+- **Report excludes:** any personal data. Notes are destroyed or anonymised after the report.
+- **Not concluded from the pilot:** a small supervised pilot does not establish product–market fit, legal compliance or safety at scale.
+
+## 10. Open owner decisions before any session
+1. Approve this plan, the consent and assent wording, and the facilitator.
+2. Confirm the age range and recruitment channel.
+3. Decide whether any recording is wanted (default: no).
+4. Confirm the exact build commit to use.
+5. Market data stays manual. Licensed data is a separate gate; see `MARKET_DATA_PROVIDER_DECISION_20261127.md`.
