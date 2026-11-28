@@ -9,19 +9,20 @@
  */
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight, Check, ExternalLink } from "lucide-react";
+import { CardMeadow, CityScene, RealCompanyArt } from "@/components/illustrations/adventure-scenes";
 import { FamilyRealWorldPanel } from "@/components/family-real-world-panel";
 import { FamilyRealMarketPractice } from "@/components/family-real-market-practice";
 import { useRealMarketPractice } from "@/components/family-story-provider";
-import { RealityTag, Segmented, SourcesNote, StepPanel, Term, pageTitle } from "@/components/family-story-ui";
+import { RealityTag, SceneBanner, Segmented, SourcesNote, StepPanel, Term } from "@/components/family-story-ui";
 import { COMPANY_EXPLAINERS, MONEY_TERMS, type ChooseReason } from "@/lib/family-real-company-explainers";
 import { REAL_COMPANY_RESEARCH, type PublicCompanyResearch } from "@/lib/family-real-companies";
 
 export function ExploreSections({ active }: { active: "story" | "real" }) {
   return (
-    <Segmented label="Explore sections" testId="explore-sections" items={[
-      { href: "/try/explore", label: "Story companies", active: active === "story", reality: "pretend" },
-      { href: "/try/explore/real", label: "Real companies", active: active === "real", reality: "real" },
+    <Segmented label="Explore sections" testId="explore-sections" tiles items={[
+      { href: "/try/explore", label: "Story companies", active: active === "story", reality: "pretend", caption: "Invented people · pretend credits", art: <CardMeadow className="h-full w-full"/> },
+      { href: "/try/explore/real", label: "Real companies", active: active === "real", reality: "real", caption: "Apple, Microsoft, Costco, Shopify · paper $", art: <RealCompanyArt id="costco" className="h-full w-full"/> },
     ]}/>
   );
 }
@@ -75,6 +76,25 @@ export function RealCompanyResearch() {
       (field?.querySelector("button") as HTMLButtonElement | null)?.focus({ preventScroll: true });
     });
   };
+  // The path from learning to a paper trade, from real state only (issue #135).
+  const quoted = Boolean(market.quotes[selected.id]);
+  const traded = market.receipts.some(r => r.symbol === selected.id);
+  const journeyDone = [true, Boolean(reason), quoted, traded];
+  const firstOpen = journeyDone.findIndex(done => !done);
+  const goToStep = (n: number, focusReason = false) => {
+    setOpenStep(n);
+    afterPaint(() => {
+      const target = focusReason ? document.getElementById(`real-reason-${selected.id}`)
+        : document.querySelector<HTMLElement>(`[data-testid="${["real-step-1", "market-chart-column", "market-order-column"][n - 1]}"]`);
+      target?.scrollIntoView({ block: focusReason ? "center" : "start", behavior: "auto" });
+    });
+  };
+  const journey = [
+    { key: "understand", label: "Understand", go: () => goToStep(1) },
+    { key: "reason", label: "Your reason", go: () => goToStep(1, true) },
+    { key: "price", label: "Price", go: () => goToStep(2) },
+    { key: "trade", label: "Paper trade", go: () => goToStep(3) },
+  ].map((item, i) => ({ ...item, n: i + 1, done: journeyDone[i], current: i === firstOpen }));
   const backToTrade = () => {
     setReturnToTrade(false);
     setOpenStep(3);
@@ -88,20 +108,13 @@ export function RealCompanyResearch() {
   return (
     <div className="space-y-5" data-testid="real-companies-screen">
       <header className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h1 className={pageTitle}>Real companies</h1>
-            <p className="mt-1 max-w-[62ch] text-[15px] leading-6 text-ink-2">
-              Understand a real business, then practice with $1,000 of imaginary dollars.
-            </p>
-          </div>
-          <RealityTag kind="real"/>
-        </div>
+        <SceneBanner titleId="real-title" title="Real companies" kicker="Explore" tag={<RealityTag kind="real"/>} scene={<CityScene className="h-full w-full"/>}
+          subtitle="Understand a real business, then practice with $1,000 of imaginary dollars."/>
         <ExploreSections active="real"/>
       </header>
 
       <section aria-label="Choose a real company" data-testid="real-company-picker">
-        <div role="group" aria-label="Real company" className="grid grid-cols-4 gap-1.5 sm:gap-2">
+        <div role="group" aria-label="Real company" className="grid grid-cols-4 gap-1.5 sm:gap-3">
           {REAL_COMPANY_RESEARCH.map(company => {
             const active = chosenId === company.id;
             const held = market.positions[company.id].sharesHundredths > 0;
@@ -109,12 +122,15 @@ export function RealCompanyResearch() {
               <div key={company.id} data-testid={"real-company-" + company.id}>
                 <button type="button" aria-pressed={active} onClick={() => { setChosenId(company.id); setOpenStep(1); setReturnToTrade(false); }}
                   data-testid={"real-company-select-" + company.id} aria-label={`${company.name} (${company.ticker})${held ? ", you hold paper shares" : ""}`}
-                  className={"relative flex min-h-12 w-full flex-col justify-center rounded-[14px] border px-2 py-1.5 text-center sm:min-h-14 sm:items-start sm:px-3 sm:text-left " +
-                    (active ? "border-family-action bg-family-action-soft ring-2 ring-family-action/20" : "border-line-soft bg-surface hover:border-family-action/40")}>
+                  className={"relative flex min-h-12 w-full flex-col overflow-hidden rounded-[18px] border-2 bg-surface text-center shadow-[var(--cresco-shadow-card)] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:text-left " +
+                    (active ? "border-family-action ring-4 ring-family-action/15" : "border-line-soft hover:border-family-action/40")}>
+                  <RealCompanyArt id={company.id} className="block h-[46px] w-full sm:h-[92px]"/>
+                  <span className="block px-2 pb-1.5 pt-1 sm:px-3 sm:pb-2.5">
                   <span className="block text-[15px] font-extrabold text-navy-strong sm:hidden">{company.ticker}</span>
                   <span className="block truncate text-[12px] font-bold text-ink-2 sm:text-[15px] sm:font-extrabold sm:text-navy-strong">{company.name}</span>
                   <span className="hidden text-[12px] font-bold text-ink-2 sm:block">{company.ticker} · {company.sector}</span>
-                  {held ? <span aria-hidden className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-blue-strong"/> : null}
+                  </span>
+                  {held ? <span aria-hidden className="absolute right-1.5 top-1.5 size-3 rounded-full border-2 border-white bg-blue-strong"/> : null}
                 </button>
               </div>
             );
@@ -122,13 +138,34 @@ export function RealCompanyResearch() {
         </div>
       </section>
 
+      <nav aria-label={`Your path with ${selected.name}`} data-testid="real-journey" className="rounded-[22px] border border-line-soft bg-surface p-2 shadow-[var(--cresco-shadow-card)]">
+        <ol className="grid grid-cols-4 gap-1">
+          {journey.map((item, i) => (
+            <li key={item.key} className="relative min-w-0">
+              {i < journey.length - 1 ? <span aria-hidden className={`absolute left-[calc(50%+18px)] right-[calc(-50%+18px)] top-[22px] border-t-[3px] ${item.done ? "border-green-strong/60" : "border-dashed border-line"}`}/> : null}
+              <button type="button" onClick={item.go} aria-current={item.current ? "step" : undefined} data-done={item.done ? "true" : "false"}
+                className="relative flex min-h-11 w-full flex-col items-center gap-1 rounded-[16px] px-1 py-1.5 text-center hover:bg-surface-soft">
+                <span aria-hidden className={`grid size-9 place-items-center rounded-full border-[3px] border-white text-[14px] font-extrabold shadow-sm ${item.done ? "bg-green-strong text-white" : item.current ? "bg-family-action text-white ring-4 ring-family-action/20" : "bg-surface-soft text-ink-2"}`}>
+                  {item.done ? <Check className="size-4" strokeWidth={3}/> : item.n}
+                </span>
+                <span className={`text-[12px] font-extrabold leading-4 ${item.current ? "text-family-action" : "text-navy-strong"}`}>{item.label}</span>
+                <span className="sr-only">{item.done ? "(done)" : item.current ? "(you are here)" : "(not yet)"}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
       <section data-testid="real-active-company" aria-label={"Research " + selected.name} className="space-y-4">
         <StepPanel n={1} title={"Understand " + selected.name} hint={`${selected.exchange} · ${selected.ticker} · ${selected.sector}`}
           summary="What it does, who pays and its official results" open={openStep === 1} onToggle={() => toggle(1)}
           ariaLabel={"Step 1: understand " + selected.name} testId="real-step-1">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="space-y-3 text-[15px] leading-6 text-navy">
-              <p className="text-[17px] font-bold leading-7 text-navy-strong" data-testid="real-in-one-sentence">{explainer.inOneSentence}</p>
+              <div className="flex items-start gap-3">
+                <RealCompanyArt id={selected.id} className="hidden h-[74px] w-[108px] shrink-0 overflow-hidden rounded-[16px] sm:block"/>
+                <p className="text-[17px] font-bold leading-7 text-navy-strong" data-testid="real-in-one-sentence">{explainer.inOneSentence}</p>
+              </div>
               <p><strong className="text-navy-strong">How money comes in: </strong>{explainer.moneyExample}{" "}
                 <Term word="What is revenue?" definition={MONEY_TERMS.revenue} testId="term-revenue"/></p>
               <p><strong className="text-navy-strong">Who pays: </strong>{selected.customers}</p>
@@ -157,6 +194,12 @@ export function RealCompanyResearch() {
             </div>
             <FamilyRealWorldPanel key={selected.id} company={selected} showChart={false}/>
           </div>
+          {reason ? (
+            <button type="button" onClick={() => goToStep(2)} data-testid="real-step-1-next-desktop"
+              className="hidden min-h-12 items-center gap-2 rounded-full bg-family-action px-6 text-[15px] font-bold text-white shadow-[0_14px_28px_-16px_rgba(89,54,199,.75)] lg:inline-flex">
+              Ready: read the price, then try a paper trade <ArrowRight aria-hidden className="size-4"/>
+            </button>
+          ) : null}
           <button type="button" onClick={() => setOpenStep(2)} data-testid="real-step-1-next" disabled={!reason}
             className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-family-action px-6 text-[15px] font-bold text-white disabled:opacity-50 lg:hidden">
             {reason ? <>Next: read the price <ArrowRight aria-hidden className="size-4"/></> : "Pick a reason above to continue"}

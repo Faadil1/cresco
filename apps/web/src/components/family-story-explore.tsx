@@ -7,8 +7,9 @@ import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, ShieldAlert } from "luci
 import { ExploreSections } from "@/components/family-real-company-research";
 import { useFamilyStory } from "@/components/family-story-provider";
 import { MinaGroceryArt } from "@/components/illustrations/mina-grocery";
+import { CardMeadow, MarketStreetScene } from "@/components/illustrations/adventure-scenes";
 import {
-  CompanyArt, RealityTag, ResultCard, StepHeader, TeachingTrend, kicker, pageTitle, panel, primaryBtn, secondaryBtn,
+  CompanyArt, RealityTag, ResultCard, SceneBanner, StepHeader, TeachingTrend, kicker, pageTitle, panel, primaryBtn, secondaryBtn,
 } from "@/components/family-story-ui";
 import { FAMILY_EXPLORE_CASES, type FamilyExploreCase } from "@/lib/family-public-explore-data";
 import { PRACTICE_ASSETS, remainingPeriod, selectedPracticeGoal } from "@/lib/family-public-practice";
@@ -34,13 +35,8 @@ export function ExploreChapter() {
   return (
     <div className="space-y-5">
       <header className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h1 className={pageTitle}>Explore</h1>
-            <p className="mt-1 max-w-[62ch] text-[15px] leading-6 text-ink-2">Six invented people and their companies. Meet someone, think about their dilemma, then decide if it fits your <strong className="text-navy-strong">{goal.label.toLowerCase()}</strong>.</p>
-          </div>
-          <RealityTag kind="pretend"/>
-        </div>
+        <SceneBanner titleId="explore-title" title="Explore" kicker="Story companies" tag={<RealityTag kind="pretend"/>} scene={<MarketStreetScene className="h-full w-full"/>}
+          subtitle={<>Six invented people and their companies. Meet someone, think about their dilemma, then decide if it fits your <strong>{goal.label.toLowerCase()}</strong>.</>}/>
         <ExploreSections active="story"/>
       </header>
       <KeyChip/>
@@ -52,9 +48,12 @@ export function ExploreChapter() {
           const isStart = item.id === startHere?.id;
           return (
             <li key={item.id} data-testid={`company-${item.id}`}
-              className={`relative flex gap-3 rounded-[20px] border bg-surface p-3 md:flex-col md:p-4 ${isStart ? "border-family-action/50 ring-2 ring-family-action/15" : "border-line-soft"}`}>
-              <CompanyArt id={item.id} name={item.name} className="block h-[84px] w-[84px] shrink-0 overflow-hidden rounded-[14px] bg-surface-soft md:h-auto md:max-h-[120px] md:w-full"/>
-              <div className="flex min-w-0 flex-1 flex-col">
+              className={`group relative flex gap-3 overflow-hidden rounded-[24px] border bg-surface p-3 shadow-[var(--cresco-shadow-card)] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none md:flex-col md:p-0 ${isStart ? "border-family-action/50 ring-2 ring-family-action/15" : "border-line-soft"}`}>
+              <div className="relative grid h-[84px] w-[84px] shrink-0 place-items-center overflow-hidden rounded-[16px] md:h-[136px] md:w-full md:rounded-none">
+                <CardMeadow className="absolute inset-0 h-full w-full"/>
+                <CompanyArt id={item.id} name={item.name} className="relative block h-[70px] w-[70px] md:h-[112px] md:w-[150px]"/>
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col md:px-4 md:pb-4">
                 <div className="flex flex-wrap gap-1.5">
                   {isStart ? <span className="rounded-full bg-family-action px-2.5 py-0.5 text-[12px] font-bold text-white">Start here</span> : null}
                   {match ? <span className="rounded-full bg-yellow-soft px-2.5 py-0.5 text-[12px] font-bold text-navy-strong">You like: {match.label}</span> : null}
