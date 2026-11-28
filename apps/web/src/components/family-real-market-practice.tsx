@@ -5,7 +5,7 @@
  * Every dollar and share is imaginary. The quotes are user-entered and never
  * represented as verified market feeds. There is no network or brokerage.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TradingViewOnDemand } from "@/components/family-real-world-panel";
 import licensedEodJson from "@/lib/family-market-approved-snapshot.json";
 import { ArrowDownRight, ArrowUpRight, RotateCcw } from "lucide-react";
@@ -63,7 +63,11 @@ function explainOptions(company: PublicCompanyResearch, direction: "up" | "down"
   ];
 }
 
-export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggle, reasonChosen = true, onNeedReason, reasonPrompt }: {
+export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggle, reasonChosen = true, onNeedReason, reasonPrompt, reasonInline = true, onTradeIntent }: {
+  /** Show the reason choices here at the trade (true) or only a pointer to them (false): one visible prompt at a time. */
+  reasonInline?: boolean;
+  /** The Child started the trade itself (quantity) while the reason is missing. */
+  onTradeIntent?: () => void;
   company: PublicCompanyResearch;
   /** The same reason choices as step 1 (shared state), shown at the trade when missing. */
   reasonPrompt?: ReactNode;
@@ -83,6 +87,12 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
   // The Child answered the reason right here at the trade: keep the confirmation visible.
   const [pickedHere, setPickedHere] = useState(false);
   const today = new Date().toISOString().slice(0, 10);
+  // When the reason is asked right here at the trade, bring it into view (the desk scrolls on its own on desktop).
+  const needRef = useRef<HTMLDivElement>(null);
+  const askingHere = !reasonChosen && reasonInline;
+  useEffect(() => {
+    if (askingHere) needRef.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
+  }, [askingHere]);
   const approvedQuote = APPROVED_EOD.status === "APPROVED_SNAPSHOT" ? APPROVED_EOD.quotes[company.id] : undefined;
   const quote = market.quotes[company.id];
   const metrics = summarizeRealMarket(market);
@@ -138,14 +148,18 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
   }
 
   const position = metrics.holdings.find(h => h.id === company.id);
+  const recent = market.receipts.filter(r => r.symbol === company.id).slice(-3).reverse();
   const change = position?.unrealizedCents ?? null;
   const direction = change === null || change === 0 ? null : change < 0 ? "down" : "up";
   const options = direction ? explainOptions(company, direction) : [];
   const inputCls = "mt-1 block min-h-12 w-full rounded-[12px] border border-line bg-surface px-3 text-[15px] text-navy-strong";
 
   return (
-    <div className="space-y-4" data-testid="real-market-sandbox" aria-label="Real company paper portfolio">
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]" data-testid="market-workspace">
+    <div className="space-y-4 lg:contents" data-testid="real-market-sandbox" aria-label="Real company paper portfolio">
+      {/* The paper trade desk (issue #136): price, trade, position and recent activity together,
+          beside the learning on desktop (sticky), one step at a time on phones. */}
+      <div className="space-y-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-2rem)] lg:space-y-3 lg:self-start lg:overflow-y-auto lg:rounded-[24px] lg:border lg:border-family-action/15 lg:bg-lavender-soft/50 lg:p-3" data-testid="market-workspace">
+        <p className="hidden px-1 text-[13px] font-extrabold uppercase tracking-[0.08em] text-family-action lg:block">Paper trade desk · imaginary dollars</p>
         <StepPanel n={2} title="Read the price" done={Boolean(quote)} open={openStep === 2} onToggle={() => toggle(2)}
           testId="market-chart-column" ariaLabel={"Step 2: read the price of " + company.ticker}
           summary={quote ? `Your price: ${fmt(quote.priceCents)} · ${quote.asOf}` : "Type the latest price and its date"}
@@ -206,25 +220,25 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
           hint={<>You have <strong className="text-navy-strong">{fmt(metrics.cashCents)}</strong> imaginary dollars. Fractions like 0.25 shares are fine.</>}>
           <label className="block text-[13px] font-bold text-navy-strong">
             Shares of {company.ticker}
-            <input type="text" inputMode="decimal" value={quantity} onChange={event => setQuantity(event.target.value)}
+            <input type="text" inputMode="decimal" value={quantity} onChange={event => { setQuantity(event.target.value); if (!reasonChosen) onTradeIntent?.(); }} onFocus={() => { if (!reasonChosen) onTradeIntent?.(); }}
               data-testid="market-quantity-input" className={inputCls}/>
           </label>
           <p className="rounded-[12px] bg-surface-soft px-3 py-2 text-[14px] leading-6 text-navy" data-testid="market-trade-preview">
             {buy.allowed ? "This would cost " + fmt(buy.totalCents) + " of imaginary dollars." : buy.reason}
           </p>
           {!reasonChosen || pickedHere ? (
-            <div onClickCapture={() => setPickedHere(true)}
+            <div ref={needRef} onClickCapture={() => setPickedHere(true)}
               className={`rounded-[14px] border px-3 py-3 text-[14px] leading-6 text-navy-strong ${reasonChosen ? "border-green/40 bg-green-soft" : "border-orange/40 bg-yellow-soft"}`}
               data-testid="market-need-reason" data-met={reasonChosen ? "true" : "false"} role="group" aria-labelledby={`need-reason-${company.id}`}>
               <p id={`need-reason-${company.id}`} className="font-bold">
                 {reasonChosen ? "Reason saved. Paper buy is unlocked." : `One thing before you buy: why would you choose ${company.name}?`}
               </p>
               {!reasonChosen ? <p className="text-[13px] text-ink-2">Pick the reason closest to yours. Your price and number of shares stay as they are.</p> : null}
-              {reasonPrompt}
+              {reasonInline || reasonChosen ? reasonPrompt : null}
               {onNeedReason && !reasonChosen ? (
                 <button type="button" onClick={onNeedReason} data-testid="market-need-reason-jump"
                   className="mt-1 inline-flex min-h-11 items-center text-[14px] font-bold text-family-action underline underline-offset-4">
-                  See this question in step 1, with the company facts
+                  {reasonInline ? "See this question in step 1, with the company facts" : "Answer it with the company facts"}
                 </button>
               ) : null}
             </div>
@@ -239,18 +253,27 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
               <ArrowDownRight aria-hidden className="size-4"/>Paper sell
             </button>
           </div>
-          <p className="text-[13px] leading-5 text-ink-2" data-testid="market-selected-holding">
-            You hold {(localPosition.sharesHundredths / 100).toFixed(2)} paper shares of {company.ticker}.
-          </p>
+          <div className="rounded-[14px] bg-surface-soft px-3 py-2.5 text-[13px] leading-5 text-navy" data-testid="market-desk-position">
+            <p className="font-bold text-navy-strong" data-testid="market-selected-holding">You hold {(localPosition.sharesHundredths / 100).toFixed(2)} paper shares of {company.ticker}.</p>
+            {position ? (
+              <p>Cost {fmt(position.costBasisCents)} · value {position.valueCents === null ? "needs a price" : fmt(position.valueCents)}
+                {position.unrealizedCents !== null ? <> · {position.unrealizedCents >= 0 ? "+" : "−"}{fmt(Math.abs(position.unrealizedCents))} on paper</> : null}
+                <span className="block text-[12px] text-ink-2">Paper value = your shares × your typed price. Cash left: {fmt(metrics.cashCents)}.</span></p>
+            ) : <p className="text-ink-2">Cash: {fmt(metrics.cashCents)} imaginary dollars.</p>}
+            {recent.length ? (
+              <ul className="mt-1.5 space-y-0.5 border-t border-line-soft pt-1.5" data-testid="market-desk-activity" aria-label={`Recent paper activity for ${company.ticker}`}>
+                {recent.map(r => <li key={r.id}>Paper {r.kind === "BUY" ? "buy" : "sell"} · {(r.sharesHundredths / 100).toFixed(2)} at {fmt(r.priceCents)} · {r.asOf}</li>)}
+              </ul>
+            ) : null}
+          </div>
         </StepPanel>
+        {/* In the desk so the result of a trade is never off-screen. */}
+        {message ? <p role="status" data-testid="market-action-feedback"
+          className="rounded-[12px] border border-line-soft bg-blue-soft p-3 text-[13px] font-semibold text-navy-strong">{message}</p> : null}
       </div>
 
-      {/* Outside the steps so it stays visible on phones when the next step opens. */}
-      {message ? <p role="status" data-testid="market-action-feedback"
-        className="rounded-[12px] border border-line-soft bg-blue-soft p-3 text-[13px] font-semibold text-navy-strong">{message}</p> : null}
-
       <StepPanel n={4} title="Explain the result" done={explained !== null && options[explained]?.right} open={openStep === 4} onToggle={() => toggle(4)}
-        testId="market-holdings" ariaLabel="Explain the result"
+        testId="market-holdings" ariaLabel="Explain the result" className="lg:col-start-1"
         summary={metrics.unrealizedCents !== null && metrics.holdings.length ? `Gain or loss now: ${fmt(metrics.unrealizedCents)}` : "Why did your paper value move?"}
         hint="Change the price later (a new date), then explain why your paper value moved.">
         <dl className="grid grid-cols-2 gap-2 md:grid-cols-4" data-testid="market-summary">

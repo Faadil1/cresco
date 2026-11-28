@@ -59,6 +59,9 @@ export function RealCompanyResearch() {
   const [reasons, setReasons] = useState<Partial<Record<PublicCompanyResearch["id"], string>>>({});
   // Set when the Child jumped from the trade to the reason question, so we can offer the way back.
   const [returnToTrade, setReturnToTrade] = useState(false);
+  // One visible reason prompt at a time (issue #136): with the company facts ("learn"), or right at the
+  // trade once the Child starts it there ("trade"). Choosing in either place sets the same state.
+  const [reasonAt, setReasonAt] = useState<"learn" | "trade">("learn");
   const { market } = useRealMarketPractice();
   const selected = REAL_COMPANY_RESEARCH.find(company => company.id === chosenId) ?? REAL_COMPANY_RESEARCH[0];
   const explainer = COMPANY_EXPLAINERS[selected.id];
@@ -68,6 +71,7 @@ export function RealCompanyResearch() {
   // Visible, keyboard-reachable recovery on every viewport (issue #132 P0): open step 1 on
   // phones, then scroll to the question and focus it on every size.
   const jumpToReason = () => {
+    setReasonAt("learn");
     setOpenStep(1);
     setReturnToTrade(true);
     afterPaint(() => {
@@ -120,7 +124,7 @@ export function RealCompanyResearch() {
             const held = market.positions[company.id].sharesHundredths > 0;
             return (
               <div key={company.id} data-testid={"real-company-" + company.id}>
-                <button type="button" aria-pressed={active} onClick={() => { setChosenId(company.id); setOpenStep(1); setReturnToTrade(false); }}
+                <button type="button" aria-pressed={active} onClick={() => { setChosenId(company.id); setOpenStep(1); setReturnToTrade(false); setReasonAt("learn"); }}
                   data-testid={"real-company-select-" + company.id} aria-label={`${company.name} (${company.ticker})${held ? ", you hold paper shares" : ""}`}
                   className={"relative flex min-h-12 w-full flex-col overflow-hidden rounded-[18px] border-2 bg-surface text-center shadow-[var(--cresco-shadow-card)] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:text-left " +
                     (active ? "border-family-action ring-4 ring-family-action/15" : "border-line-soft hover:border-family-action/40")}>
@@ -156,11 +160,11 @@ export function RealCompanyResearch() {
         </ol>
       </nav>
 
-      <section data-testid="real-active-company" aria-label={"Research " + selected.name} className="space-y-4">
+      <section data-testid="real-active-company" aria-label={"Research " + selected.name} className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-x-5 lg:gap-y-4 lg:space-y-0">
         <StepPanel n={1} title={"Understand " + selected.name} hint={`${selected.exchange} · ${selected.ticker} · ${selected.sector}`}
           summary="What it does, who pays and its official results" open={openStep === 1} onToggle={() => toggle(1)}
-          ariaLabel={"Step 1: understand " + selected.name} testId="real-step-1">
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          ariaLabel={"Step 1: understand " + selected.name} testId="real-step-1" className="lg:col-start-1 lg:row-start-1">
+          <div className="grid gap-4">
             <div className="space-y-3 text-[15px] leading-6 text-navy">
               <div className="flex items-start gap-3">
                 <RealCompanyArt id={selected.id} className="hidden h-[74px] w-[108px] shrink-0 overflow-hidden rounded-[16px] sm:block"/>
@@ -169,10 +173,16 @@ export function RealCompanyResearch() {
               <p><strong className="text-navy-strong">How money comes in: </strong>{explainer.moneyExample}{" "}
                 <Term word="What is revenue?" definition={MONEY_TERMS.revenue} testId="term-revenue"/></p>
               <p><strong className="text-navy-strong">Who pays: </strong>{selected.customers}</p>
+              <FamilyRealWorldPanel key={"sec-" + selected.id} company={selected} showChart={false}/>
               <fieldset id={`real-reason-${selected.id}`} tabIndex={-1} className="scroll-mt-24 rounded-[16px] border border-family-action/25 bg-family-action-soft/40 p-3 outline-none" data-testid="real-reason">
                 <legend className="px-1 text-[15px] font-extrabold text-navy-strong">Your reason: why would someone choose {selected.name}?</legend>
                 <p className="px-1 text-[13px] text-ink-2">This is not a quiz. Pick the reason closest to yours; you need one before a paper buy.</p>
-                <ReasonChoices reasons={explainer.reasons} selected={reasonId} onPick={pickReason} testId="real-reason-feedback"/>
+                {reason || reasonAt === "learn" ? <ReasonChoices reasons={explainer.reasons} selected={reasonId} onPick={pickReason} testId="real-reason-feedback"/> : (
+                  <p className="mt-2 flex flex-wrap items-center gap-x-3 px-1 text-[14px] text-navy-strong" data-testid="real-reason-at-trade">
+                    You are answering this next to the paper trade.
+                    <button type="button" onClick={() => setReasonAt("learn")} className="min-h-11 font-bold text-family-action underline underline-offset-4">Answer here instead</button>
+                  </p>
+                )}
                 {reason && returnToTrade ? (
                   <button type="button" onClick={backToTrade} data-testid="real-reason-back-to-trade"
                     className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-family-action px-4 text-[14px] font-bold text-white">
@@ -180,6 +190,16 @@ export function RealCompanyResearch() {
                   </button>
                 ) : null}
               </fieldset>
+              {reason ? (
+                <button type="button" onClick={() => goToStep(2)} data-testid="real-step-1-next-desktop"
+                  className="hidden min-h-12 items-center gap-2 rounded-full bg-family-action px-6 text-[15px] font-bold text-white shadow-[0_14px_28px_-16px_rgba(89,54,199,.75)] lg:inline-flex">
+                  Next: your price and paper trade, on the right <ArrowRight aria-hidden className="size-4"/>
+                </button>
+              ) : null}
+              <button type="button" onClick={() => goToStep(2)} data-testid="real-step-1-next" disabled={!reason}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-family-action px-6 text-[15px] font-bold text-white disabled:opacity-50 lg:hidden">
+                {reason ? <>Next: read the price <ArrowRight aria-hidden className="size-4"/></> : "Pick a reason above to continue"}
+              </button>
               <p className="rounded-[14px] bg-yellow-soft p-3 text-[14px] text-navy-strong"><strong>A question to ask: </strong>{selected.researchQuestion}</p>
               <details key={selected.id} className="rounded-[14px] border border-line-soft px-3 py-1" data-testid="real-risks">
                 <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-bold text-navy-strong">What could go wrong? ({selected.risksToConsider.length})</summary>
@@ -192,22 +212,11 @@ export function RealCompanyResearch() {
                 </a>
               </details>
             </div>
-            <FamilyRealWorldPanel key={selected.id} company={selected} showChart={false}/>
           </div>
-          {reason ? (
-            <button type="button" onClick={() => goToStep(2)} data-testid="real-step-1-next-desktop"
-              className="hidden min-h-12 items-center gap-2 rounded-full bg-family-action px-6 text-[15px] font-bold text-white shadow-[0_14px_28px_-16px_rgba(89,54,199,.75)] lg:inline-flex">
-              Ready: read the price, then try a paper trade <ArrowRight aria-hidden className="size-4"/>
-            </button>
-          ) : null}
-          <button type="button" onClick={() => setOpenStep(2)} data-testid="real-step-1-next" disabled={!reason}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-family-action px-6 text-[15px] font-bold text-white disabled:opacity-50 lg:hidden">
-            {reason ? <>Next: read the price <ArrowRight aria-hidden className="size-4"/></> : "Pick a reason above to continue"}
-          </button>
         </StepPanel>
 
         <FamilyRealMarketPractice key={"paper-" + selected.id} company={selected} openStep={openStep} setOpenStep={setOpenStep} toggle={toggle}
-          reasonChosen={Boolean(reason)} onNeedReason={jumpToReason}
+          reasonChosen={Boolean(reason)} onNeedReason={jumpToReason} reasonInline={reasonAt === "trade"} onTradeIntent={() => setReasonAt("trade")}
           reasonPrompt={<ReasonChoices reasons={explainer.reasons} selected={reasonId} onPick={pickReason} testId="market-reason-inline-feedback" compact/>}/>
       </section>
 
