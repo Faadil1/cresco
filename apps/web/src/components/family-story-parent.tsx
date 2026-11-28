@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { KeyRound } from "lucide-react";
-import { StoryVignette } from "@/components/illustrations/family-story";
+import { Activity, GraduationCap, KeyRound, Lightbulb, MessagesSquare, ShieldCheck } from "lucide-react";
+import { FamilyBenchScene } from "@/components/illustrations/adventure-scenes";
+import { KidBust } from "@/components/illustrations/people";
 import { GoalArt } from "@/components/illustrations/objects";
 import { useFamilyStory } from "@/components/family-story-provider";
 import {
-  ChapterHeading, JourneyTrack, ResultCard, Stat, kicker, panel, primaryBtn, secondaryBtn, sectionTitle, textLink,
+  ChapterHeading, JourneyTrack, ResultCard, SceneBanner, Stat, kicker, panel, primaryBtn, secondaryBtn, sectionTitle, textLink,
 } from "@/components/family-story-ui";
 import {
   PARENT_LEARNING, PRACTICE_ASSETS, remainingPeriod, selectedPracticeGoal, type AssetCode, type PracticeRequest,
@@ -62,15 +63,17 @@ export function ParentHome() {
   const p = story.practice;
   const pending = p.requests.filter(r => r.status === "pending");
   const activity = activityOf(story);
+  const goal = selectedPracticeGoal(p);
+  const childLessons = 17;
+  const tile = "group flex min-h-[88px] items-start gap-3 rounded-[20px] border border-line-soft bg-surface p-4 shadow-[var(--cresco-shadow-card)] transition-colors hover:border-family-action/30";
   return (
     <div className="space-y-5">
-      <ChapterHeading kicker="Parent · overview" title="How your child is doing"
-        intro="Your child decides inside the Key you set. You only step in at the boundary."
-        art={<StoryVignette role="parent" className="block h-auto w-full rounded-[20px]" title="An illustrated parent reviewing a Cresco request at home"/>}/>
-      <p className="text-[13px] leading-5 text-ink-2">{SIMULATED}</p>
+      <SceneBanner tone="calm" titleId="parent-title" kicker="Parent space · overview" title="How your child is doing"
+        subtitle="Your child decides inside the Key you set. You only step in at the boundary." scene={<FamilyBenchScene className="h-full w-full"/>}/>
+      <p className="flex items-start gap-2 rounded-[16px] bg-surface-soft px-4 py-2.5 text-[13px] leading-5 text-ink-2"><ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-green-strong"/>{SIMULATED}</p>
 
-      <section data-testid="parent-overview-grid" aria-label="Parent overview at a glance" className="grid gap-3 lg:grid-cols-3 lg:items-stretch">
-        <div className="min-w-0 lg:order-1 [&>*]:h-full">
+      <section data-testid="parent-overview-grid" aria-label="Parent overview at a glance" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="min-w-0 space-y-3">
           {pending.length ? (
             <ResultCard tone="wait" title={`${pending.length} request${pending.length > 1 ? "s" : ""} waiting for you`} testId="parent-pending">
               <p>Your child asked for more than the Key allows. Nothing was bought.</p>
@@ -83,14 +86,46 @@ export function ParentHome() {
               {p.requests.length === 0 ? <Link href="/try/decision" className="mt-1 inline-flex min-h-11 items-center text-[14px] font-bold text-green-strong underline underline-offset-4">See how a request gets created</Link> : null}
             </section>
           )}
+          <section className={`${panel} flex items-center gap-4 !p-4 md:!p-5`} aria-label="Your child">
+            <KidBust className="size-14 shrink-0"/>
+            <div className="min-w-0 flex-1">
+              <p className="text-[17px] font-extrabold text-navy-strong">Your child</p>
+              <p className="text-[13px] text-ink-2">Child account · simulation in this browser</p>
+              <div className="mt-2 flex items-center gap-2">
+                <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-green-soft" role="progressbar" aria-label="Child lessons finished" aria-valuemin={0} aria-valuemax={childLessons} aria-valuenow={p.childCompleted.length}>
+                  <div className="h-full rounded-full bg-green-strong" style={{ width: `${100 * p.childCompleted.length / childLessons}%` }}/>
+                </div>
+                <span className="shrink-0 text-[13px] font-bold text-navy-strong">{p.childCompleted.length} of {childLessons} lessons</span>
+              </div>
+            </div>
+          </section>
         </div>
-        <div className="min-w-0 lg:order-2 [&>*]:h-full"><GoalCard/></div>
-        <section className={`${panel} min-w-0 !p-4 md:!p-5 lg:order-3`} aria-label="My Key at a glance">
-          <p className={`${kicker} text-green-strong`}>My Key you set</p>
-          <p className="mt-1 flex items-start gap-2 text-[15px] leading-6 text-navy-strong"><KeyRound aria-hidden className="mt-1 size-4 shrink-0 text-green-strong"/>
-            <span>Your child decides alone up to {p.key.maxPerAction} credits a choice, {remainingPeriod(p)} left this period, for {p.key.allowed.map(code => PRACTICE_ASSETS.find(a => a.code === code)?.name ?? code).join(", ")}.</span></p>
-          <Link href="/try/parent/key" className={`mt-3 ${secondaryBtn}`}>Change the Key on purpose</Link>
-        </section>
+        <div className="min-w-0 space-y-3">
+          <GoalCard/>
+          <Link href="/try/parent/learn" className={tile}>
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-lavender-soft text-family-action"><GraduationCap className="size-5"/></span>
+            <span className="min-w-0"><span className="block text-[15px] font-extrabold text-navy-strong">Your learning path</span>
+              <span className="block text-[13px] leading-5 text-ink-2">{p.parentCompleted.length} of {PARENT_LEARNING.length} Parent lessons done</span></span>
+          </Link>
+          <Link href="/try/together" className={tile}>
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-yellow-soft text-orange-text"><MessagesSquare className="size-5"/></span>
+            <span className="min-w-0"><span className="block text-[15px] font-extrabold text-navy-strong">Talk it through</span>
+              <span className="block text-[13px] leading-5 text-ink-2">Compare your view with your child&apos;s</span></span>
+          </Link>
+        </div>
+        <div className="min-w-0 space-y-3">
+          <Link href="/try/parent/key" className={tile} aria-label={`My Key, permissions and limits: up to ${p.key.maxPerAction} credits a choice`}>
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-green-soft text-green-strong"><KeyRound className="size-5"/></span>
+            <span className="min-w-0"><span className="block text-[15px] font-extrabold text-navy-strong">My Key: permissions and limits</span>
+              <span className="block text-[13px] leading-5 text-ink-2">Your child decides alone up to {p.key.maxPerAction} credits a choice · {remainingPeriod(p)} left this period</span></span>
+          </Link>
+          <Link href="/try/parent/key" className={`${secondaryBtn} w-full`}>Change the Key on purpose</Link>
+          <a href="#parent-activity-title" className={tile}>
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-blue-soft text-blue-strong"><Activity className="size-5"/></span>
+            <span className="min-w-0"><span className="block text-[15px] font-extrabold text-navy-strong">Activity</span>
+              <span className="block text-[13px] leading-5 text-ink-2">{activity.length ? `${activity.length} thing${activity.length === 1 ? "" : "s"} from this tab` : "Nothing yet"}</span></span>
+          </a>
+        </div>
       </section>
 
       <section className={`${panel} !p-4 md:!p-5`} aria-labelledby="parent-loop-title">
@@ -98,12 +133,18 @@ export function ParentHome() {
         <JourneyTrack status={chapterStatus(story)} lens="parent" testId="parent-journey"/>
       </section>
 
-      <section className={`${panel} !p-4 md:!p-5`} aria-labelledby="activity-title" data-testid="parent-activity">
-        <h2 id="activity-title" className={sectionTitle}>What your child did</h2>
+      <p className="flex items-start gap-3 rounded-[20px] border border-yellow/50 bg-yellow-soft p-4 text-[14px] leading-6 text-navy-strong" data-testid="parent-tip">
+        <Lightbulb aria-hidden className="mt-0.5 size-5 shrink-0 text-orange-text"/>
+        <span><strong>A Cresco tip:</strong> ask your child which company they would explore next for their {goal.label.toLowerCase()}, and why. A good question matters more than the answer.</span>
+      </p>
+
+      <section className={`${panel} !p-4 md:!p-5`} aria-labelledby="parent-activity-title" data-testid="parent-activity">
+        <h2 id="parent-activity-title" className={sectionTitle}>What your child did</h2>
         {activity.length ? (
-          <ol className="mt-3 space-y-2">
+          <ol className="relative mt-3 space-y-2 border-l-2 border-line-soft pl-4">
             {activity.map(item => (
-              <li key={item.id} className={`rounded-[14px] px-3 py-2.5 ${item.tone === "wait" ? "bg-yellow-soft" : item.tone === "good" ? "bg-green-soft" : "bg-surface-soft"}`}>
+              <li key={item.id} className={`relative rounded-[14px] px-3 py-2.5 ${item.tone === "wait" ? "bg-yellow-soft" : item.tone === "good" ? "bg-green-soft" : "bg-surface-soft"}`}>
+                <span aria-hidden className={`absolute -left-[23px] top-4 size-3 rounded-full border-2 border-white ${item.tone === "wait" ? "bg-orange" : item.tone === "good" ? "bg-green-strong" : "bg-lavender"}`}/>
                 <p className="text-[14px] font-bold text-navy-strong">{item.title}</p>
                 <p className="text-[13px] text-navy">{item.detail}</p>
               </li>
@@ -113,11 +154,6 @@ export function ParentHome() {
         <p className="mt-3 text-[13px] text-ink-2">From this browser tab only. No tracking, nothing sent anywhere.</p>
         <p className="mt-1 text-[14px]"><Link href="/try/outcome" className="font-bold text-family-action underline underline-offset-4">What happened</Link> · <Link href="/try/home" className="font-bold text-family-action underline underline-offset-4">Hand back to the Child</Link></p>
       </section>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/try/parent/learn" className={`${panel} block !p-4 hover:border-green md:!p-5`}><span className="text-[16px] font-bold text-navy-strong">Your learning path</span><span className="mt-1 block text-[14px] text-ink-2">{p.parentCompleted.length} of {PARENT_LEARNING.length} Parent lessons done. Separate from your child&apos;s.</span></Link>
-        <Link href="/try/together" className={`${panel} block !p-4 hover:border-green md:!p-5`}><span className="text-[16px] font-bold text-navy-strong">Talk it through</span><span className="mt-1 block text-[14px] text-ink-2">Share your view and compare it with your child&apos;s.</span></Link>
-      </div>
     </div>
   );
 }
@@ -128,12 +164,12 @@ export function ParentLearnHub() {
   const done = story.practice.parentCompleted;
   return (
     <div className="space-y-5">
-      <ChapterHeading kicker="Parent · learning" title={`${PARENT_LEARNING.length} lessons for you`}
-        intro="A different lens from your child's: how to use the Key, ask good questions and keep learning separate from permission."/>
+      <SceneBanner tone="calm" titleId="parent-learn-title" kicker="Parent space · learning" title={`${PARENT_LEARNING.length} lessons for you`}
+        subtitle="A different lens from your child's: how to use the Key, ask good questions and keep learning separate from permission." scene={<FamilyBenchScene className="h-full w-full"/>}/>
       <ol className="grid gap-3 md:grid-cols-2" aria-label="Parent lessons">
         {PARENT_LEARNING.map((lesson, index) => (
           <li key={lesson.id}>
-            <Link href={`/try/learn/${lesson.id}`} className="block min-h-24 rounded-[18px] border border-line bg-surface p-4 hover:border-green">
+            <Link href={`/try/learn/${lesson.id}`} className="block min-h-24 rounded-[20px] border border-line-soft bg-surface p-4 shadow-[var(--cresco-shadow-card)] hover:border-family-action/30">
               <span className="block text-[12px] font-bold uppercase tracking-wider text-green-strong">Lesson {index + 1} · {lesson.minutes} min · {done.includes(lesson.id) ? "Done" : "Not started"}</span>
               <span className="block text-[17px] font-bold text-navy-strong">{lesson.title}</span>
               <span className="mt-1 block text-[12px] leading-5 text-ink-2">{parentLessonNote(goal, lesson.id)}</span>
