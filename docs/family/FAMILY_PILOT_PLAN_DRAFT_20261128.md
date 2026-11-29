@@ -41,7 +41,7 @@ This is a usability and comprehension study of the existing single-browser simul
   - the 100 pretend credits and $1,000 imaginary paper dollars stay separate;
   - no market-data subscription.
 - **Real-company prices:** the family types any price themselves, and it is labelled "user-entered, not verified".
-- **Recording:** no screen, audio or video recording unless separately and explicitly agreed by the adult in writing. The default is written notes only.
+- **Recording:** none. The first pilot is **strictly recording-free**: no screen, audio, video or photos, and consent offers no recording option (re-audit N3). Written pseudonymous notes only.
 - **Refresh:** closing or refreshing the tab erases everything, which is the intended behaviour.
 
 ## 4. Session plan (about 45 minutes)
@@ -94,7 +94,7 @@ Each issue records the pair code, task, build commit, observation and suggested 
 ## 10. Open owner decisions before any session
 1. Approve this plan, the consent and assent wording, and the facilitator.
 2. Confirm the age range and recruitment channel.
-3. Decide whether any recording is wanted (default: no).
+3. Recording: none in the first pilot (decided, N3). Any future recording would need a new plan and a new consent form.
 4. Confirm the exact build commit to use.
 5. Market data stays manual. Licensed data is a separate gate; see `MARKET_DATA_PROVIDER_DECISION_20261127.md`.
 
@@ -106,9 +106,17 @@ Each issue records the pair code, task, build commit, observation and suggested 
 - **Prices for task 4:** facilitator-provided, clearly labelled **invented practice prices** on a printed card (`pilot/07`). The optional chart stays opt-in and is never needed.
 - **Extra stop criteria** (`pilot/06`):
   - a child visibly upset by a pretend loss;
-  - any external request before the chart opt-in, watched in the facilitator's network panel;
+  - any external request at all, watched in the facilitator's network panel. The pilot build (`npm run build:family-pilot`) has no chart and makes none (N1);
   - any request for personal data.
 - **Bias:** prefer a facilitator who is not the owner. If the owner facilitates, say so in the report.
 - **Accessibility and environment:** offer accommodations (zoom, reading support). Record the browser, OS, device and the exact build commit for every session.
 - **Build:** pilot only on a commit that passed the re-audit of the 71a01bf findings. Do not use 71a01bf itself.
 - **Safeguarding:** a named safeguarding contact and an incident procedure (`pilot/06`) are required before any session.
+
+## 12. Re-audit of 46443f0 (N1–N9)
+- **Pilot build:** sessions use `npm run build:family-pilot`. The TradingView chart is not in that build at all (the bundle contains no TradingView address), and the pilot journeys make zero third-party requests (`e2e/family-pilot-readiness.spec.mjs`, run with `FAMILY_PILOT_BUILD=1`).
+- **Recording-free (N3):** consent, assent, facilitator script and observation template all say so.
+- **Incident records (N2):** kept in their own store, under a separate retention proposal for owner review (`pilot/05`, `pilot/06`). No legal compliance is claimed.
+- **Prices (N4):** task 4 uses the source "Hypothetical practice price". It is preset in the pilot build, and its provenance is kept on the quote, every paper trade, the holding and the history.
+- **Contact details:** the safeguarding contact and owner contact are kept privately by the owner, never in this repository.
+- **Windows:** before the first session, follow `PILOT_CANDIDATE_REVALIDATION_PROCEDURE.md`. The pinned Windows guard is not changed.

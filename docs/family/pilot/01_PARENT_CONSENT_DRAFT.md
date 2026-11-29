@@ -18,8 +18,7 @@
 - We do not enter any personal information into the app. It has no place to type a name, age or email.
 
 **What we do not do.**
-- No screen, audio or video recording, unless you separately tick the optional box below.
-- No photos of you or your child.
+- **No recording of any kind.** No screen, audio or video recording, and no photos, in this first pilot. There is no option to agree to recording.
 - No data is collected by the app, which runs only on the facilitator's computer and keeps nothing after the browser tab closes.
 
 **Who sees the notes.** The facilitator and the Cresco owner. A short summary may be shared with the Cresco team without any names or codes linked to you.
@@ -27,19 +26,20 @@
 **How long we keep them.**
 - Session notes are deleted, or reduced to unlinked summary counts, **within 30 days after the pilot report is written**.
 - This form is kept separately from the notes and destroyed at the same time.
+- If a safeguarding concern ever had to be written down, that record is kept apart from both, under a separate rule (see the retention document). We hope never to need it.
 
 **Your choices.**
 - Taking part is voluntary.
 - You or your child can stop at any time, without giving a reason, and nothing happens as a result.
 - You can ask us to delete your notes until the summary report is written.
 
-**Questions or concerns:** [owner contact, to be filled in by the owner]
+**Questions or concerns:** the contact details are filled in on the printed form by the owner. They are not stored in this repository.
 
 ---
 
 - I have read this, had my questions answered and agree to take part with my child. ☐
 - I understand there is no real money, account or live price involved. ☐
-- **Optional:** I also agree to a screen recording without audio, deleted with the notes. ☐ (Leave unticked if not.)
+- I understand nothing is recorded: no screen, audio, video or photos. ☐
 
 Child's first name, for the facilitator only (not written in notes): ____________
 

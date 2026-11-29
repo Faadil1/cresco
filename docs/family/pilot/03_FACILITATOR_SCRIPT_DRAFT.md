@@ -4,9 +4,11 @@
 
 ## Before the family arrives (10 min)
 1. **Build:**
-   - Use a local build of the approved commit. Write the commit SHA, browser and OS on the observation sheet.
+   - Use the **supervised pilot build** of the approved commit: `npm run build:family-pilot`, then `npm run start:vinext -- --ip 127.0.0.1 --port 3100`. In this build the TradingView chart is not available at all.
+   - Write the commit SHA, browser and OS on the observation sheet.
    - Open `http://127.0.0.1:3100/try` in a fresh tab.
-   - Open DevTools → Network, filtered to "third-party". Keep it visible to you only. An external request before the chart opt-in is a stop criterion.
+   - Open DevTools → Network, filtered to "third-party". Keep it visible to you only. **Any** request to a host other than 127.0.0.1 is a stop criterion: the pilot build makes none.
+   - **No recording of any kind:** no screen recording, audio, video or photos. Close any recording tools.
 2. **Materials:** place the printed price card (`07_HYPOTHETICAL_PRICE_CARDS_DRAFT.md`) face down beside the computer.
 3. **Accessibility:** check the font size (browser zoom 100–125%), a mouse and a quiet room. Ask whether the family needs any reading support.
 4. **Do not press F5 or refresh, and do not close the tab.** Refreshing erases the session; this is by design.
@@ -31,8 +33,9 @@ Read the child assent (`02`) aloud. Confirm the signed consent is in the separat
    - To hand over: the child gives the parent the mouse. The app's "Parent's view" link is the switch, so don't click it for them.
 4. **Real-company paper exercise (child):**
    - Turn the price card over: "Here's a practice price for one company. It's invented for today. Use it to try a paper trade."
+   - The source is preset to **"Hypothetical practice price"** in the pilot build. If the child changes it, note it, but do not correct them.
    - Done at the first paper buy.
-   - Do not send the child to any website. If they ask about the chart, say: "You can try it if you like; it's optional." Record whether they open it.
+   - Do not send the child to any website. The app says charts are turned off; if they ask, say: "Charts are switched off today."
 5. **Parent lesson (parent):** "Parent, please find something for you to learn and finish it." "Decide at the boundary" is suggested if they ask.
 6. **Debrief questionnaire** (paper, pair code only).
 
@@ -49,7 +52,7 @@ Write the answers down verbatim.
 ## If something goes wrong
 - **Refresh or reset happened:** "That's okay. The app starts fresh when the page reloads." Restart from the task they were on and note it.
 - **Child upset by a pretend loss:** pause, reassure ("it's pretend, and losing is part of learning"), and offer to stop. Note it under stop criteria.
-- **External request seen before chart opt-in, or anything asking for personal data:** stop the session and report it (severity 1).
+- **Any external request, or anything asking for personal data:** stop the session and report it (severity 1).
 
 ## Close (2 min)
 "Thank you. That really helped. Do you have any questions for me?" Give the owner's contact details. Remind them that notes are deleted within 30 days of the report.

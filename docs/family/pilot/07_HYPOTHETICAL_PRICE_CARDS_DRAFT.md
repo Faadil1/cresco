@@ -9,7 +9,7 @@
 Company: **Apple (AAPL)**
 Practice price: **$200.00** per share
 Date: **today's date** (write it in)
-Source to choose in the app: **"Other public source"**
+Source to choose in the app: **"Hypothetical practice price"** (preset in the pilot build)
 
 *This is not a real price. Prices of real companies change all the time.*
 
@@ -20,13 +20,13 @@ Source to choose in the app: **"Other public source"**
 Company: **Shopify (SHOP)**
 Practice price: **$100.00** per share
 Date: **today's date**
-Source to choose in the app: **"Other public source"**
+Source to choose in the app: **"Hypothetical practice price"** (preset in the pilot build)
 
 *This is not a real price.*
 
 ---
 
 **Facilitator notes**
-- The app labels every typed price "user-entered, not verified", which matches what this card is.
+- With the source "Hypothetical practice price", the app labels the price "invented, not a real price" on the quote, every paper trade, the holding and the history.
 - To explore a price change in step 4, give a second card: "Later practice price: $210.00 (dated today)". Remind the family that it is invented too.
-- The optional TradingView chart stays opt-in. If a family opens it, record that, but do not ask the child to copy a price from it.
+- The pilot build has no chart at all, so no third-party site can be contacted.

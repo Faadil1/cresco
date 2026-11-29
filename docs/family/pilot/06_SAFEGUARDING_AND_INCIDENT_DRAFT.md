@@ -3,7 +3,7 @@
 > DRAFT for owner review. Name a safeguarding contact before any session. This is not a substitute for local child-protection rules or professional advice.
 
 ## Roles
-- **Safeguarding contact:** [name and phone, to be filled in by the owner]. Not the facilitator, if possible.
+- **Safeguarding contact:** named by the owner in a private document, **not in this repository**. Not the facilitator, if possible. The facilitator has the contact's details before any session.
 - **Facilitator:** stops the session when needed, writes a factual note and informs the safeguarding contact the same day.
 
 ## Ground rules
@@ -22,8 +22,12 @@
 For example, harm, money pressure or online exploitation.
 1. Listen calmly. Don't investigate or promise secrecy.
 2. Say that you will need to tell someone who can help.
-3. Write down the child's own words, the time and the context, factually. Keep this note **separate** from the session notes.
+3. Write down the child's own words, the time and the context, factually, on a **separate incident sheet**. It goes into the safeguarding store (store C), never into the session notes or the consent folder.
 4. Tell the safeguarding contact the same day. They decide on next steps under local procedures.
 
-## Incident log (kept with consent forms, not with notes)
-Date · pair code · what happened (facts only) · action taken · who was informed · follow-up.
+## Incident log (store C, separate from notes and from consent forms)
+Date · pair code · what happened (facts only) · action taken · who was informed · follow-up · review date.
+
+Retention follows the separate rule proposed in `05`: kept as long as the safeguarding contact judges necessary, and reviewed at least every 6 months. It is not deleted on the 30-day note schedule. The owner confirms this with qualified local advice; it is not presented as legally compliant.
+
+**The pilot is recording-free.** A disclosure is never recorded in audio or video; only the factual written note above is kept.

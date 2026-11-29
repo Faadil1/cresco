@@ -10,7 +10,7 @@
 | Build commit (SHA) | |
 | Browser and version / OS | |
 | Device and zoom | |
-| Recording consented? | No / Yes (screen only) |
+| Recording | None (the pilot is recording-free) |
 | Accommodations | |
 
 ## Tasks
@@ -31,7 +31,8 @@
 ## Other observations
 - Parent confidence (1–5), "I understand what my child can do alone and what needs me": __
 - Unprompted conversation between parent and child about a decision? Y / N. Note:
-- Chart opened? Y / N. External requests seen before opt-in? Y / N
+- External requests seen in the network panel? Y / N (expected: N; the pilot build makes none)
+- Price source used for task 4 (expected: "Hypothetical practice price"):
 - Stop criteria triggered? Y / N. Which:
 
 ## Issues found
