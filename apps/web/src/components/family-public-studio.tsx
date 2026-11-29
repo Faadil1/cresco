@@ -1,5 +1,6 @@
 "use client";
 
+import { OutboundLink } from "@/components/family-outbound-link";
 import { useEffect, useState } from "react";
 import { useFamilyStory } from "@/components/family-story-provider";
 import { LessonIllustration } from "@/components/illustrations/scenes";
@@ -114,10 +115,8 @@ function LearningPath({ role, state, complete, onApply }: {
                     </p> : null}
                     {section.source ? <p className="mt-3 text-[12px] leading-6 text-ink-2">
                       <strong>Educational reference: </strong>
-                      <a href={section.source.url} rel="noopener noreferrer" target="_blank"
-                        className="font-semibold text-green-strong underline underline-offset-4">
-                        {section.source.organization}: {section.source.title}
-                      </a>
+                      <OutboundLink href={section.source.url} label={`${section.source.organization}: ${section.source.title}`}
+                        className="font-semibold text-green-strong underline underline-offset-4"/>
                       <span> · Source checked {section.source.verifiedAt} · U.S. educational context, not legal or financial advice</span>
                     </p> : null}
                   </div>
@@ -132,10 +131,8 @@ function LearningPath({ role, state, complete, onApply }: {
               <p className="mt-3 text-[15px] leading-7 text-navy">{lesson.concept}</p>
               {lesson.source ? <p className="mt-3 text-[12px] leading-6 text-ink-2">
                 <strong>Educational reference: </strong>
-                <a href={lesson.source.url} target="_blank" rel="noopener noreferrer"
-                  className="font-semibold text-green-strong underline underline-offset-4">
-                  {lesson.source.organization}: {lesson.source.title}
-                </a>
+                <OutboundLink href={lesson.source.url} label={`${lesson.source.organization}: ${lesson.source.title}`}
+                  className="font-semibold text-green-strong underline underline-offset-4"/>
                 <span> · Source checked {lesson.source.verifiedAt} · U.S. educational context, not legal or financial advice</span>
               </p> : <p className="mt-3 text-[12px] text-ink-3">Cresco practice explanation, not an external research citation.</p>}
             </>
@@ -355,12 +352,12 @@ function Requests({ state, decide }: {
 }
 type ChildDiscussion = NonNullable<FamilyPracticeState["discussion"]["child"]>;
 type ParentDiscussion = NonNullable<FamilyPracticeState["discussion"]["parent"]>;
-const childChoices: { id: ChildDiscussion; title: string; why: string }[] = [
+export const childChoices: { id: ChildDiscussion; title: string; why: string }[] = [
   { id: "save-first", title: "Save first for the near-term bike goal", why: "Short timelines make preserving the goal important." },
   { id: "practice-small", title: "Practice a small fictional choice", why: "A small practice example helps me understand uncertainty." },
   { id: "ask-together", title: "Not sure yet, talk through the options", why: "Questions are a good reason to learn together." },
 ];
-const parentChoices: { id: ParentDiscussion; title: string; why: string }[] = [
+export const parentChoices: { id: ParentDiscussion; title: string; why: string }[] = [
   { id: "protect-goal", title: "Protect the child's short-term goal", why: "Make room for savings without confusing it with investing." },
   { id: "small-limit", title: "Agree on a small practice boundary", why: "Let the child practice independently inside an explicit Key." },
   { id: "review-risk", title: "Discuss risk before changing any limits", why: "Understand possible losses; this answer does not change My Key." },

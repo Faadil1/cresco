@@ -1,15 +1,21 @@
 "use client";
 
 /**
- * Real-world learning: official SEC annual facts and an opt-in TradingView
- * display widget. Neither source is imported into the fictional trade engine.
- * No third-party request happens before the visitor requests the chart.
+ * Real-world learning: official SEC annual facts and, in normal builds only, an
+ * opt-in third-party price chart (separate module). Neither source is imported
+ * into the paper trade engine. No third-party request happens before the
+ * visitor asks for the chart, and the supervised pilot build has no chart.
  */
-import { useEffect, useRef, useState } from "react";
-import { ExternalLink, LineChart, RefreshCcw, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { LineChart, ShieldCheck } from "lucide-react";
 import snapshotJson from "@/lib/family-sec-snapshot.json";
 import verified10kJson from "@/lib/family-sec-verified-10k.json";
 import type { PublicCompanyResearch } from "@/lib/family-real-companies";
+import { MONEY_TERMS, profitPerHundred } from "@/lib/family-real-company-explainers";
+import { Term } from "@/components/family-story-ui";
+import { FAMILY_PILOT_BUILD } from "@/lib/family-pilot-mode";
+import { ThirdPartyChartLive } from "@/components/family-third-party-chart";
+import { OutboundLink } from "@/components/family-outbound-link";
 
 type AnnualFact = {
   valueUSD: number;
@@ -38,85 +44,30 @@ const VERIFIED_SEC = verified10kJson as unknown as SecSnapshot;
 // A manual, filing-linked verified snapshot is shown until a reviewed API import exists.
 const SEC = IMPORTED_SEC.generatedAt ? IMPORTED_SEC : VERIFIED_SEC;
 
-const MARKET_SYMBOLS: Record<PublicCompanyResearch["id"], string> = {
-  apple: "NASDAQ:AAPL",
-  microsoft: "NASDAQ:MSFT",
-  costco: "NASDAQ:COST",
-  shopify: "NASDAQ:SHOP"
-};
 const USD = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2
 });
 
-export function TradingViewOnDemand({ company }: { company: PublicCompanyResearch }) {
-  const [open, setOpen] = useState(false);
-  const host = useRef<HTMLDivElement>(null);
-  const symbol = MARKET_SYMBOLS[company.id];
+/**
+ * The optional chart. In the supervised pilot build (re-audit N1) the live chart module is not
+ * used at all, so the bundler drops it: no third-party chart code or address is in that build.
+ */
+export const PriceChartOnDemand = FAMILY_PILOT_BUILD ? ChartsOffForPilot : ThirdPartyChartLive;
 
-  useEffect(() => {
-    if (!open || !host.current) return;
-    const target = host.current;
-    const widget = document.createElement("div");
-    widget.className = "tradingview-widget-container__widget";
-    const loader = document.createElement("script");
-    loader.type = "text/javascript";
-    loader.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
-    loader.async = true;
-    loader.textContent = JSON.stringify({
-      symbols: [[company.name, symbol + "|1D"]],
-      chartOnly: false,
-      width: "100%",
-      height: 350,
-      locale: "en",
-      colorTheme: "light",
-      autosize: false,
-      showVolume: false,
-      showMA: false,
-      hideMarketStatus: false
-    });
-    target.replaceChildren(widget);
-    target.appendChild(loader);
-    return () => target.replaceChildren();
-  }, [open, company.name, symbol]);
-
+function ChartsOffForPilot({ company }: { company: PublicCompanyResearch }) {
   return (
-    <section className="mt-3 rounded-[16px] border border-line-soft bg-surface-soft p-3" data-testid={"real-chart-" + company.id}>
-      <p className="flex items-center gap-2 text-[13px] font-extrabold text-navy-strong">
-        <LineChart aria-hidden className="size-4 text-family-action" />
-        Market chart
+    <section className="rounded-[16px] border border-line-soft bg-surface-soft p-3" data-testid={"real-chart-" + company.id}>
+      <p className="flex items-center gap-2 text-[14px] font-extrabold text-navy-strong">
+        <LineChart aria-hidden className="size-4 text-ink-3" />
+        {company.ticker} price chart
       </p>
-      <p className="mt-1 text-[12px] leading-5 text-ink-2">
-        Display-only chart from TradingView. Prices may be delayed or unavailable depending on the market.
-        We do not read chart prices into practice balances, lessons or My Key.
+      <p className="mt-1 text-[13px] leading-5 text-navy" data-testid={"real-chart-off-" + company.id}>
+        Charts are turned off in this supervised session. Use the practice price your facilitator gives you, and choose &ldquo;Hypothetical practice price&rdquo; as the source.
       </p>
-      {!open ? (
-        <button type="button" onClick={() => setOpen(true)}
-          data-testid={"real-chart-consent-" + company.id}
-          className="mt-3 min-h-11 rounded-full bg-family-action px-4 py-2 text-[13px] font-bold text-white">
-          Load TradingView chart
-        </button>
-      ) : (
-        <>
-          <div ref={host} className="mt-3 min-h-[350px] w-full overflow-hidden bg-white" aria-label={company.name + " chart by TradingView"}
-            data-testid={"real-chart-widget-" + company.id} />
-          <button type="button" onClick={() => setOpen(false)}
-            className="mt-2 min-h-10 text-[12px] font-bold text-family-action underline underline-offset-4">
-            Hide third-party chart
-          </button>
-        </>
-      )}
-      <p className="mt-2 text-[11px] leading-5 text-ink-2">
-        Loading the chart contacts TradingView and shares your IP address, this page URL and the viewed symbol.
-        Chart data remains on TradingView; its branding and attribution must remain visible.
-      </p>
-      <a href={"https://www.tradingview.com/symbols/" + symbol.replace(":", "-") + "/"}
-        target="_blank" rel="noopener noreferrer"
-        className="mt-1 inline-flex items-center gap-1 text-[12px] font-bold text-family-action underline underline-offset-4">
-        View directly on TradingView <ExternalLink aria-hidden className="size-3" />
-      </a>
     </section>
   );
 }
+
 
 export function FamilyRealWorldPanel({ company, showChart = true }: { company: PublicCompanyResearch; showChart?: boolean }) {
   const facts = SEC.companies[company.id];
@@ -129,32 +80,38 @@ export function FamilyRealWorldPanel({ company, showChart = true }: { company: P
 
   return (
     <div data-testid={"real-learning-" + company.id}>
-      <section className="mt-4 rounded-[16px] border border-line-soft bg-surface-soft p-3"
+      <section className="rounded-[16px] border border-line-soft bg-surface-soft p-3 md:p-4"
         data-testid={"real-sec-" + company.id}>
-        <p className="flex items-center gap-2 text-[13px] font-extrabold text-navy-strong">
+        <p className="flex items-center gap-2 text-[14px] font-extrabold text-navy-strong">
           <ShieldCheck aria-hidden className="size-4 text-green-strong" />
           Official SEC results
         </p>
         {revenue ? (
           <>
-            <p className="mt-1 text-[11px] leading-5 text-ink-2">
+            <p className="mt-1 text-[13px] leading-5 text-ink-2">
               Annual fiscal period ending {revenue.end} · {revenue.form} filed {revenue.filed} · USD
             </p>
             <dl className="mt-3 grid grid-cols-2 gap-2">
               <div className="rounded-[12px] bg-white p-3">
-                <dt className="text-[11px] font-semibold text-ink-2">Annual revenue</dt>
-                <dd className="mt-1 text-[18px] font-extrabold text-navy-strong" data-testid={"real-revenue-" + company.id}>
+                <dt className="text-[13px] font-semibold text-ink-2">Revenue: money customers paid</dt>
+                <dd className="mt-1 text-[20px] font-extrabold text-navy-strong" data-testid={"real-revenue-" + company.id}>
                   {USD.format(revenue.valueUSD)}
                 </dd>
               </div>
               <div className="rounded-[12px] bg-white p-3">
-                <dt className="text-[11px] font-semibold text-ink-2">Annual net income</dt>
-                <dd className="mt-1 text-[18px] font-extrabold text-navy-strong">
+                <dt className="text-[13px] font-semibold text-ink-2">Profit: money left after costs</dt>
+                <dd className="mt-1 text-[20px] font-extrabold text-navy-strong">
                   {netIncome ? USD.format(netIncome.valueUSD) : "Not available"}
                 </dd>
               </div>
             </dl>
-            <p className="mt-2 text-[11px] leading-5 text-ink-2">
+            {netIncome ? (
+              <p className="mt-2 rounded-[12px] bg-white px-3 py-2 text-[14px] leading-6 text-navy-strong" data-testid={"real-profit-per-100-" + company.id}>
+                Out of every $100 customers paid, about <strong>${profitPerHundred(revenue.valueUSD, netIncome.valueUSD)}</strong> was left as profit that year.{" "}
+                <Term word="What is profit?" definition={MONEY_TERMS.profit}/>
+              </p>
+            ) : null}
+            <p className="mt-2 text-[12px] leading-5 text-ink-2">
               Annual SEC filing facts · not live market data.
               Snapshot checked {SEC.generatedAt?.slice(0, 10) ?? "date unavailable"}.
               Financial figures can be restated; compare reporting periods before drawing conclusions.
@@ -166,14 +123,12 @@ export function FamilyRealWorldPanel({ company, showChart = true }: { company: P
             We do not invent sales or profit numbers. Official filings remain accessible below.
           </p>
         )}
-        <a href={secHref} target="_blank" rel="noopener noreferrer"
-          className="mt-2 inline-flex min-h-10 items-center gap-1 text-[12px] font-bold text-family-action underline underline-offset-4">
-          Read official SEC filings <ExternalLink aria-hidden className="size-3" />
-        </a>
+        <OutboundLink href={secHref} label="Read official SEC filings" pilotLabel="Official SEC filings (sec.gov)"
+          className="mt-1 inline-flex min-h-11 items-center gap-1 text-[13px] font-bold text-family-action underline underline-offset-4"/>
       </section>
 
-      <details className="mt-3 rounded-[16px] border border-line-soft p-3" data-testid={"real-mission-" + company.id}>
-        <summary className="cursor-pointer text-[13px] font-extrabold text-navy-strong">
+      <details className="mt-3 rounded-[16px] border border-family-action/25 bg-family-action-soft/40 px-3 py-1" data-testid={"real-mission-" + company.id}>
+        <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-extrabold text-navy-strong">
           Try it · Can more sales mean less profit?
         </summary>
         <p className="mt-3 text-[13px] leading-6 text-navy">
@@ -183,16 +138,16 @@ export function FamilyRealWorldPanel({ company, showChart = true }: { company: P
         <p className="mt-2 text-[13px] font-bold text-navy-strong">Does higher revenue guarantee a higher profit?</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" aria-pressed={answer === "yes"} onClick={() => setAnswer("yes")}
-            className={"min-h-10 rounded-full border px-4 text-[12px] font-bold " + (answer === "yes" ? "border-family-action bg-family-action-soft" : "border-line-soft")}>
+            className={"min-h-11 rounded-full border bg-surface px-5 text-[14px] font-bold " + (answer === "yes" ? "border-family-action bg-family-action-soft" : "border-line-soft")}>
             Yes
           </button>
           <button type="button" aria-pressed={answer === "no"} onClick={() => setAnswer("no")}
-            className={"min-h-10 rounded-full border px-4 text-[12px] font-bold " + (answer === "no" ? "border-family-action bg-family-action-soft" : "border-line-soft")}>
+            className={"min-h-11 rounded-full border bg-surface px-5 text-[14px] font-bold " + (answer === "no" ? "border-family-action bg-family-action-soft" : "border-line-soft")}>
             No
           </button>
         </div>
         {answer ? (
-          <p className="mt-2 rounded-[12px] bg-green-soft p-3 text-[12px] leading-5 text-navy" role="status">
+          <p className="mb-2 mt-2 rounded-[12px] bg-green-soft p-3 text-[13px] leading-5 text-navy" role="status">
             {answer === "no"
               ? "Correct. The imaginary shop went from 10 credits of profit to a loss of 10."
               : "Not necessarily. Costs can rise even faster than sales. Here the shop would lose 10 credits."}
@@ -201,10 +156,8 @@ export function FamilyRealWorldPanel({ company, showChart = true }: { company: P
         ) : null}
       </details>
 
-      {showChart ? <TradingViewOnDemand company={company} /> : null}
-      <p className="mt-2 flex items-center gap-1 text-[11px] leading-5 text-ink-3">
-        <RefreshCcw aria-hidden className="size-3" /> SEC figures are updated only when the offline snapshot is refreshed and reviewed.
-      </p>
+      {showChart ? <PriceChartOnDemand company={company} /> : null}
+
     </div>
   );
 }

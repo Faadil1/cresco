@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, KeyRound, Users } from "lucide-react";
-import { FamilyStoryScene } from "@/components/illustrations/family-story";
+import { ExplorerKid, MountainScene } from "@/components/illustrations/adventure";
 import { useFamilyStory } from "@/components/family-story-provider";
 import { primaryBtn, secondaryBtn } from "@/components/family-story-ui";
 
@@ -37,8 +37,10 @@ export function WelcomeChapter() {
         </div>
         <p className="mt-3 text-[12px] text-ink-3">No sign-in, no name, no real money. Pretend credits only; nothing is saved after you close the tab.</p>
       </div>
-      <div className="order-1 overflow-hidden rounded-[28px] border border-green/20 bg-surface shadow-soft md:order-2">
-        <FamilyStoryScene className="block h-auto max-h-[34vh] w-full md:max-h-none" title="An illustrated parent and teenager exploring Cresco together at home. Fictional practice only."/>
+      <div role="img" aria-label="An illustrated young explorer at the start of a mountain trail, with a goal flag at the summit. Fictional practice only."
+        className="relative order-1 isolate h-[220px] overflow-hidden rounded-[28px] bg-[linear-gradient(170deg,#4a2bab_0%,#5936c7_38%,#8a6ee6_72%,#c7b8f5_100%)] shadow-[var(--cresco-shadow-card)] sm:h-[300px] md:order-2 md:h-[420px]">
+        <MountainScene explorer={false} className="absolute inset-0 h-full w-full"/>
+        <ExplorerKid ground className="absolute bottom-6 left-[14%] h-[130px] w-[78px] sm:h-[170px] sm:w-[102px] md:bottom-10 md:h-[230px] md:w-[138px]"/>
       </div>
     </section>
   );

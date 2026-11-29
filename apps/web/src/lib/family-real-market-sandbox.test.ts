@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  initialRealMarketState, marketTradePreview, summarizeRealMarket, transitionRealMarket as next,
-  INITIAL_PAPER_CASH_CENTS
+  initialRealMarketState, marketTradePreview, summarizeRealMarket, transitionRealMarket,
+  INITIAL_PAPER_CASH_CENTS, type LicensedSnapshot, type RealMarketAction, type RealMarketState
 } from "./family-real-market-sandbox";
+
+// Every paper trade must carry the ledger version it was meant for (re-audit N9). These older tests
+// describe single, deliberate trades, so the helper supplies the current version when none is given.
+type TradeAction = Extract<RealMarketAction, { type: "trade" }>;
+type LooseAction = Exclude<RealMarketAction, { type: "trade" }> | (Omit<TradeAction, "expectedNextId"> & { expectedNextId?: number });
+const next = (s: RealMarketState, a: LooseAction, snapshot?: LicensedSnapshot) =>
+  transitionRealMarket(s, (a.type === "trade" && a.expectedNextId === undefined ? { ...a, expectedNextId: s.nextId } : a) as RealMarketAction, snapshot);
 
 const today = "2026-11-15";
 const setPrice = (state: ReturnType<typeof initialRealMarketState>, symbol: "apple" | "microsoft" | "costco" | "shopify", dollars: number, asOf = "2026-11-13") =>
@@ -91,28 +98,35 @@ describe("Real market sandbox is not a financial account", () => {
     expect(reset).toEqual(initialRealMarketState());
   });
   it("accepts only approved, recent, verified-currency EOD close references without executing a trade", () => {
+    // The ledger trusts only the bundled snapshot (audit F16). This test supplies an approved one explicitly;
+    // the shipped snapshot is DISABLED and refuses every licensed price (asserted below).
+    const APPROVED = { status: "APPROVED_SNAPSHOT", quotes: { apple: { priceCents: 20456, asOf: "2026-11-13" } } };
+    const nextA = (st: ReturnType<typeof initialRealMarketState>, a: Parameters<typeof next>[1]) => next(st, a, APPROVED);
     const s = initialRealMarketState();
     const approved = {
       type:"licensed-eod" as const, symbol:"apple" as const,priceCents:20456,
       asOf:"2026-11-13",today:"2026-11-15",reference:"Marketstack EOD" as const,
       licenseConfirmed:true as const
     };
-    const updated=next(s,approved);
+    const updated=nextA(s,approved);
     expect(updated.quotes.apple).toMatchObject({
       priceCents:20456,asOf:"2026-11-13",
       reference:"Marketstack EOD",provenance:"LICENSED_EOD_SNAPSHOT"
     });
     expect(updated.cashCents).toBe(100000);
     expect(updated.receipts).toHaveLength(0);
-    expect(next(s,{...approved,asOf:"2026-11-01"})).toBe(s);
-    expect(next(s,{...approved,asOf:"2026-11-16"})).toBe(s);
-    expect(next(s,{...approved,priceCents:0})).toBe(s);
-    expect(next(s,{...approved,reference:"TradingView" as unknown as "Marketstack EOD"})).toBe(s);
-    expect(next(s,{...approved,licenseConfirmed:false as unknown as true})).toBe(s);
+    expect(nextA(s,{...approved,asOf:"2026-11-01"})).toBe(s);
+    expect(nextA(s,{...approved,asOf:"2026-11-16"})).toBe(s);
+    expect(nextA(s,{...approved,priceCents:0})).toBe(s);
+    expect(nextA(s,{...approved,reference:"TradingView" as unknown as "Marketstack EOD"})).toBe(s);
+    expect(nextA(s,{...approved,licenseConfirmed:false as unknown as true})).toBe(s);
     // A later manually entered close should not be reset by older licensed data.
-    const manual=next(updated,{type:"quote",symbol:"apple",priceCents:20700,asOf:"2026-11-14",today,reference:"TradingView"});
-    expect(next(manual,approved)).toBe(manual);
+    const manual=nextA(updated,{type:"quote",symbol:"apple",priceCents:20700,asOf:"2026-11-14",today,reference:"TradingView"});
+    expect(nextA(manual,approved)).toBe(manual);
     expect(manual.quotes.apple?.provenance).toBe("USER_ENTERED_NOT_VERIFIED");
+    // The shipped snapshot is DISABLED: the same action changes nothing, and a price not in an approved snapshot is refused.
+    expect(next(s, approved)).toBe(s);
+    expect(nextA(s, { ...approved, priceCents: 20457 })).toBe(s);
   });
 
 });

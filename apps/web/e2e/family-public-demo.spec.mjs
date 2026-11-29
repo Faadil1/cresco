@@ -1,4 +1,7 @@
 import { test, expect, devices } from "@playwright/test";
+import { PILOT, waitForFamilyReady } from "./family-ready.mjs";
+
+waitForFamilyReady(test);
 
 test.use({ ...devices["iPhone 13"] });
 
@@ -11,8 +14,9 @@ test("public Family gives Child + Parent a complete practice loop without sign-i
   });
 
   await page.goto("/try/lab");
-  await expect(page.getByRole("heading", { name: /a whole family can learn to decide/i })).toBeVisible();
-  await expect(page.getByText(/two simulated perspectives\. pretend credits only/i)).toBeVisible();
+  // The lab is the demoted classic layout (it returned HTTP 500 at baseline 3fbc92b0).
+  await expect(page.getByRole("heading", { name: /classic practice lab/i })).toBeVisible();
+  await expect(page.getByText(/same pretend credits and key as the main app/i)).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Child demo navigation" })).toBeInViewport();
   await expect(page.getByTestId("family-public-studio")).toBeVisible();
   await expect(page.getByTestId("practice-available")).toHaveText("100");
@@ -106,7 +110,13 @@ test("restores a sourced and illustrated original Cresco Child lesson behind the
   await expect(page.getByRole("heading", { name: "What Is a Stock?" })).toBeVisible();
   await expect(page.getByText(/Educational reference:/i).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Original Cresco lesson concepts" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Investor.gov/i }).first()).toHaveAttribute("href", /investor.gov/);
+  if (PILOT) {
+    // Pilot build: the educational source is cited as text, with no way to leave Cresco.
+    await expect(page.getByRole("link", { name: /Investor.gov/i })).toHaveCount(0);
+    await expect(page.getByTestId("pilot-source-text").filter({ hasText: /Investor.gov/i }).first()).toContainText("(not opened in this supervised session)");
+  } else {
+    await expect(page.getByRole("link", { name: /Investor.gov/i }).first()).toHaveAttribute("href", /investor.gov/);
+  }
   await expect(page.getByText(/source checked 2026-09-25/i).first()).toBeVisible();
   await page.getByRole("button", { name: /a part owner/i }).click();
   await page.getByRole("button", { name: "Complete lesson" }).click();

@@ -1,0 +1,56 @@
+[
+ {
+  "vp": "1440",
+  "actions": 4,
+  "scrollPx": 1059,
+  "pageHeight": 2662,
+  "holdingVisibleAfterBuy": true,
+  "steps": [
+   "choose a reason",
+   "type the price",
+   "save the price",
+   "paper buy"
+  ]
+ },
+ {
+  "vp": "1280",
+  "actions": 4,
+  "scrollPx": 1109,
+  "pageHeight": 2662,
+  "holdingVisibleAfterBuy": true,
+  "steps": [
+   "choose a reason",
+   "type the price",
+   "save the price",
+   "paper buy"
+  ]
+ },
+ {
+  "vp": "390",
+  "actions": 5,
+  "scrollPx": 1269,
+  "pageHeight": 2055,
+  "holdingVisibleAfterBuy": false,
+  "steps": [
+   "choose a reason",
+   "next: read the price",
+   "type the price",
+   "save the price",
+   "paper buy"
+  ]
+ },
+ {
+  "vp": "375",
+  "actions": 5,
+  "scrollPx": 1317,
+  "pageHeight": 2087,
+  "holdingVisibleAfterBuy": false,
+  "steps": [
+   "choose a reason",
+   "next: read the price",
+   "type the price",
+   "save the price",
+   "paper buy"
+  ]
+ }
+]

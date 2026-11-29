@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { GoalArt } from "@/components/illustrations/objects";
-import { StoryVignette } from "@/components/illustrations/family-story";
+import { ExplorerKid, MountainScene } from "@/components/illustrations/adventure";
+import { MarketStreetScene } from "@/components/illustrations/adventure-scenes";
 import { useFamilyStory } from "@/components/family-story-provider";
 import { ChapterNav, ResultCard, primaryBtn } from "@/components/family-story-ui";
 import { PRACTICE_GOALS, remainingCredits } from "@/lib/family-public-practice";
@@ -21,7 +22,7 @@ function FamilyOnboardingScene({ step, title, subtitle, children, footer, testId
   testId: string;
 }) {
   return (
-    <div data-testid={testId} className="mx-auto flex min-h-[calc(100dvh-150px)] w-full max-w-[620px] flex-col px-0 pb-6">
+    <div data-testid={testId} className="mx-auto flex min-h-[calc(100dvh-150px)] w-full max-w-[620px] flex-col px-0 pb-6 md:min-h-0">
       <header className="pt-2 text-center">
         <div className="mb-6 flex items-center gap-3">
           <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}
@@ -31,12 +32,17 @@ function FamilyOnboardingScene({ step, title, subtitle, children, footer, testId
           </div>
           <span className="shrink-0 text-[12px] font-semibold text-ink-2">{step} of 3</span>
         </div>
+        <div aria-hidden className="relative mb-3 h-[64px] overflow-hidden rounded-[22px] sm:mb-5 bg-[linear-gradient(170deg,#4a2bab_0%,#5936c7_38%,#8a6ee6_72%,#c7b8f5_100%)] sm:h-[128px]">
+          {step === 2 ? <MarketStreetScene className="absolute inset-0 h-full w-full"/> : <MountainScene explorer={false} className="absolute inset-0 h-full w-full"/>}
+          <ExplorerKid ground className="absolute bottom-1 h-[56px] w-[34px] transition-[left] duration-500 motion-reduce:transition-none sm:h-[100px] sm:w-[60px]" style={{ left: `${[8, 30, 56][step - 1]}%` }}/>
+        </div>
         <p className="cresco-section-kicker">Cresco Family · Getting started</p>
         <h1 className="mx-auto mt-2 max-w-[19ch] font-display text-[clamp(30px,6vw,43px)] leading-[1.07] text-navy-strong">{title}</h1>
         <p className="mx-auto mt-3 max-w-[40ch] text-[14px] leading-6 text-ink-2">{subtitle}</p>
       </header>
-      <div className="cresco-editorial-panel mt-6 flex-1 rounded-[24px] bg-surface p-5 md:flex-none md:p-7">{children}</div>
-      <div className="sticky bottom-0 z-10 mt-auto bg-gradient-to-t from-bg via-bg to-bg/0 pt-3">{footer}</div>
+      <div className="cresco-editorial-panel mt-6 flex-1 rounded-[24px] bg-surface p-5 shadow-[var(--cresco-shadow-card)] md:flex-none md:p-7">{children}</div>
+      {/* Phones: pinned to the bottom. Desktop: right under the choices, not at the far end of a stretched page (issue #136). */}
+      <div className="sticky bottom-0 z-10 mt-auto bg-gradient-to-t from-bg via-bg to-bg/0 pt-3 md:static md:mt-5 md:bg-none md:pt-0">{footer}</div>
     </div>
   );
 }
@@ -62,7 +68,7 @@ export function GoalChapter() {
                 tone[option.id], selected ? "border-family-action ring-2 ring-family-action" : "border-line-soft"].join(" ")}>
               <GoalArt goal={option.id} className="h-16 w-20 md:h-20 md:w-28"/>
               <span className="text-[13px] font-bold leading-4 text-navy-strong md:text-[15px]">{option.label}</span>
-              <span className="text-[11px] text-ink-2">{option.target} credits</span>
+              <span className="text-[12px] text-ink-2">{option.target} credits</span>
             </button>
           );
         })}
@@ -114,12 +120,13 @@ export function ReadyChapter() {
       subtitle={"Your Home is ready, with a first lesson picked for your " + goal.label.toLowerCase() + "."}
       footer={<ChapterNav back={{ href: "/try/goal/interests", label: "My interests" }}
         next={{ href: "/try/home", label: "Open my Home" }}/>}>
-      <div className="mx-auto max-w-[96px] overflow-hidden rounded-[18px] border border-line-soft md:max-w-[152px]">
-        <StoryVignette role="teen" className="block h-auto w-full" title="A fictional child ready to begin learning"/>
+      <div className="mx-auto hidden max-w-[240px] items-end justify-center gap-3 sm:flex">
+        <ExplorerKid ground className="h-[96px] w-[58px] md:h-[130px] md:w-[78px]" title="A fictional young explorer ready to begin"/>
+        <GoalArt goal={goal.id} className="mb-2 h-12 w-16 md:h-16 md:w-20"/>
       </div>
       <div className="mt-3 rounded-[14px] bg-green-soft px-3 py-3 text-[13px] leading-5 text-navy-strong" data-testid="ready-safety-summary">
         <p><strong>Your dream:</strong> {goal.label}. Learning helps you protect it.</p>
-        <p className="mt-1"><strong>My Key:</strong> Try up to {p.key.maxPerAction} fictional credits alone; a simulated Parent decides once on bigger choices.</p>
+        <p className="mt-1"><strong>My Key:</strong> Decide alone up to {p.key.maxPerAction} pretend credits a choice. Bigger choices go to your Parent, who can say yes once.</p>
         <p className="mt-1 text-[12px] text-ink-2">Practice only. No money moves; no guardian identity is verified.</p>
       </div>
       <details className="mt-3 rounded-[14px] border border-line-soft bg-surface-soft p-3" data-testid="ready-optional-saving">
