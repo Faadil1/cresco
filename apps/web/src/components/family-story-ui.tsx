@@ -196,9 +196,9 @@ export function StepHeader({ n, title, hint, done }: { n: number; title: string;
   );
 }
 
-export function Stat({ label, value, testId, hint }: { label: string; value: ReactNode; testId?: string; hint?: ReactNode }) {
+export function Stat({ label, value, testId, hint, className = "" }: { label: string; value: ReactNode; testId?: string; hint?: ReactNode; className?: string }) {
   return (
-    <div className="min-w-0 rounded-[16px] bg-surface-soft px-3 py-3">
+    <div className={`min-w-0 rounded-[16px] bg-surface-soft px-3 py-3 ${className}`}>
       <dt className="text-[13px] font-semibold leading-5 text-ink-2">{label}</dt>
       <dd className="mt-0.5 text-[22px] font-extrabold leading-7 text-navy-strong" data-testid={testId}>{value}</dd>
       {hint ? <dd className="text-[12px] leading-5 text-ink-2">{hint}</dd> : null}

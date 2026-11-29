@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHILD_LEARNING, PARENT_LEARNING } from "./family-public-practice";
 import {
-  INTERACTIVE_LESSON_IDS, LESSON_CHAPTERS, allocationProblems, beatComplete, interactiveLessonFor, labResult,
+  INTERACTIVE_LESSON_IDS, LESSON_CHAPTERS, allocationProblems, beatComplete, interactiveLessonFor, labGoalMessage, labResult,
   type DecideBeat, type LabBeat,
 } from "./family-lesson-interactions";
 
@@ -75,11 +75,16 @@ describe("interactive lessons (issue #130)", () => {
     expect(beatComplete(decide, { picked: null }, bike)).toBe(false);
     expect(beatComplete(decide, { picked: "not-an-option" }, bike)).toBe(false);
     expect(beatComplete(decide, { picked: "spend" }, bike)).toBe(true);
-    // 60 needed: 3 periods = 20 each (over the 15 Key), 4 periods = 15 each (fits).
-    expect(labResult(lab as LabBeat, bike, 3)).toMatchObject({ met: false });
-    expect(labResult(lab as LabBeat, bike, 4)).toMatchObject({ met: true });
+    // Audit F7: one source of numbers. The story sets 20 aside, so 60 - 20 = 40 is still needed:
+    // 2 periods = 20 each (more than 15), 3 periods = 14 each (fits), whatever the Child saved elsewhere.
+    expect(labResult(lab as LabBeat, bike, 2)).toMatchObject({ met: false, text: "40 credits still needed ÷ 2 periods = 20 credits each period." });
+    expect(labResult(lab as LabBeat, bike, 3)).toMatchObject({ met: true });
+    expect(labResult(lab as LabBeat, { ...bike, saved: 0 }, 3).text).toContain("40 credits still needed");
+    expect((decide as DecideBeat).options.find(o => o.id === "set-aside")!.consequence).toContain("You still need 40");
+    expect((lab as LabBeat).prompt).toMatch(/still need 40/);
+    expect(labGoalMessage(lab as LabBeat, bike)).toMatch(/My Key is only about practice choices/);
     expect(beatComplete(lab, { labValue: 1 }, bike)).toBe(false);
-    expect(beatComplete(lab, { labValue: 4 }, bike)).toBe(true);
+    expect(beatComplete(lab, { labValue: 3 }, bike)).toBe(true);
     expect(beatComplete(check, { correct: false }, bike)).toBe(false);
     expect(beatComplete(check, { correct: true }, bike)).toBe(true);
     const drop = interactiveLessonFor("c-risk", bike)!.beats[1] as LabBeat;

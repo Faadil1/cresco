@@ -29,6 +29,8 @@ export type LabBeat = {
   lab: "savings" | "drop" | "fees" | "profit" | "grocery";
   /** Slider range and starting value. */
   min: number; max: number; step: number; start: number;
+  /** Savings lab only: the amount already set aside in this lesson's story (one source of numbers, audit F7). */
+  assumeSaved?: number;
 };
 export type CheckBeat = { kind: "check"; id: string; hints: [string, string, string] };
 /** Put each item in the right group (tap a group per item; no dragging). Immediate, explained feedback. */
@@ -54,7 +56,7 @@ const credits = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} credit
 /** Result of a lab position: the visible sentence and whether the goal is met. */
 export function labResult(beat: LabBeat, goal: LessonGoal, value: number): { text: string; met: boolean } {
   if (beat.lab === "savings") {
-    const plan = savingsPlan(goal.target, goal.saved, value);
+    const plan = savingsPlan(goal.target, beat.assumeSaved ?? goal.saved, value);
     const met = plan.perPeriod <= 15;
     return {
       met,
@@ -97,7 +99,7 @@ export function allocationProblems(beat: AllocateBeat, values: Record<string, nu
 /** What the "goal met" line says for a lab. */
 export function labGoalMessage(beat: LabBeat, goal: LessonGoal): string {
   switch (beat.lab) {
-    case "savings": return `A plan of 15 credits or less each period fits inside your Key, so you can keep saving for your ${goal.label.toLowerCase()} without asking.`;
+    case "savings": return `A plan of 15 credits or less each period is one you can keep up, step by step, until your ${goal.label.toLowerCase()} is paid for. Saving is your own plan; My Key is only about practice choices.`;
     case "fees": return "A small fee that repeats every year can eat more than half of a gain. Always read the fees.";
     case "profit": return "Break-even: everything customers paid went on costs. Profit only starts after that point.";
     case "grocery": return "You found the delivery bill that wipes out Mina's earnings. More customers do not help if costs grow faster.";
@@ -145,8 +147,8 @@ export function interactiveLessonFor(id: string, goal: LessonGoal): InteractiveL
           insight: "Money you need soon is usually saved, not risked. A goal with a date tells you how much uncertainty you can live with.",
         },
         { kind: "lab", id: "save-lab", lab: "savings", title: "Make the plan work",
-          prompt: `Your Key lets you decide alone up to 15 credits at a time. Spread what you still need for your ${g} over enough practice periods that each one is 15 credits or less.`,
-          min: 1, max: 8, step: 1, start: 1 },
+          prompt: `Say you set the 20 aside. You still need ${stillNeeded} for your ${g}. You can put away up to 15 credits each period: spread the ${stillNeeded} over enough periods that each one is 15 or less.`,
+          min: 1, max: 8, step: 1, start: 1, assumeSaved: 20 },
         { kind: "check", id: "save-check", hints: [
           "A random pick ignores when you need the money. Think about your goal's date.",
           "",

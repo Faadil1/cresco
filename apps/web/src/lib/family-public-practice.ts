@@ -299,15 +299,19 @@ export function transitionFamilyPractice(s: FamilyPracticeState, action: Action)
   }
   if (action.type === "set-key") {
     const { maxPerAction, maxPeriod, allowed } = action;
+    // A Parent can always restrict (audit F4). A period below what was already spent (for example
+    // after approved exceptions) is accepted: history stays, and the remaining period is 0.
     if (!exact(maxPerAction) || !exact(maxPeriod) || maxPerAction > maxPeriod ||
-        maxPeriod < s.spent || !allowed.length || allowed.some(a => !PRACTICE_ASSETS.some(p => p.code === a)) ||
+        !allowed.length || allowed.some(a => !PRACTICE_ASSETS.some(p => p.code === a)) ||
         new Set(allowed).size !== allowed.length) {
-      return reject(s, "Invalid Key. Use whole credits, respect already spent credits, and select eligible assets.");
+      return reject(s, "Invalid Key. Use whole credits from 1 to 100, keep the per-choice limit at or below the period limit, and select at least one eligible company.");
     }
+    const exhausted = maxPeriod <= s.spent;
     return {
       ...s, key: { version: s.key.version + 1, nonce: s.key.nonce + 1, maxPerAction, maxPeriod, allowed: [...allowed] },
       requests: s.requests.map(r => r.status === "pending" || r.status === "approved-once" ? { ...r, status: "stale" } : r),
-      feedback: "Parent explicitly changed the standing practice Key. Previous requests became stale.",
+      feedback: "Parent explicitly changed the standing practice Key. Previous requests became stale."
+        + (exhausted ? ` ${s.spent} credits were already used this period, so your child can make no more choices alone until the period resets.` : ""),
     };
   }
   if (action.type === "respond") {

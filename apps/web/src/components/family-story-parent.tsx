@@ -323,7 +323,7 @@ export function ParentKeyPage() {
         <dl className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3">
           <Stat label="Alone, per choice" value={<>{p.key.maxPerAction} <span className="text-[14px] font-semibold text-ink-2">credits</span></>}/>
           <Stat label="Left this period" value={<>{remainingPeriod(p)} <span className="text-[14px] font-semibold text-ink-2">of {p.key.maxPeriod}</span></>}/>
-          <div className="col-span-2 md:col-span-1"><Stat label="Companies allowed" value={<span className="text-[15px] leading-6">{p.key.allowed.map(code => PRACTICE_ASSETS.find(a => a.code === code)?.name ?? code).join(", ")}</span>}/></div>
+          <Stat className="col-span-2 md:col-span-1" label="Companies allowed" value={<span className="text-[15px] leading-6">{p.key.allowed.map(code => PRACTICE_ASSETS.find(a => a.code === code)?.name ?? code).join(", ")}</span>}/>
         </dl>
       </section>
       <form className={`${panel} !p-4 md:!p-5`} aria-labelledby="key-change-title"
@@ -344,13 +344,18 @@ export function ParentKeyPage() {
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
             {PRACTICE_ASSETS.map(asset => (
               <label key={asset.code} className={`flex min-h-12 items-center gap-3 rounded-[14px] border px-3 text-[14px] font-semibold text-navy-strong ${allowed.includes(asset.code) ? "border-green-strong bg-green-soft" : "border-line bg-surface"}`}>
-                <input type="checkbox" aria-label={`${asset.name} ${asset.code}`} checked={allowed.includes(asset.code)} className="size-4"
+                <input type="checkbox" aria-label={`${asset.name} ${asset.code}`} checked={allowed.includes(asset.code)} className="size-5 shrink-0"
                   onChange={e => setAllowed(v => e.target.checked ? [...v, asset.code] : v.filter(x => x !== asset.code))}/>
                 <span>{asset.name} <span className="text-[13px] text-ink-2">{asset.code}</span></span>
               </label>
             ))}
           </div>
         </fieldset>
+        {changed && Number(period) > 0 && Number(period) <= p.spent ? (
+          <p className="mt-4 rounded-[14px] bg-blue-soft px-3 py-2 text-[14px] leading-6 text-navy-strong" data-testid="key-period-exhausted">
+            Your child already used {p.spent} credits this period. With a period of {period}, they can make no more choices alone until it resets. Their past choices stay recorded.
+          </p>
+        ) : null}
         {changed && open ? (
           <p className="mt-4 rounded-[14px] bg-yellow-soft px-3 py-2 text-[14px] leading-6 text-navy-strong" data-testid="key-change-warning">
             Saving will expire {open} open request{open === 1 ? "" : "s"}. Your child would need to ask again under the new Key.
