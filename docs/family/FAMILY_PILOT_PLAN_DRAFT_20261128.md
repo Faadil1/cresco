@@ -2,6 +2,15 @@
 
 Status: **draft for owner review. Not approved. No recruitment, public access or user testing has started.**
 
+Revised after the independent audit of `71a01bf` (finding F5). The supporting drafts are in [`pilot/`](pilot/):
+- [parent consent](pilot/01_PARENT_CONSENT_DRAFT.md)
+- [child assent](pilot/02_CHILD_ASSENT_DRAFT.md)
+- [facilitator script](pilot/03_FACILITATOR_SCRIPT_DRAFT.md)
+- [observation template](pilot/04_OBSERVATION_TEMPLATE.md)
+- [retention and consent handling](pilot/05_DATA_RETENTION_AND_CONSENT_HANDLING_DRAFT.md)
+- [safeguarding](pilot/06_SAFEGUARDING_AND_INCIDENT_DRAFT.md)
+- [practice price cards](pilot/07_HYPOTHETICAL_PRICE_CARDS_DRAFT.md)
+
 **What this document is not:**
 - It is not guardian identity or consent verification, legal or compliance certification, or evidence of production readiness.
 - It does not authorise a public pilot, payments, accounts or real money.
@@ -42,9 +51,9 @@ This is a usability and comprehension study of the existing single-browser simul
 | 1 | Onboarding and goal | The child chooses a goal and optional interests, then opens Home. | Reaches Home with a chosen goal, unaided. |
 | 2 | Interactive lesson | The child completes one lesson from the trail, the "Up next" one if possible. | Completes it; can say in their own words what they learned. |
 | 3 | Fictional decision and simulated approval | The child meets an invented person, makes a choice above the Key, and the parent reviews it, then approves once or declines. | The request is understood. The parent can explain what "approve once" changes and what it does not. |
-| 4 | Real-company paper exercise | The child picks a real company, gives a reason, types a dated price they read and makes a small paper buy. | First paper buy without facilitator help. The child can say why the price is "user-entered". |
+| 4 | Real-company paper exercise | The child picks a real company, gives a reason, types the **invented practice price from the facilitator's card** with today's date, and makes a small paper buy. Children are never sent to financial websites. | First paper buy without facilitator help. The child can say why the price is "user-entered". |
 | 5 | Parent learning | The parent completes one interactive Parent lesson ("Decide at the boundary" is suggested). | Completes it. Can say what changes the Key and what never does. |
-| 6 | Debrief | Short anonymous questionnaire (section 6). | — |
+| 6 | Debrief | Short pseudonymous questionnaire (section 6). | — |
 
 ## 5. What we observe
 - **Task completion:** completed alone, with a hint, or not completed. Record the time per task.
@@ -53,7 +62,7 @@ This is a usability and comprehension study of the existing single-browser simul
 - **Parent confidence:** a 1–5 rating of "I understand what my child can do alone and what needs me".
 - **Conversation:** did the pair discuss a decision together, unprompted? Yes or no, with a short note.
 
-## 6. Anonymous feedback (after the session)
+## 6. Pseudonymous feedback (after the session)
 Paper or an offline form keyed only by pair code:
 - **Ratings (1–5):** ease, enjoyment, clarity of pretend versus real, and parent confidence.
 - **Child:** "What would you change?"
@@ -79,7 +88,7 @@ Each issue records the pair code, task, build commit, observation and suggested 
   - the pretend-versus-real comprehension rate;
   - the average parent confidence;
   - the fixes made.
-- **Report excludes:** any personal data. Notes are destroyed or anonymised after the report.
+- **Report excludes:** any personal data. Notes are pseudonymous (pair codes can be re-identified in a small sample) and are deleted within 30 days after the report; consent forms and the code key are kept separately and destroyed at the same time.
 - **Not concluded from the pilot:** a small supervised pilot does not establish product–market fit, legal compliance or safety at scale.
 
 ## 10. Open owner decisions before any session
@@ -88,3 +97,18 @@ Each issue records the pair code, task, build commit, observation and suggested 
 3. Decide whether any recording is wanted (default: no).
 4. Confirm the exact build commit to use.
 5. Market data stays manual. Licensed data is a separate gate; see `MARKET_DATA_PROVIDER_DECISION_20261127.md`.
+
+## 11. Additions after the independent audit (F5)
+- **Wording and handling:**
+  - Notes are **pseudonymous**, not anonymous.
+  - Consent forms and the pair-code key are stored **separately** from notes.
+  - Notes are deleted **within 30 days after the report** (see `pilot/05`).
+- **Prices for task 4:** facilitator-provided, clearly labelled **invented practice prices** on a printed card (`pilot/07`). The optional chart stays opt-in and is never needed.
+- **Extra stop criteria** (`pilot/06`):
+  - a child visibly upset by a pretend loss;
+  - any external request before the chart opt-in, watched in the facilitator's network panel;
+  - any request for personal data.
+- **Bias:** prefer a facilitator who is not the owner. If the owner facilitates, say so in the report.
+- **Accessibility and environment:** offer accommodations (zoom, reading support). Record the browser, OS, device and the exact build commit for every session.
+- **Build:** pilot only on a commit that passed the re-audit of the 71a01bf findings. Do not use 71a01bf itself.
+- **Safeguarding:** a named safeguarding contact and an incident procedure (`pilot/06`) are required before any session.
