@@ -118,6 +118,8 @@ test("A dated user-entered price powers a separate offline paper portfolio with 
 
   await openRealStep(page, 4);
   await page.getByTestId("market-reset").click();
+  // Restarting now asks for confirmation (independent audit F14).
+  await page.getByTestId("market-reset-confirm").click();
   await expect(page.getByTestId("market-cash")).toContainText("$1,000.00");
   await expect(page.getByTestId("market-holdings")).toContainText("No paper positions yet");
   expect(forbidden, "Paper trading must not contact markets, wallets or any server API").toEqual([]);

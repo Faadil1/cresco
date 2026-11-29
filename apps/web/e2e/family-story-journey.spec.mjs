@@ -872,15 +872,17 @@ test("an interactive lesson teaches through a decision, a goal to reach and a re
   await testInfo.attach("lesson-decide.png", { body: await page.screenshot(), contentType: "image/png" });
   await next.click();
 
-  // 2. Make it work: the goal (15 or less per period, inside the Key) must be reached.
+  // 2. Make it work: 15 or less per period. Since the audit (F7) the plan uses the same numbers as
+  // the story above (20 set aside, 40 still needed) and no longer ties saving to My Key.
   const slider = page.getByRole("slider", { name: "Practice periods" });
-  await expect(page.getByTestId("lab-savings-result")).toContainText("60 credits still needed ÷ 1 period = 60 credits");
+  await expect(page.getByTestId("lab-savings-result")).toContainText("40 credits still needed ÷ 1 period = 40 credits");
   await expect(next).toBeDisabled();
-  await slider.fill("3");
+  await slider.fill("2");
   await expect(page.getByTestId("lab-savings-result")).toContainText("= 20 credits each period");
   await expect(page.getByTestId("lab-goal-met")).toHaveCount(0);
-  await slider.fill("4");
-  await expect(page.getByTestId("lab-goal-met")).toContainText(/fits inside your key/i);
+  await slider.fill("3");
+  await expect(page.getByTestId("lab-goal-met")).toContainText(/one you can keep up/i);
+  await expect(page.getByTestId("lab-goal-met")).toContainText(/my key is only about practice choices/i);
   await next.click();
 
   // 3. Check: a wrong answer gets a specific hint, never completes, and can be retried.

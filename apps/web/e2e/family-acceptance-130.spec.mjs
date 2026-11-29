@@ -107,6 +107,8 @@ test("P2: a child understands Apple and Shopify, sets dated prices, trades on pa
   await page.getByTestId("paper-go-real").click();
   await openRealStep(page, 4);
   await page.getByTestId("market-reset").click();
+  // Restarting now asks for confirmation (independent audit F14).
+  await page.getByTestId("market-reset-confirm").click();
   await expect(page.getByTestId("market-cash")).toContainText("$1,000.00");
   await tab(page, "Portfolio").click();
   await expect(page.getByTestId("portfolio-available")).toHaveText("100");
