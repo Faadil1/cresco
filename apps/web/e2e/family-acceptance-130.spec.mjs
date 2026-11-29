@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { chooseReason, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, chooseReason, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -65,7 +65,10 @@ test("P2: a child understands Apple and Shopify, sets dated prices, trades on pa
 
   // A valid, dated, unverified price; a fractional paper buy.
   await priceAndTrade(page, { price: "200.00", qty: "0.25" });
-  await expect(page.getByTestId("market-current-quote")).toContainText(/User-entered AAPL: \$200\.00 · \d{4}-\d{2}-\d{2} · TradingView \(NOT VERIFIED\)/);
+  // Pilot build: the only source is the invented practice price, and it says so.
+  await expect(page.getByTestId("market-current-quote")).toContainText(PILOT
+    ? /Hypothetical practice price for AAPL: \$200\.00 · \d{4}-\d{2}-\d{2} \(INVENTED, NOT A REAL PRICE\)/
+    : /User-entered AAPL: \$200\.00 · \d{4}-\d{2}-\d{2} · TradingView \(NOT VERIFIED\)/);
   await expect(page.getByTestId("market-cash")).toContainText("$950.00");
   await expect(page.getByTestId("market-explain-wait")).toBeVisible();
 

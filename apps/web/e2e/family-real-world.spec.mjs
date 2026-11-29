@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { chooseReason, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, chooseReason, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -32,9 +32,18 @@ test("Real-world research stays offline until a chart is explicitly requested", 
     await expect(page.getByTestId("real-sec-" + id)).toBeVisible();
     await expect(page.getByTestId("real-revenue-" + id)).toContainText("$");
     await openRealStep(page, 1);
-    await expect(page.getByTestId("real-sec-" + id).getByRole("link", {name:"Read official SEC filings"})).toHaveAttribute("href", /sec\.gov/);
-    await openRealStep(page, 2);
-    await expect(page.getByTestId("real-chart-consent-" + id)).toBeVisible();
+    if (PILOT) {
+      // Pilot build: the SEC source is named as text, never a link; charts are off.
+      await expect(page.getByTestId("real-sec-" + id).getByRole("link")).toHaveCount(0);
+      await expect(page.getByTestId("real-sec-" + id).getByTestId("pilot-source-text")).toContainText(/SEC filings.*not opened in this supervised session/i);
+      await openRealStep(page, 2);
+      await expect(page.getByTestId("real-chart-off-" + id)).toContainText("Charts are turned off in this supervised session");
+      await expect(page.getByTestId("real-chart-consent-" + id)).toHaveCount(0);
+    } else {
+      await expect(page.getByTestId("real-sec-" + id).getByRole("link", {name:"Read official SEC filings"})).toHaveAttribute("href", /sec\.gov/);
+      await openRealStep(page, 2);
+      await expect(page.getByTestId("real-chart-consent-" + id)).toBeVisible();
+    }
   }
   expect(external, "No third-party requests before user action").toEqual([]);
   expect(forbidden, "No API/wallet/write calls").toEqual([]);
@@ -46,6 +55,14 @@ test("Real-world research stays offline until a chart is explicitly requested", 
   expect(external, "The lesson remains local").toEqual([]);
 
   await openRealStep(page, 2);
+  if (PILOT) {
+    // Pilot build: there is no chart to ask for, so nothing third-party can ever load.
+    await expect(page.getByTestId("real-chart-widget-apple")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /chart/i })).toHaveCount(0);
+    expect(external, "pilot build: still nothing third-party").toEqual([]);
+    expect(forbidden).toEqual([]);
+    return;
+  }
   await page.getByTestId("real-chart-consent-apple").click();
   await expect(page.getByTestId("real-chart-widget-apple")).toBeVisible();
   await expect.poll(() => external.filter(url => url.startsWith("https://s3.tradingview.com/")).length)
@@ -73,7 +90,7 @@ test("A dated user-entered price powers a separate offline paper portfolio with 
   await openRealStep(page, 2);
   await page.getByTestId("market-price-input").fill("200.00");
   await page.getByTestId("market-quote-submit").click();
-  await expect(page.getByTestId("market-current-quote")).toContainText(/user-entered/i);
+  await expect(page.getByTestId("market-current-quote")).toContainText(PILOT ? /hypothetical practice price.*INVENTED, NOT A REAL PRICE/i : /user-entered/i);
   await expect(page.getByTestId("market-current-quote")).toContainText("$200.00");
   await openRealStep(page, 3);
   await page.getByTestId("market-quantity-input").fill("0.50");
@@ -162,7 +179,7 @@ test("the paper trade desk sits beside the company facts on desktop, and price c
   }
   await expect(page.getByTestId("market-approved-quote")).toHaveCount(0);
   await openRealStep(page, 2);
-  await expect(page.getByTestId("real-chart-consent-apple")).toBeVisible();
+  await expect(page.getByTestId(PILOT ? "real-chart-off-apple" : "real-chart-consent-apple")).toBeVisible();
   await openRealStep(page, 1);
   await expect(page.getByTestId("real-sec-apple")).toBeVisible();
   await testInfo.attach("compact-market-desk.png",{body:await page.screenshot(),contentType:"image/png"});

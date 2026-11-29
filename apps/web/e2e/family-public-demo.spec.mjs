@@ -1,5 +1,5 @@
 import { test, expect, devices } from "@playwright/test";
-import { waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -110,7 +110,13 @@ test("restores a sourced and illustrated original Cresco Child lesson behind the
   await expect(page.getByRole("heading", { name: "What Is a Stock?" })).toBeVisible();
   await expect(page.getByText(/Educational reference:/i).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Original Cresco lesson concepts" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Investor.gov/i }).first()).toHaveAttribute("href", /investor.gov/);
+  if (PILOT) {
+    // Pilot build: the educational source is cited as text, with no way to leave Cresco.
+    await expect(page.getByRole("link", { name: /Investor.gov/i })).toHaveCount(0);
+    await expect(page.getByTestId("pilot-source-text").filter({ hasText: /Investor.gov/i }).first()).toContainText("(not opened in this supervised session)");
+  } else {
+    await expect(page.getByRole("link", { name: /Investor.gov/i }).first()).toHaveAttribute("href", /investor.gov/);
+  }
   await expect(page.getByText(/source checked 2026-09-25/i).first()).toBeVisible();
   await page.getByRole("button", { name: /a part owner/i }).click();
   await page.getByRole("button", { name: "Complete lesson" }).click();

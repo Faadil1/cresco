@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { chooseReason, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, chooseReason, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -93,12 +93,23 @@ test("A3/A7: real-company journey: business, source and date, opt-in chart, pape
   // Investor-relations links are no longer the first thing on the page; they sit inside step 1.
   await expect(page.getByRole("link", { name: /investor relations/i })).toBeHidden();
   await page.getByTestId("real-risks").locator("summary").click();
-  await expect(page.getByRole("link", { name: /costco investor relations \(opens outside cresco\)/i })).toBeVisible();
+  if (PILOT) {
+    // Pilot build: the company's own site is named, not linked.
+    await expect(page.getByTestId("real-risks").getByRole("link")).toHaveCount(0);
+    await expect(page.getByTestId("real-risks").getByTestId("pilot-source-text")).toContainText(/costco investor relations \(not opened in this supervised session\)/i);
+  } else {
+    await expect(page.getByRole("link", { name: /costco investor relations \(opens outside cresco\)/i })).toBeVisible();
+  }
   expect(net.external, "nothing third-party before the chart is requested").toEqual([]);
 
   await openRealStep(page, 2);
-  await page.getByTestId("real-chart-consent-costco").click();
-  await expect(page.getByTestId("real-chart-widget-costco")).toBeVisible();
+  if (PILOT) {
+    await expect(page.getByTestId("real-chart-off-costco")).toContainText("Charts are turned off in this supervised session");
+    await expect(page.getByTestId("real-chart-consent-costco")).toHaveCount(0);
+  } else {
+    await page.getByTestId("real-chart-consent-costco").click();
+    await expect(page.getByTestId("real-chart-widget-costco")).toBeVisible();
+  }
   await openRealStep(page, 2);
   await page.getByTestId("market-price-input").fill("100.00");
   await page.getByTestId("market-quote-submit").click();
@@ -121,7 +132,8 @@ test("A3/A7: real-company journey: business, source and date, opt-in chart, pape
   await expect(page.getByTestId("portfolio-available")).toHaveText("100");
   await noHorizontalScroll(page);
   expect(net.writes).toEqual([]);
-  expect(net.external.every(url => url.startsWith("https://s3.tradingview.com/"))).toBe(true);
+  if (PILOT) expect(net.external, "pilot build: nothing third-party at all").toEqual([]);
+  else expect(net.external.every(url => url.startsWith("https://s3.tradingview.com/"))).toBe(true);
 });
 
 test("A8: Parent journey: what needs you first, the same loop, a dated activity list, and a request decided once", async ({ page }) => {
@@ -186,7 +198,7 @@ test("A3 (phones): the real-company lab guides one step at a time and moves forw
   await chooseReason(page);
   await page.getByTestId("real-step-1-next").click();
   await open(2); await closed(1);
-  await expect(page.getByTestId("real-chart-consent-apple")).toBeVisible();
+  await expect(page.getByTestId(PILOT ? "real-chart-off-apple" : "real-chart-consent-apple")).toBeVisible();
   await page.getByTestId("market-price-input").fill("200.00");
   await page.getByTestId("market-quote-submit").click();
   // Saving a price opens the trade; the summary of step 2 remembers the price.

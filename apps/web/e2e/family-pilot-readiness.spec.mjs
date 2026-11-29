@@ -1,12 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { chooseReason, completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, chooseReason, completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
 // Supervised pilot readiness (re-audit of 46443f0: N1, N4, N5, N8, N9). Family Worker only.
 // TEST DATA: prices are invented practice prices typed by the test, as on the facilitator's card.
 // The "pilot build" tests need `npm run build:family-pilot` and FAMILY_PILOT_BUILD=1; otherwise they skip.
-const PILOT = process.env.FAMILY_PILOT_BUILD === "1";
 const tab = (page, name) => page.locator('nav[aria-label="Main"]:visible').getByRole("link", { name, exact: true });
 const chapter = (page, name) => page.getByRole("navigation", { name: "Previous and next chapter" }).getByRole("link", { name }).click();
 function watch(page) {
@@ -107,6 +106,40 @@ test("pilot build: hypothetical prices only, no chart wording, no outside links 
     expect(await outsideLinks(), `${path} (read more open): outside links`).toEqual([]);
   }
   expect(external).toEqual([]);
+});
+
+test("pilot build: trying to open an outside source (click, double-click, Enter, middle-click) goes nowhere and sends nothing", async ({ page, context }) => {
+  test.skip(!PILOT, "runs only against `npm run build:family-pilot` with FAMILY_PILOT_BUILD=1");
+  const external = watch(page);
+  const popups = [];
+  context.on("page", p => popups.push(p.url()));
+  const attempt = async (locator, where) => {
+    await expect(locator, where).toBeVisible();
+    expect(await locator.evaluate(el => el.closest("a") === null && !el.hasAttribute("href") && !el.hasAttribute("onclick")), `${where}: not a link`).toBe(true);
+    const before = page.url();
+    await locator.click();
+    await locator.dblclick();
+    await locator.click({ button: "middle" });
+    await locator.click({ modifiers: ["Control"] });
+    await locator.focus().catch(() => {});
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(300);
+    expect(page.url(), `${where}: stayed on the page`).toBe(before);
+  };
+  await page.goto("/try/explore/real");
+  for (const id of ["apple", "costco"]) {
+    await page.getByTestId("real-company-select-" + id).click();
+    await openRealStep(page, 1);
+    await attempt(page.getByTestId("real-sec-" + id).getByTestId("pilot-source-text"), `${id} SEC filings`);
+    await page.getByTestId("real-risks").locator("summary").click();
+    await attempt(page.getByTestId("real-risks").getByTestId("pilot-source-text"), `${id} investor relations`);
+  }
+  await page.goto("/try/lab");
+  await page.getByRole("navigation", { name: "Child demo navigation" }).getByRole("button", { name: "Learn", exact: true }).click();
+  await page.getByRole("button", { name: /lesson 4.*what is a stock/i }).click();
+  await attempt(page.getByTestId("pilot-source-text").filter({ hasText: /Investor.gov/i }).first(), "lesson source");
+  expect(popups, "no window or tab opened").toEqual([]);
+  expect(external, "no request left 127.0.0.1").toEqual([]);
 });
 
 test("normal build keeps the opt-in chart, the full source list and outside links", async ({ page }) => {

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -186,7 +186,9 @@ test("prices: automatic data is honestly unavailable, and an old manual price is
   await page.goto("/try/explore/real");
   await openRealStep(page, 2);
   await expect(page.getByTestId("market-source-status")).toHaveAttribute("data-status", "manual-only");
-  await expect(page.getByTestId("market-source-status")).toContainText(/not available yet/i);
+  await expect(page.getByTestId("market-source-status")).toContainText(PILOT
+    ? /every price is an invented practice price/i
+    : /not available yet/i);
   await expect(page.getByTestId("market-approved-quote")).toHaveCount(0);
   // TEST DATA: a synthetic 100.00 dated 30 days ago.
   const old = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);

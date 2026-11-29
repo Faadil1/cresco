@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { waitForFamilyReady, completeInteractiveLesson } from "./family-ready.mjs";
+import { PILOT, waitForFamilyReady, completeInteractiveLesson } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -988,9 +988,14 @@ test("real-company research is separate from fictional holdings and cannot mutat
     await expect(active).toContainText("Understand " + label);
     await expect(active).toContainText("Who pays:");
     await active.getByTestId("real-risks").locator("summary").click();
-    const official = active.getByRole("link", { name: new RegExp(label + " investor relations", "i") });
-    await expect(official).toHaveAttribute("href", /^https:\/\//);
-    await expect(official).toHaveAttribute("rel", "noopener noreferrer");
+    if (PILOT) {
+      await expect(active.getByTestId("real-risks").getByRole("link")).toHaveCount(0);
+      await expect(active.getByTestId("real-risks").getByTestId("pilot-source-text")).toContainText(new RegExp(label + " investor relations \\(not opened in this supervised session\\)", "i"));
+    } else {
+      const official = active.getByRole("link", { name: new RegExp(label + " investor relations", "i") });
+      await expect(official).toHaveAttribute("href", /^https:\/\//);
+      await expect(official).toHaveAttribute("rel", "noopener noreferrer");
+    }
   }
   await expect(page.getByTestId("market-buy")).toBeDisabled();
   await expect(page.getByTestId("market-sell")).toBeDisabled();

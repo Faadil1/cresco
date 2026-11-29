@@ -1,8 +1,33 @@
 import { expect } from "@playwright/test";
+
+// The suite runs against one of two artifacts. FAMILY_PILOT_BUILD=1 means the
+// server under test is the supervised pilot build (`npm run build:family-pilot`):
+// no third-party chart, only "Hypothetical practice price", outside sources as text.
+// Tests branch on this to assert the pilot behaviour; they are not skipped.
+export const PILOT = process.env.FAMILY_PILOT_BUILD === "1";
+
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+/** Any http(s)/ws request whose host is not this machine. */
+export function isExternalRequest(url) {
+  let parsed;
+  try { parsed = new URL(url); } catch { return false; }
+  if (!/^(https?|wss?):$/.test(parsed.protocol)) return false;
+  return !LOCAL_HOSTS.has(parsed.hostname);
+}
+
 // Wait until the in-memory Family app has hydrated after a full page load.
 // Server-rendered buttons are visible earlier but do nothing until React attaches.
+// In a pilot run it also records every request that leaves this machine,
+// on every page of the test (popups included), and fails the test if any did.
 export function waitForFamilyReady(test) {
-  test.beforeEach(async ({ page }) => {
+  const externalByPage = new WeakMap();
+  test.beforeEach(async ({ page, context }) => {
+    if (PILOT) {
+      const seen = [];
+      externalByPage.set(page, seen);
+      context.on("request", request => { if (isExternalRequest(request.url())) seen.push(request.url()); });
+      context.on("page", popup => seen.push("popup:" + popup.url()));
+    }
     for (const method of ["goto", "reload"]) {
       const original = page[method].bind(page);
       page[method] = async (...args) => {
@@ -13,6 +38,10 @@ export function waitForFamilyReady(test) {
         return response;
       };
     }
+  });
+  test.afterEach(async ({ page }) => {
+    if (!PILOT) return;
+    expect(externalByPage.get(page) ?? [], "pilot build: no request may leave 127.0.0.1, and no window may open").toEqual([]);
   });
 }
 
