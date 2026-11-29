@@ -6,9 +6,10 @@
 // Source maps are removed from the pilot output first: they are debugging aids that embed
 // whole original source files (including normal-build code), and are not needed to run a
 // local supervised session. Normal builds are not touched by this script.
-import { readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { MANIFEST, artifactDigest, gitIdentity } from "./family-pilot-artifact.mjs";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const roots = ["dist/client", "dist/server"].map(p => join(web, p));
@@ -41,3 +42,22 @@ if (!marker) {
   console.error("PILOT_BUILD_BLOCKED: pilot wording not found; this is not the supervised pilot build.");
   process.exit(1);
 }
+
+// R6: identify this exact artifact, so the machine that serves the session can prove
+// it is serving what was built and scanned here (scripts/verify-family-pilot-artifact.mjs).
+const source = gitIdentity(web);
+const artifact = artifactDigest(web);
+const manifest = {
+  kind: "cresco-family-pilot-artifact",
+  sourceCommit: source.commit,
+  sourceClean: source.clean,
+  sourceChangedPaths: source.changedPaths,
+  builtAt: new Date().toISOString(),
+  node: process.version,
+  platform: process.platform,
+  scan: { files: scanned, sourceMapsRemoved: removedMaps, tradingviewHits: hits.length, pilotMarker: marker },
+  artifact,
+};
+writeFileSync(join(web, MANIFEST), JSON.stringify(manifest, null, 2) + "\n");
+console.log(`PILOT_ARTIFACT commit=${source.commit} clean=${source.clean} files=${artifact.files} sha256=${artifact.sha256}`);
+if (!source.clean) console.warn("PILOT_ARTIFACT_WARNING: the source tree has uncommitted changes; this artifact is NOT the candidate SHA.");
