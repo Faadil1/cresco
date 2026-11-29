@@ -61,7 +61,7 @@ Then verify the artifact once more and start the server:
 npm.cmd run verify:family-pilot -- <full candidate SHA> <recorded sha256>
 npm.cmd run start:vinext -- --ip 127.0.0.1 --port 3100
 ```
-In a **second** PowerShell window, confirm that the program now listening on 3100 is this server (the path must be the `node.exe` that `npm.cmd` started, from this checkout's session) and that it listens on 127.0.0.1 only:
+In a **second** PowerShell window, confirm that the program now listening on 3100 is this server and that it listens on 127.0.0.1 only. The `Program` path must be **inside this checkout**: `...\cresco-pilot-check\apps\web\node_modules\@cloudflare\workerd-windows-64\bin\workerd.exe` (the local Cloudflare runtime that `start:vinext` launches):
 ```
 Get-NetTCPConnection -LocalPort 3100 -State Listen | Select-Object LocalAddress, OwningProcess, @{n="Program";e={(Get-Process -Id $_.OwningProcess).Path}}
 ```
