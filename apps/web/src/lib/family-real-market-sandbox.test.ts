@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  initialRealMarketState, marketTradePreview, summarizeRealMarket, transitionRealMarket as next,
-  INITIAL_PAPER_CASH_CENTS
+  initialRealMarketState, marketTradePreview, summarizeRealMarket, transitionRealMarket,
+  INITIAL_PAPER_CASH_CENTS, type LicensedSnapshot, type RealMarketAction, type RealMarketState
 } from "./family-real-market-sandbox";
+
+// Every paper trade must carry the ledger version it was meant for (re-audit N9). These older tests
+// describe single, deliberate trades, so the helper supplies the current version when none is given.
+type TradeAction = Extract<RealMarketAction, { type: "trade" }>;
+type LooseAction = Exclude<RealMarketAction, { type: "trade" }> | (Omit<TradeAction, "expectedNextId"> & { expectedNextId?: number });
+const next = (s: RealMarketState, a: LooseAction, snapshot?: LicensedSnapshot) =>
+  transitionRealMarket(s, (a.type === "trade" && a.expectedNextId === undefined ? { ...a, expectedNextId: s.nextId } : a) as RealMarketAction, snapshot);
 
 const today = "2026-11-15";
 const setPrice = (state: ReturnType<typeof initialRealMarketState>, symbol: "apple" | "microsoft" | "costco" | "shopify", dollars: number, asOf = "2026-11-13") =>

@@ -12,7 +12,7 @@ import { initialFamilyPractice, remainingPeriod, transitionFamilyPractice } from
 const TODAY = "2026-11-28";
 const quote = (s: RealMarketState, symbol: MarketCompanyId, priceCents: number, asOf = TODAY) =>
   transitionRealMarket(s, { type: "quote", symbol, priceCents, asOf, today: TODAY, reference: "TradingView" });
-const trade = (s: RealMarketState, kind: "BUY" | "SELL", symbol: MarketCompanyId, sharesHundredths: number, expectedNextId?: number) =>
+const trade = (s: RealMarketState, kind: "BUY" | "SELL", symbol: MarketCompanyId, sharesHundredths: number, expectedNextId = s.nextId) =>
   transitionRealMarket(s, { type: "trade", kind, symbol, sharesHundredths, expectedNextId });
 /** cash + basis - realized is the money put in: always exactly $1,000.00, in hundredths of a cent. */
 const conserved = (s: RealMarketState) =>
@@ -29,6 +29,26 @@ describe("independent audit regressions", () => {
     s = trade(s, "BUY", "apple", 25, s.nextId); // a new, deliberate identical trade
     expect(s.positions.apple.sharesHundredths).toBe(50);
     expect(s.receipts).toHaveLength(2);
+  });
+
+  it("N9: every paper trade needs the ledger version it was meant for; none, stale or invalid is refused", () => {
+    const s = quote(initialRealMarketState(), "apple", 20000);
+    const base = { type: "trade", kind: "BUY", symbol: "apple", sharesHundredths: 25 } as const;
+    expect(transitionRealMarket(s, base as unknown as RealMarketAction)).toBe(s);
+    expect(transitionRealMarket(s, { ...base, expectedNextId: s.nextId + 1 })).toBe(s);
+    expect(transitionRealMarket(s, { ...base, expectedNextId: Number.NaN })).toBe(s);
+    expect(transitionRealMarket(s, { ...base, expectedNextId: 1.5 })).toBe(s);
+    const once = transitionRealMarket(s, { ...base, expectedNextId: s.nextId });
+    expect(once.positions.apple.sharesHundredths).toBe(25);
+    expect(transitionRealMarket(once, { ...base, expectedNextId: s.nextId })).toBe(once); // replayed intent
+  });
+
+  it("N4: a hypothetical practice price keeps its provenance on the quote, the receipt and the holding", () => {
+    let s = transitionRealMarket(initialRealMarketState(), { type: "quote", symbol: "apple", priceCents: 20000, asOf: TODAY, today: TODAY, reference: "Hypothetical practice price" });
+    expect(s.quotes.apple).toMatchObject({ reference: "Hypothetical practice price", provenance: "USER_ENTERED_NOT_VERIFIED" });
+    s = trade(s, "BUY", "apple", 50);
+    expect(s.receipts[0]).toMatchObject({ reference: "Hypothetical practice price", provenance: "SIMULATION_NO_ORDER" });
+    expect(summarizeRealMarket(s).holdings[0].quote?.reference).toBe("Hypothetical practice price");
   });
 
   it("F6: 200 buys of 0.01 share at $1.49 then one sell of 2.00 at $1.49 creates no gain", () => {
@@ -57,7 +77,7 @@ describe("independent audit regressions", () => {
         const roll = rand(10);
         const action: RealMarketAction = roll < 3
           ? { type: "quote", symbol: id, priceCents: 1 + rand(60000), asOf: TODAY, today: TODAY, reference: "TradingView" }
-          : { type: "trade", kind: roll < 7 ? "BUY" : "SELL", symbol: id, sharesHundredths: 1 + rand(400) };
+          : { type: "trade", kind: roll < 7 ? "BUY" : "SELL", symbol: id, sharesHundredths: 1 + rand(400), expectedNextId: s.nextId };
         s = transitionRealMarket(s, action);
         expect(conserved(s)).toBe(INITIAL_PAPER_CASH_CENTS * 100);
         expect(s.exact.cashCC).toBeGreaterThanOrEqual(0);

@@ -1,0 +1,143 @@
+import { test, expect } from "@playwright/test";
+import { chooseReason, completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+
+waitForFamilyReady(test);
+
+// Supervised pilot readiness (re-audit of 46443f0: N1, N4, N5, N8, N9). Family Worker only.
+// TEST DATA: prices are invented practice prices typed by the test, as on the facilitator's card.
+// The "pilot build" tests need `npm run build:family-pilot` and FAMILY_PILOT_BUILD=1; otherwise they skip.
+const PILOT = process.env.FAMILY_PILOT_BUILD === "1";
+const tab = (page, name) => page.locator('nav[aria-label="Main"]:visible').getByRole("link", { name, exact: true });
+const chapter = (page, name) => page.getByRole("navigation", { name: "Previous and next chapter" }).getByRole("link", { name }).click();
+function watch(page) {
+  const external = [];
+  page.on("request", request => { if (!request.url().startsWith("http://127.0.0.1:3100")) external.push(request.url()); });
+  return external;
+}
+async function hypotheticalBuy(page, price = "200.00", shares = "0.25") {
+  await chooseReason(page);
+  await openRealStep(page, 2);
+  await page.getByTestId("market-quote-source").selectOption("Hypothetical practice price");
+  await page.getByTestId("market-price-input").fill(price);
+  await page.getByTestId("market-quote-submit").click();
+  await expect(page.getByTestId("market-current-quote")).toContainText(/hypothetical practice price for AAPL: \$200\.00 .*invented, not a real price/i);
+  await openRealStep(page, 3);
+  await page.getByTestId("market-quantity-input").fill(shares);
+  await page.getByTestId("market-buy").click();
+}
+
+test("N1 (pilot build): every pilot journey runs with zero third-party requests, and no chart can be opened", async ({ page }) => {
+  test.skip(!PILOT, "runs only against `npm run build:family-pilot` with FAMILY_PILOT_BUILD=1");
+  test.setTimeout(120_000);
+  const external = watch(page);
+  // 1. Onboarding and goal
+  await page.goto("/try");
+  await page.getByTestId("welcome-start").click();
+  await page.getByRole("radio", { name: /new bike/i }).click();
+  await chapter(page, "Next"); await chapter(page, /next|skip/i); await chapter(page, "Open my Home");
+  // 2. An interactive lesson
+  await page.getByTestId("home-mission-go").click();
+  await completeInteractiveLesson(page, { expectWrongFirst: true });
+  await page.getByTestId("lesson-back-home").click();
+  // 3. A fictional decision and a simulated approval
+  await tab(page, "Explore").click();
+  await page.getByRole("link", { name: "Open Neighborhood Markets" }).click();
+  await page.getByTestId("practice-this").click();
+  await page.getByRole("button", { name: /a bigger choice/i }).click();
+  await page.getByTestId("make-choice").click();
+  await page.getByTestId("to-parent").click();
+  await page.getByTestId("approve-once").click();
+  await page.getByTestId("hand-back").click();
+  await page.getByTestId("use-approval").click();
+  // 4. The real-company paper exercise with a hypothetical practice price; charts are off for every company
+  await tab(page, "Explore").click();
+  await page.getByTestId("explore-sections").getByRole("link", { name: "Real companies" }).click();
+  for (const id of ["shopify", "microsoft", "costco", "apple"]) {
+    await page.getByTestId("real-company-select-" + id).click();
+    await openRealStep(page, 2);
+    await expect(page.getByTestId("real-chart-off-" + id)).toContainText(/charts are turned off in this supervised session/i);
+    await expect(page.getByTestId("real-chart-consent-" + id)).toHaveCount(0);
+  }
+  await expect(page.getByTestId("market-quote-source")).toHaveValue("Hypothetical practice price");
+  await hypotheticalBuy(page);
+  // 5. Parent learning
+  await page.locator('[data-testid="switch-to-parent"]:visible, a[aria-label^="Parent"]:visible').first().click();
+  await page.getByRole("navigation", { name: "Parent" }).getByRole("link", { name: "Learn" }).click();
+  await page.locator('a[href="/try/learn/p-boundary"]').first().click();
+  await completeInteractiveLesson(page, { expectWrongFirst: true });
+  expect(external, "no request may leave 127.0.0.1 in the pilot build").toEqual([]);
+});
+
+test("N4: a hypothetical practice price is labelled as invented on the quote, the desk activity, the holding and the history", async ({ page }) => {
+  await page.goto("/try/explore/real");
+  await hypotheticalBuy(page);
+  await openRealStep(page, 3);
+  await expect(page.getByTestId("market-desk-activity")).toContainText(/hypothetical practice price/i);
+  await tab(page, "Portfolio").click();
+  await page.getByTestId("portfolio-sections").getByRole("link", { name: "Paper dollars" }).click();
+  await expect(page.getByTestId("paper-price-source-apple")).toContainText(/hypothetical practice price \$200\.00 .*invented, not a real price/i);
+  await expect(page.getByTestId("paper-history")).toContainText(/hypothetical practice price/i);
+  await expect(page.getByTestId("paper-rounding-note")).toContainText(/rounded to the cent/i); // N8
+});
+
+test("N5: the restart dialog takes focus, keeps Tab inside, closes on Escape and returns focus", async ({ page }) => {
+  await page.goto("/try/explore/real");
+  await hypotheticalBuy(page);
+  await openRealStep(page, 4);
+  const restart = page.getByTestId("market-reset");
+  await restart.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await expect(page.getByTestId("market-reset-cancel")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("market-reset-confirm")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("market-reset-cancel")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByTestId("market-reset-confirm")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(restart).toBeFocused();
+  await expect(page.getByTestId("market-cash")).toContainText("$950.00"); // nothing was reset
+  // Keyboard confirm resets and returns focus too.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("market-cash")).toContainText("$1,000.00");
+  await expect(restart).toBeFocused();
+});
+
+test("N9: held Enter, rapid clicks and keyboard activation each make one trade; a later deliberate trade still works", async ({ page }) => {
+  await page.goto("/try/explore/real");
+  await chooseReason(page);
+  await openRealStep(page, 2);
+  await page.getByTestId("market-quote-source").selectOption("Hypothetical practice price");
+  await page.getByTestId("market-price-input").fill("100.00");
+  await page.getByTestId("market-quote-submit").click();
+  await openRealStep(page, 3);
+  await page.getByTestId("market-quantity-input").fill("1");
+  const buy = page.getByTestId("market-buy");
+  const holding = page.getByTestId("market-selected-holding");
+  // Held Enter: the first keydown trades, the auto-repeats do not.
+  await buy.focus();
+  await page.keyboard.down("Enter");
+  for (let i = 0; i < 8; i++) await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(holding).toHaveText(/you hold 1\.00 paper shares/i);
+  // Rapid clicks (four in a burst).
+  await openRealStep(page, 3);
+  await expect(buy).toBeEnabled();
+  await buy.click({ clickCount: 4, delay: 20 });
+  await expect(holding).toHaveText(/you hold 2\.00 paper shares/i);
+  // Space activation, then a deliberate later click.
+  await openRealStep(page, 3);
+  await expect(buy).toBeEnabled();
+  await buy.focus();
+  await page.keyboard.press(" ");
+  await expect(holding).toHaveText(/you hold 3\.00 paper shares/i);
+  await openRealStep(page, 3);
+  await expect(buy).toBeEnabled();
+  await buy.click();
+  await expect(holding).toHaveText(/you hold 4\.00 paper shares/i);
+  await expect(page.getByTestId("market-cash")).toContainText("$600.00");
+});
