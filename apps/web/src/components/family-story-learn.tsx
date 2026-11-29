@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, CheckCircle2, ExternalLink, Play } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Play } from "lucide-react";
+import { OutboundLink } from "@/components/family-outbound-link";
 import { LessonIllustration } from "@/components/illustrations/scenes";
 import { ChapterEmblem, ChapterLandscape, ExplorerKid, MountainScene, type ChapterScene } from "@/components/illustrations/adventure";
 import { GoalJar } from "@/components/family-story-home";
@@ -310,9 +311,7 @@ export function LessonReader({ id }: { id: string }) {
               {current.source ? (
                 <p className="mt-3 text-[12px] leading-6 text-ink-2">
                   <strong>Educational reference: </strong>
-                  <a href={current.source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-green-strong underline underline-offset-4">
-                    {current.source.organization}: {current.source.title}<ExternalLink aria-hidden className="ml-1 inline size-3"/>
-                  </a>
+                  <OutboundLink href={current.source.url} label={`${current.source.organization}: ${current.source.title}`} className="font-semibold text-green-strong underline underline-offset-4"/>
                   <span> · Source checked {current.source.verifiedAt} · U.S. educational context, not legal or financial advice</span>
                 </p>
               ) : <p className="mt-3 text-[12px] text-ink-3">Cresco practice explanation, not an external research citation.</p>}

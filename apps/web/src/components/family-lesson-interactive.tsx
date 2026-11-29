@@ -10,6 +10,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { CheckCircle2, Lightbulb, RotateCcw } from "lucide-react";
+import { OutboundLink } from "@/components/family-outbound-link";
 import { CardMeadow } from "@/components/illustrations/adventure-scenes";
 import { LessonIllustration } from "@/components/illustrations/scenes";
 import { ResultCard, panel, primaryBtn, secondaryBtn } from "@/components/family-story-ui";
@@ -258,7 +259,7 @@ export function InteractiveLessonBody({ lesson, interactive, goal, done, onCompl
                   <h3 className="text-[15px] font-bold text-navy-strong">{section.title}</h3>
                   <p className="text-[14px] leading-6 text-navy">{section.body}</p>
                   {section.realityCheck ? <p className="mt-1 text-[13px] leading-5 text-ink-2"><strong>Reality check: </strong>{section.realityCheck}</p> : null}
-                  {section.source ? <p className="mt-1 text-[13px] leading-5 text-ink-2">Source: <a href={section.source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-family-action underline underline-offset-4">{section.source.organization}: {section.source.title} (opens outside Cresco)</a>, checked {section.source.verifiedAt}</p> : null}
+                  {section.source ? <p className="mt-1 text-[13px] leading-5 text-ink-2">Source: <OutboundLink href={section.source.url} label={`${section.source.organization}: ${section.source.title}`} className="font-semibold text-family-action underline underline-offset-4"/>, checked {section.source.verifiedAt}</p> : null}
                 </div>
               ))}
             </div>

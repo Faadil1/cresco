@@ -1,5 +1,6 @@
 "use client";
 
+import { OutboundLink } from "@/components/family-outbound-link";
 import { useEffect, useState } from "react";
 import { useFamilyStory } from "@/components/family-story-provider";
 import { LessonIllustration } from "@/components/illustrations/scenes";
@@ -114,10 +115,8 @@ function LearningPath({ role, state, complete, onApply }: {
                     </p> : null}
                     {section.source ? <p className="mt-3 text-[12px] leading-6 text-ink-2">
                       <strong>Educational reference: </strong>
-                      <a href={section.source.url} rel="noopener noreferrer" target="_blank"
-                        className="font-semibold text-green-strong underline underline-offset-4">
-                        {section.source.organization}: {section.source.title}
-                      </a>
+                      <OutboundLink href={section.source.url} label={`${section.source.organization}: ${section.source.title}`}
+                        className="font-semibold text-green-strong underline underline-offset-4"/>
                       <span> · Source checked {section.source.verifiedAt} · U.S. educational context, not legal or financial advice</span>
                     </p> : null}
                   </div>
@@ -132,10 +131,8 @@ function LearningPath({ role, state, complete, onApply }: {
               <p className="mt-3 text-[15px] leading-7 text-navy">{lesson.concept}</p>
               {lesson.source ? <p className="mt-3 text-[12px] leading-6 text-ink-2">
                 <strong>Educational reference: </strong>
-                <a href={lesson.source.url} target="_blank" rel="noopener noreferrer"
-                  className="font-semibold text-green-strong underline underline-offset-4">
-                  {lesson.source.organization}: {lesson.source.title}
-                </a>
+                <OutboundLink href={lesson.source.url} label={`${lesson.source.organization}: ${lesson.source.title}`}
+                  className="font-semibold text-green-strong underline underline-offset-4"/>
                 <span> · Source checked {lesson.source.verifiedAt} · U.S. educational context, not legal or financial advice</span>
               </p> : <p className="mt-3 text-[12px] text-ink-3">Cresco practice explanation, not an external research citation.</p>}
             </>

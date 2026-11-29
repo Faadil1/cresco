@@ -11,6 +11,7 @@
  */
 import type { PublicCompanyResearch } from "./family-real-companies";
 import bundledSnapshot from "./family-market-approved-snapshot.json";
+import { FAMILY_PILOT_BUILD } from "./family-pilot-mode";
 
 /** The bundled, reviewed EOD snapshot. Only its quotes can ever become "licensed" (audit F16). */
 export type LicensedSnapshot = { status: string; quotes: Partial<Record<string, { priceCents: number; asOf: string }>> };
@@ -21,7 +22,13 @@ export const MARKET_IDS: readonly MarketCompanyId[] = ["apple", "microsoft", "co
 export type QuoteReference = "TradingView" | "Exchange website" | "Other public source" | "Hypothetical practice price" | "Marketstack EOD";
 /** "Hypothetical practice price" (re-audit N4): an invented price, for example from a facilitator's card. Never a real quote. */
 export const HYPOTHETICAL_REFERENCE = "Hypothetical practice price" as const;
-export const QUOTE_REFERENCES: readonly QuoteReference[] = ["TradingView", "Exchange website", "Other public source", HYPOTHETICAL_REFERENCE];
+/**
+ * Sources a Child may pick, first one preselected. The supervised pilot build offers ONLY the
+ * hypothetical practice price, and the reducer refuses any other source there (re-audit follow-up).
+ */
+export const QUOTE_REFERENCES: readonly QuoteReference[] = FAMILY_PILOT_BUILD
+  ? [HYPOTHETICAL_REFERENCE]
+  : ["TradingView", "Exchange website", "Other public source", HYPOTHETICAL_REFERENCE];
 
 export type ManualQuote = {
   symbol: MarketCompanyId;

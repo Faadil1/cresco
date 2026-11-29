@@ -6,8 +6,8 @@
  * represented as verified market feeds. There is no network or brokerage.
  */
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { TradingViewOnDemand } from "@/components/family-real-world-panel";
-import { isFamilyPilotBuild } from "@/lib/family-pilot-mode";
+import { PriceChartOnDemand } from "@/components/family-real-world-panel";
+import { FAMILY_PILOT_BUILD } from "@/lib/family-pilot-mode";
 import licensedEodJson from "@/lib/family-market-approved-snapshot.json";
 import { ArrowDownRight, ArrowUpRight, RotateCcw } from "lucide-react";
 import { StepPanel, Term } from "@/components/family-story-ui";
@@ -89,7 +89,7 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
   const [inputPrice, setInputPrice] = useState("");
   const [inputDate, setInputDate] = useState(() => localToday());
   // In the supervised pilot build the only expected source is the facilitator's invented card (re-audit N4).
-  const [reference, setReference] = useState<QuoteReference>(() => isFamilyPilotBuild() ? HYPOTHETICAL_REFERENCE : "TradingView");
+  const [reference, setReference] = useState<QuoteReference>(() => QUOTE_REFERENCES[0]);
   const [quantity, setQuantity] = useState("0.25");
   const [message, setMessage] = useState("");
   const [showHistory, setShowHistory] = useState(false);
@@ -214,8 +214,8 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
         <StepPanel n={2} title="Read the price" done={Boolean(quote)} open={openStep === 2} onToggle={() => toggle(2)}
           testId="market-chart-column" ariaLabel={"Step 2: read the price of " + company.ticker}
           summary={quote ? `Your price: ${fmt(quote.priceCents)} · ${quote.asOf}` : "Type the latest price and its date"}
-          hint={<>a) Open the chart if you like. b) Find the latest share price in US dollars. c) Type it here with its date. <Term word="What is a reference price?" definition={MONEY_TERMS.referencePrice} testId="term-reference-price"/></>}>
-          <TradingViewOnDemand company={company} />
+          hint={<>{FAMILY_PILOT_BUILD ? "Type the practice price from your facilitator's card, with today's date. It is invented, not a real price." : "a) Open the chart if you like. b) Find the latest share price in US dollars. c) Type it here with its date."} <Term word="What is a reference price?" definition={MONEY_TERMS.referencePrice} testId="term-reference-price"/></>}>
+          <PriceChartOnDemand company={company} />
           <div className="rounded-[16px] bg-surface-soft p-3 md:p-4" aria-label="Enter your quote">
             <div className="grid grid-cols-2 gap-3">
               <label className="text-[13px] font-bold text-navy-strong">
@@ -231,7 +231,7 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
               </label>
             </div>
             <label className="mt-3 block text-[13px] font-bold text-navy-strong">
-              Where did you read it?
+              {FAMILY_PILOT_BUILD ? "Price source" : "Where did you read it?"}
               <select value={reference} onChange={event => setReference(event.target.value as QuoteReference)}
                 className={inputCls} data-testid="market-quote-source">
                 {QUOTE_REFERENCES.map(name => <option key={name} value={name}>{name}</option>)}
@@ -260,7 +260,9 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
               <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${APPROVED_EOD.status === "APPROVED_SNAPSHOT" ? "bg-green-strong" : "bg-ink-3"}`}/>
               {APPROVED_EOD.status === "APPROVED_SNAPSHOT"
                 ? `Automatic prices: a licensed end-of-day close (not live)${approvedQuote ? `, dated ${approvedQuote.asOf}` : ""}.`
-                : "Automatic prices: not available yet (waiting for a data licence). Type the price you read and its date."}
+                : FAMILY_PILOT_BUILD
+                  ? "In this supervised session every price is an invented practice price from your facilitator. No real prices are used."
+                  : "Automatic prices: not available yet (waiting for a data licence). Type the price you read and its date."}
             </p>
             {quoteAgeDays !== null && quoteAgeDays > 7 ? (
               <p className="mt-2 rounded-[12px] bg-yellow-soft px-3 py-2 text-[13px] font-semibold leading-5 text-navy-strong" data-testid="market-price-stale">

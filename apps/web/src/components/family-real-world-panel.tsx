@@ -1,18 +1,21 @@
 "use client";
 
 /**
- * Real-world learning: official SEC annual facts and an opt-in TradingView
- * display widget. Neither source is imported into the fictional trade engine.
- * No third-party request happens before the visitor requests the chart.
+ * Real-world learning: official SEC annual facts and, in normal builds only, an
+ * opt-in third-party price chart (separate module). Neither source is imported
+ * into the paper trade engine. No third-party request happens before the
+ * visitor asks for the chart, and the supervised pilot build has no chart.
  */
-import { useEffect, useRef, useState } from "react";
-import { ExternalLink, LineChart, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { LineChart, ShieldCheck } from "lucide-react";
 import snapshotJson from "@/lib/family-sec-snapshot.json";
 import verified10kJson from "@/lib/family-sec-verified-10k.json";
 import type { PublicCompanyResearch } from "@/lib/family-real-companies";
 import { MONEY_TERMS, profitPerHundred } from "@/lib/family-real-company-explainers";
 import { Term } from "@/components/family-story-ui";
 import { FAMILY_PILOT_BUILD } from "@/lib/family-pilot-mode";
+import { ThirdPartyChartLive } from "@/components/family-third-party-chart";
+import { OutboundLink } from "@/components/family-outbound-link";
 
 type AnnualFact = {
   valueUSD: number;
@@ -41,21 +44,15 @@ const VERIFIED_SEC = verified10kJson as unknown as SecSnapshot;
 // A manual, filing-linked verified snapshot is shown until a reviewed API import exists.
 const SEC = IMPORTED_SEC.generatedAt ? IMPORTED_SEC : VERIFIED_SEC;
 
-const MARKET_SYMBOLS: Record<PublicCompanyResearch["id"], string> = {
-  apple: "NASDAQ:AAPL",
-  microsoft: "NASDAQ:MSFT",
-  costco: "NASDAQ:COST",
-  shopify: "NASDAQ:SHOP"
-};
 const USD = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2
 });
 
 /**
- * The optional chart. In the supervised pilot build (re-audit N1) the live chart component is not
- * used at all, so the bundler can drop it and no TradingView address remains reachable.
+ * The optional chart. In the supervised pilot build (re-audit N1) the live chart module is not
+ * used at all, so the bundler drops it: no third-party chart code or address is in that build.
  */
-export const TradingViewOnDemand = FAMILY_PILOT_BUILD ? ChartsOffForPilot : TradingViewLive;
+export const PriceChartOnDemand = FAMILY_PILOT_BUILD ? ChartsOffForPilot : ThirdPartyChartLive;
 
 function ChartsOffForPilot({ company }: { company: PublicCompanyResearch }) {
   return (
@@ -71,74 +68,6 @@ function ChartsOffForPilot({ company }: { company: PublicCompanyResearch }) {
   );
 }
 
-function TradingViewLive({ company }: { company: PublicCompanyResearch }) {
-  const [open, setOpen] = useState(false);
-  const host = useRef<HTMLDivElement>(null);
-  const symbol = MARKET_SYMBOLS[company.id];
-
-  useEffect(() => {
-    if (!open || !host.current) return;
-    const target = host.current;
-    const widget = document.createElement("div");
-    widget.className = "tradingview-widget-container__widget";
-    const loader = document.createElement("script");
-    loader.type = "text/javascript";
-    loader.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
-    loader.async = true;
-    loader.textContent = JSON.stringify({
-      symbols: [[company.name, symbol + "|1D"]],
-      chartOnly: false,
-      width: "100%",
-      height: 350,
-      locale: "en",
-      colorTheme: "light",
-      autosize: false,
-      showVolume: false,
-      showMA: false,
-      hideMarketStatus: false
-    });
-    target.replaceChildren(widget);
-    target.appendChild(loader);
-    return () => target.replaceChildren();
-  }, [open, company.name, symbol]);
-
-  return (
-    <section className="rounded-[16px] border border-line-soft bg-surface-soft p-3" data-testid={"real-chart-" + company.id}>
-      <p className="flex items-center gap-2 text-[14px] font-extrabold text-navy-strong">
-        <LineChart aria-hidden className="size-4 text-family-action" />
-        {company.ticker} price chart (optional)
-      </p>
-      {!open ? (
-        <button type="button" onClick={() => setOpen(true)}
-          data-testid={"real-chart-consent-" + company.id}
-          className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border border-family-action bg-surface px-4 py-2 text-[14px] font-bold text-family-action">
-          Load TradingView chart
-        </button>
-      ) : (
-        <>
-          <div ref={host} className="mt-3 min-h-[350px] w-full overflow-hidden bg-white" aria-label={company.name + " chart by TradingView"}
-            data-testid={"real-chart-widget-" + company.id} />
-          <span className="flex flex-wrap items-center gap-x-4">
-            <button type="button" onClick={() => setOpen(false)}
-              className="mt-2 min-h-11 text-[13px] font-bold text-family-action underline underline-offset-4">
-              Hide third-party chart
-            </button>
-            <a href={"https://www.tradingview.com/symbols/" + symbol.replace(":", "-") + "/"}
-        target="_blank" rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center gap-1 text-[13px] font-bold text-family-action underline underline-offset-4">
-        View on TradingView (opens outside Cresco) <ExternalLink aria-hidden className="size-3" />
-      </a>
-          </span>
-        </>
-      )}
-      <p className="mt-2 text-[12px] leading-5 text-ink-2">
-        Loading the chart contacts TradingView and shares your IP address, this page URL and the viewed symbol.
-        Chart data remains on TradingView; its branding and attribution must remain visible.
-      </p>
-
-    </section>
-  );
-}
 
 export function FamilyRealWorldPanel({ company, showChart = true }: { company: PublicCompanyResearch; showChart?: boolean }) {
   const facts = SEC.companies[company.id];
@@ -194,10 +123,8 @@ export function FamilyRealWorldPanel({ company, showChart = true }: { company: P
             We do not invent sales or profit numbers. Official filings remain accessible below.
           </p>
         )}
-        <a href={secHref} target="_blank" rel="noopener noreferrer"
-          className="mt-1 inline-flex min-h-11 items-center gap-1 text-[13px] font-bold text-family-action underline underline-offset-4">
-          Read official SEC filings <ExternalLink aria-hidden className="size-3" />
-        </a>
+        <OutboundLink href={secHref} label="Read official SEC filings" pilotLabel="Official SEC filings (sec.gov)"
+          className="mt-1 inline-flex min-h-11 items-center gap-1 text-[13px] font-bold text-family-action underline underline-offset-4"/>
       </section>
 
       <details className="mt-3 rounded-[16px] border border-family-action/25 bg-family-action-soft/40 px-3 py-1" data-testid={"real-mission-" + company.id}>
@@ -229,7 +156,7 @@ export function FamilyRealWorldPanel({ company, showChart = true }: { company: P
         ) : null}
       </details>
 
-      {showChart ? <TradingViewOnDemand company={company} /> : null}
+      {showChart ? <PriceChartOnDemand company={company} /> : null}
 
     </div>
   );

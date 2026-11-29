@@ -9,9 +9,11 @@
  */
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ExternalLink } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { CardMeadow, CityScene, RealCompanyArt } from "@/components/illustrations/adventure-scenes";
 import { FamilyRealWorldPanel } from "@/components/family-real-world-panel";
+import { OutboundLink } from "@/components/family-outbound-link";
+import { FAMILY_PILOT_BUILD } from "@/lib/family-pilot-mode";
 import { FamilyRealMarketPractice } from "@/components/family-real-market-practice";
 import { useRealMarketPractice } from "@/components/family-story-provider";
 import { RealityTag, SceneBanner, Segmented, SourcesNote, StepPanel, Term } from "@/components/family-story-ui";
@@ -206,10 +208,8 @@ export function RealCompanyResearch() {
                 <ul className="list-disc space-y-0.5 pb-2 pl-5 text-[14px]">
                   {selected.risksToConsider.map(risk => <li key={risk}>{risk}</li>)}
                 </ul>
-                <a href={selected.officialSource} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 text-[13px] font-bold text-family-action underline underline-offset-4">
-                  {selected.sourceLabel} (opens outside Cresco) <ExternalLink aria-hidden className="size-3"/>
-                </a>
+                <OutboundLink href={selected.officialSource} label={selected.sourceLabel}
+                  className="inline-flex min-h-11 items-center gap-1 text-[13px] font-bold text-family-action underline underline-offset-4"/>
               </details>
             </div>
           </div>
@@ -222,9 +222,11 @@ export function RealCompanyResearch() {
 
       <SourcesNote testId="real-company-boundary">
         <p>Research and paper practice only. You own no real shares; there are no real orders, real balances or accounts.</p>
-        <p>Paper buys and sells use imaginary USD. Prices are ones you type in with a date (unverified), or, only if licensed, a dated end-of-day close. A dated end-of-day reference is not a live price; returns here exclude dividends, splits, fees and currency changes.</p>
+        <p>Paper buys and sells use imaginary USD. Prices are ones you type in with a date (unverified{FAMILY_PILOT_BUILD ? "; in this session, invented practice prices only" : ""}), or, only if licensed, a dated end-of-day close. A dated end-of-day reference is not a live price; returns here exclude dividends, splits, fees and currency changes.</p>
         <p>SEC figures are dated annual reports, updated only when the offline snapshot is refreshed and reviewed. Figures can be restated; compare reporting periods before drawing conclusions.</p>
-        <p>TradingView charts are optional and display-only; prices there may be delayed, and Cresco never copies them into your paper dollars, lessons or My Key. Market-price redistribution rights are not included with a free TradingView widget.</p>
+        {FAMILY_PILOT_BUILD
+          ? <p>In this supervised session there is no price chart and no link to outside websites. Every price is an invented practice price from your facilitator.</p>
+          : <p>TradingView charts are optional and display-only; prices there may be delayed, and Cresco never copies them into your paper dollars, lessons or My Key. Market-price redistribution rights are not included with a free TradingView widget.</p>}
         <p>None of this changes your 100 pretend credits or My Key, and no Parent approval is involved.</p>
       </SourcesNote>
 
