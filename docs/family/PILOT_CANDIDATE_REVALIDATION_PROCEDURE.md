@@ -42,7 +42,7 @@ npm.cmd run build:family-pilot
 - **Identify the exact artifact (R6).** The build ends its check with a line like
   `PILOT_ARTIFACT commit=<40 characters> clean=true files=<n> sha256=<64 characters>` and writes the same facts to `dist\FAMILY_PILOT_MANIFEST.json`.
   - `commit` must be the candidate SHA and `clean` must be `true`. If it prints `PILOT_ARTIFACT_WARNING`, stop: the folder has local changes.
-  - Write down the `sha256` value. It identifies **this** build on **this** PC: every file in `dist\client` and `dist\server`, by path and content. A build on another computer can give a different value, which is expected; what matters is that the session serves the build you checked.
+  - Write down the `sha256` value. It identifies **this one build**: every file in `dist\client` and `dist\server`, by path and content. Every build gets a new value, even of the same commit on the same PC, because the framework writes a random build ID into the output. So **do not rebuild between this check and the sessions**: if you rebuild, repeat steps 2–4 and record the new value.
   - Re-check it at any time, and always just before a session (read-only, no network). It must end with `PILOT_ARTIFACT_VERIFIED`:
     ```
     npm.cmd run verify:family-pilot -- <full candidate SHA> <recorded sha256>
