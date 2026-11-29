@@ -39,12 +39,45 @@ npm.cmd run build:family-pilot
   ```
   (Get-ChildItem dist -Recurse -Filter *.map).Count
   ```
+- **Identify the exact artifact (R6).** The build ends its check with a line like
+  `PILOT_ARTIFACT commit=<40 characters> clean=true files=<n> sha256=<64 characters>` and writes the same facts to `dist\FAMILY_PILOT_MANIFEST.json`.
+  - `commit` must be the candidate SHA and `clean` must be `true`. If it prints `PILOT_ARTIFACT_WARNING`, stop: the folder has local changes.
+  - Write down the `sha256` value. It identifies **this** build on **this** PC: every file in `dist\client` and `dist\server`, by path and content. A build on another computer can give a different value, which is expected; what matters is that the session serves the build you checked.
+  - Re-check it at any time, and always just before a session (read-only, no network). It must end with `PILOT_ARTIFACT_VERIFIED`:
+    ```
+    npm.cmd run verify:family-pilot -- <full candidate SHA> <recorded sha256>
+    ```
+    It fails if the checked-out commit is not the candidate, if the source folder has changes, or if any file in `dist` was added, removed or changed since the build.
 
 ## 3. Start it locally only
+**First make sure nothing else is using port 3100.** Another program on that port (an older Cresco build, another dev server) would answer instead, and you would be checking the wrong thing. This must print nothing:
 ```
+Get-NetTCPConnection -LocalPort 3100 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalAddress, OwningProcess, @{n="Program";e={(Get-Process -Id $_.OwningProcess).Path}}
+```
+If it prints a line, close that program (or stop the process it names) and run the command again until it prints nothing. Do not pick another port: the checklist and the automated check expect 3100.
+
+Then verify the artifact once more and start the server:
+```
+npm.cmd run verify:family-pilot -- <full candidate SHA> <recorded sha256>
 npm.cmd run start:vinext -- --ip 127.0.0.1 --port 3100
 ```
-Open `http://127.0.0.1:3100/try` in the browser and on the device that will be used in sessions.
+In a **second** PowerShell window, confirm that the program now listening on 3100 is this server (the path must be the `node.exe` that `npm.cmd` started, from this checkout's session) and that it listens on 127.0.0.1 only:
+```
+Get-NetTCPConnection -LocalPort 3100 -State Listen | Select-Object LocalAddress, OwningProcess, @{n="Program";e={(Get-Process -Id $_.OwningProcess).Path}}
+```
+`LocalAddress` must be `127.0.0.1`, never `0.0.0.0` or `::`.
+
+**Use a clean browser profile with no extensions.** Extensions can make their own network requests and change pages, which would spoil checklist item 10. Close every Edge window first, then:
+```
+$profileDir = Join-Path $env:TEMP ("cresco-pilot-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+Start-Process msedge.exe -ArgumentList "--user-data-dir=$profileDir", "--disable-extensions", "--no-first-run", "--no-default-browser-check", "--disable-sync", "http://127.0.0.1:3100/try"
+```
+- `--user-data-dir` makes a new, empty profile: no history, no sign-in, no saved data, no extensions installed.
+- In that window, open `edge://extensions`: it must list none.
+- Chrome works the same way with `chrome.exe` and the same options.
+- After the session, close the window and delete the folder: `Remove-Item -Recurse -Force $profileDir`.
+
+Use the same kind of clean window on the device that will be used in sessions.
 
 ## 4. Manual checklist
 Keep the browser's DevTools → Network open throughout, and record each result on paper.
@@ -60,20 +93,23 @@ Keep the browser's DevTools → Network open throughout, and record each result 
 | 7 | Restart paper portfolio: Escape cancels, focus returns; Yes restarts | As described |
 | 8 | Parent: My Key, set 5 per choice and a period below what was used | Accepted, with "0 left" and no "resets" promise |
 | 9 | Finish one Parent lesson | Parent progress +1; the Child, the Key and the ledgers are unchanged |
-| 10 | Network panel during 1–9 | **No request to any host other than 127.0.0.1** |
+| 10 | Network panel during 1–9 (with "Preserve log" ticked) | **No request to any host other than 127.0.0.1**. Clicking, double-clicking, middle-clicking or pressing Enter on an outside source's text opens nothing and sends nothing |
 | 11 | Refresh the page | Everything resets (expected) |
 
-**Optional automated check** (if Playwright browsers are installed on that PC). Stop the server from step 3 first (Ctrl+C), because the test starts its own:
+**Optional automated check** (if Playwright browsers are installed on that PC). Stop the server from step 3 first (Ctrl+C), because the test starts its own, then run the port check from step 3 again: it must print nothing. Playwright uses its own clean browser, without extensions. With `FAMILY_PILOT_BUILD=1`, every Family test also fails if any request leaves 127.0.0.1 or any window opens:
 ```
 npm.cmd install --no-save @playwright/test@1.63.0
 npx.cmd playwright install chromium
 $env:FAMILY_PILOT_BUILD = "1"
 npx.cmd playwright test --config playwright.family-public.config.mjs --project public-family-desktop e2e/family-pilot-readiness.spec.mjs --trace off
+npm.cmd run verify:family-pilot -- <full candidate SHA> <recorded sha256>
 ```
+The last command proves the test run did not change the artifact.
 
 ## 5. Owner decision (explicit and written)
 Record privately, not in the repository:
 - the SHA;
+- the artifact `sha256` from `PILOT_ARTIFACT` and the final `PILOT_ARTIFACT_VERIFIED` line;
 - the date;
 - the Windows version and browser;
 - the checklist results;

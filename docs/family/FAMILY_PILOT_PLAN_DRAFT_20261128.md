@@ -40,7 +40,7 @@ This is a usability and comprehension study of the existing single-browser simul
   - no real money, brokerage, wallet or bank account;
   - the 100 pretend credits and $1,000 imaginary paper dollars stay separate;
   - no market-data subscription.
-- **Real-company prices:** the family types any price themselves, and it is labelled "user-entered, not verified".
+- **Real-company prices:** the family types the invented practice price from the facilitator's card. In the pilot build the only price source is "Hypothetical practice price", and the app labels the price "invented, not a real price" on the quote, every paper trade, the holding and the history. No real price is looked up, shown or checked.
 - **Recording:** none. The first pilot is **strictly recording-free**: no screen, audio, video or photos, and consent offers no recording option (re-audit N3). Written pseudonymous notes only.
 - **Refresh:** closing or refreshing the tab erases everything, which is the intended behaviour.
 
@@ -51,7 +51,7 @@ This is a usability and comprehension study of the existing single-browser simul
 | 1 | Onboarding and goal | The child chooses a goal and optional interests, then opens Home. | Reaches Home with a chosen goal, unaided. |
 | 2 | Interactive lesson | The child completes one lesson from the trail, the "Up next" one if possible. | Completes it; can say in their own words what they learned. |
 | 3 | Fictional decision and simulated approval | The child meets an invented person, makes a choice above the Key, and the parent reviews it, then approves once or declines. | The request is understood. The parent can explain what "approve once" changes and what it does not. |
-| 4 | Real-company paper exercise | The child picks a real company, gives a reason, types the **invented practice price from the facilitator's card** with today's date, and makes a small paper buy. Children are never sent to financial websites. | First paper buy without facilitator help. The child can say why the price is "user-entered". |
+| 4 | Real-company paper exercise | The child picks a real company, gives a reason, types the **invented practice price from the facilitator's card** with today's date, and makes a small paper buy. Children are never sent to financial websites. | First paper buy without facilitator help. The child can say why the price is "invented, not a real price". |
 | 5 | Parent learning | The parent completes one interactive Parent lesson ("Decide at the boundary" is suggested). | Completes it. Can say what changes the Key and what never does. |
 | 6 | Debrief | Short pseudonymous questionnaire (section 6). | — |
 
@@ -71,7 +71,7 @@ Paper or an offline form keyed only by pair code:
 ## 7. Stop criteria (end the session immediately)
 - The child or the adult is distressed or asks to stop.
 - Anyone believes real money, a real account or a real share is involved, and a short clarification does not resolve it. Record this as a severity-1 finding.
-- Any request for personal data, or any external network prompt, that is not explained by the opt-in TradingView chart. Stop and report it.
+- Any request for personal data, or any request to a host other than 127.0.0.1 in the facilitator's network panel. The pilot build has no chart and no outside links, so there is no expected exception. Stop and report it.
 - Any failure of the safeguards: a ledger changes without an action, the Key changes without the parent, or a request is approved twice.
 
 ## 8. Triage after each session
@@ -103,7 +103,7 @@ Each issue records the pair code, task, build commit, observation and suggested 
   - Notes are **pseudonymous**, not anonymous.
   - Consent forms and the pair-code key are stored **separately** from notes.
   - Notes are deleted **within 30 days after the report** (see `pilot/05`).
-- **Prices for task 4:** facilitator-provided, clearly labelled **invented practice prices** on a printed card (`pilot/07`). The optional chart stays opt-in and is never needed.
+- **Prices for task 4:** facilitator-provided, clearly labelled **invented practice prices** on a printed card (`pilot/07`). The pilot build has no chart at all; the chart exists only in the normal (non-pilot) Family build.
 - **Extra stop criteria** (`pilot/06`):
   - a child visibly upset by a pretend loss;
   - any external request at all, watched in the facilitator's network panel. The pilot build (`npm run build:family-pilot`) has no chart and makes none (N1);
@@ -114,9 +114,9 @@ Each issue records the pair code, task, build commit, observation and suggested 
 - **Safeguarding:** a named safeguarding contact and an incident procedure (`pilot/06`) are required before any session.
 
 ## 12. Re-audit of 46443f0 (N1–N9)
-- **Pilot build:** sessions use `npm run build:family-pilot`. The TradingView chart is not in that build at all (the bundle contains no TradingView address), and the pilot journeys make zero third-party requests (`e2e/family-pilot-readiness.spec.mjs`, run with `FAMILY_PILOT_BUILD=1`).
+- **Pilot build:** sessions use `npm run build:family-pilot`. That build contains no chart and no mention of TradingView in any file of `dist/client` or `dist/server`, in any letter case (the build fails otherwise; corrected in R2, see the evidence document). Outside sources are shown as text and cannot be opened. The pilot journeys make zero third-party requests (`e2e/family-pilot-readiness.spec.mjs`, run with `FAMILY_PILOT_BUILD=1`).
 - **Recording-free (N3):** consent, assent, facilitator script and observation template all say so.
 - **Incident records (N2):** kept in their own store, under a separate retention proposal for owner review (`pilot/05`, `pilot/06`). No legal compliance is claimed.
-- **Prices (N4):** task 4 uses the source "Hypothetical practice price". It is preset in the pilot build, and its provenance is kept on the quote, every paper trade, the holding and the history.
+- **Prices (N4):** task 4 uses the source "Hypothetical practice price". In the pilot build it is the **only** source the selector offers, and the ledger refuses any other; its provenance is kept on the quote, every paper trade, the holding and the history.
 - **Contact details:** the safeguarding contact and owner contact are kept privately by the owner, never in this repository.
 - **Windows:** before the first session, follow `PILOT_CANDIDATE_REVALIDATION_PROCEDURE.md`. The pinned Windows guard is not changed.

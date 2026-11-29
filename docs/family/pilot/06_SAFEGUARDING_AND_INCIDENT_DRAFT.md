@@ -15,7 +15,7 @@
 - the child or parent is distressed, or asks to stop;
 - a child is visibly upset by a pretend loss and reassurance does not help;
 - anyone believes real money, a real account or a real share is involved, and a short clarification does not resolve it;
-- the app shows any request for personal data, or any external network request before the chart opt-in;
+- the app shows any request for personal data, or any request to a host other than 127.0.0.1 (the pilot build has no chart and no outside links, so there is no expected exception);
 - a safeguard fails: a balance changes without an action, the Key changes without the parent, or a request is approved twice.
 
 ## If a child discloses something worrying
