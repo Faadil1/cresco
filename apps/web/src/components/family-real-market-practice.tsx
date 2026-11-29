@@ -13,7 +13,7 @@ import { StepPanel, Term } from "@/components/family-story-ui";
 import { MONEY_TERMS } from "@/lib/family-real-company-explainers";
 import { useRealMarketPractice } from "@/components/family-story-provider";
 import {
-  QUOTE_REFERENCES, marketTradePreview, summarizeRealMarket,
+  MAX_PRICE_CENTS, MAX_QUOTE_AGE_DAYS, QUOTE_REFERENCES, RECEIPT_LIMIT, marketTradePreview, summarizeRealMarket,
   type QuoteReference
 } from "@/lib/family-real-market-sandbox";
 import { REAL_COMPANY_RESEARCH, type PublicCompanyResearch } from "@/lib/family-real-companies";
@@ -35,6 +35,11 @@ const quantityHundredths = (value: string) => {
   const hundredths = Math.round(Number(value) * 100);
   return Number.isSafeInteger(hundredths) ? hundredths : 0;
 };
+/** Today's date in the Child's own time zone, as YYYY-MM-DD (audit F11: not UTC). */
+export function localToday(now = new Date()) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
 const priceCentsFromInput = (value: string) => {
   if (!/^\d+(?:\.\d{1,2})?$/.test(value.trim())) return 0;
   const cents = Math.round(Number(value) * 100);
@@ -78,7 +83,7 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
 }) {
   const { market, marketDispatch } = useRealMarketPractice();
   const [inputPrice, setInputPrice] = useState("");
-  const [inputDate, setInputDate] = useState(() => new Date().toISOString().slice(0,10));
+  const [inputDate, setInputDate] = useState(() => localToday());
   const [reference, setReference] = useState<QuoteReference>("TradingView");
   const [quantity, setQuantity] = useState("0.25");
   const [message, setMessage] = useState("");
@@ -86,7 +91,18 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
   const [explained, setExplained] = useState<number | null>(null);
   // The Child answered the reason right here at the trade: keep the confirmation visible.
   const [pickedHere, setPickedHere] = useState(false);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
+  const oldestAllowed = new Date(Date.parse(today + "T00:00:00Z") - MAX_QUOTE_AGE_DAYS * 864e5).toISOString().slice(0, 10);
+  // One intent, one trade (audit F2): ignore a second click on the same button for a moment,
+  // and tell the ledger which state the Child saw so a duplicate dispatch is refused there too.
+  const tradeLock = useRef(0);
+  const [justTraded, setJustTraded] = useState<"BUY" | "SELL" | null>(null);
+  useEffect(() => {
+    if (!justTraded) return;
+    const timer = setTimeout(() => setJustTraded(null), 700);
+    return () => clearTimeout(timer);
+  }, [justTraded]);
+  const [confirmReset, setConfirmReset] = useState(false);
   // When the reason is asked right here at the trade, bring it into view (the desk scrolls on its own on desktop).
   const needRef = useRef<HTMLDivElement>(null);
   const askingHere = !reasonChosen && reasonInline;
@@ -103,8 +119,12 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
   const dateParsed = Date.parse(inputDate + "T00:00:00.000Z");
   const validCalendarDate = /^\d{4}-\d{2}-\d{2}$/.test(inputDate) && Number.isFinite(dateParsed) &&
     new Date(dateParsed).toISOString().slice(0,10) === inputDate;
-  const canSavePrice = priceCentsFromInput(inputPrice) > 0 && priceCentsFromInput(inputPrice) <= 100000000 &&
-    validCalendarDate && inputDate <= today && (!quote || inputDate >= quote.asOf);
+  const typedCents = priceCentsFromInput(inputPrice);
+  const tooHigh = typedCents > MAX_PRICE_CENTS;
+  const tooOld = validCalendarDate && inputDate < oldestAllowed;
+  const inFuture = validCalendarDate && inputDate > today;
+  const canSavePrice = typedCents > 0 && !tooHigh &&
+    validCalendarDate && !inFuture && !tooOld && (!quote || inputDate >= quote.asOf);
   const isDateTooEarly = Boolean(quote && inputDate < quote.asOf);
   // How old the saved price is (calendar days). Shown as a warning, never used to invent a newer one.
   const quoteAgeDays = quote ? Math.max(0, Math.round((Date.parse(today + "T00:00:00Z") - Date.parse(quote.asOf + "T00:00:00Z")) / 864e5)) : null;
@@ -134,21 +154,29 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
     setMessage("Price reference saved as USER-ENTERED, not verified. No shares were purchased.");
     // Guide phones forward: trade next, or straight to explaining if shares are already held.
     setOpenStep(localPosition.sharesHundredths > 0 ? 4 : 3);
+    // Desktop desk (audit F8): bring the trade into view inside the desk, so the Buy button is never lost below.
+    requestAnimationFrame(() => requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>('[data-testid="market-buy"]')?.scrollIntoView({ block: "center", behavior: "auto" })));
   }
 
-  function simulate(kind:"BUY"|"SELL") {
+  function simulate(kind:"BUY"|"SELL", at: number) {
     const preview = kind === "BUY" ? buy : sell;
     if (!preview.allowed) {
       setMessage(preview.reason);
       return;
     }
-    marketDispatch({type:"trade",kind,symbol:company.id,sharesHundredths:qty});
+    if (at < tradeLock.current) return; // the second click of a double-click
+    tradeLock.current = at + 700;
+    setJustTraded(kind);
+    marketDispatch({type:"trade",kind,symbol:company.id,sharesHundredths:qty,expectedNextId:market.nextId});
     setMessage(kind + " simulated for " + fmt(preview.totalCents) + " - no real order, no Parent approval, no payment.");
     setOpenStep(4);
   }
 
   const position = metrics.holdings.find(h => h.id === company.id);
-  const recent = market.receipts.filter(r => r.symbol === company.id).slice(-3).reverse();
+  // Receipts are stored newest first: the three most recent for this company (audit F3).
+  const recent = market.receipts.filter(r => r.symbol === company.id).slice(0, 3);
+  const truncated = market.nextId - 1 > market.receipts.length;
   const change = position?.unrealizedCents ?? null;
   const direction = change === null || change === 0 ? null : change < 0 ? "down" : "up";
   const options = direction ? explainOptions(company, direction) : [];
@@ -174,7 +202,7 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
               </label>
               <label className="text-[13px] font-bold text-navy-strong">
                 Date of this price
-                <input type="date" value={inputDate} max={today}
+                <input type="date" value={inputDate} max={today} data-oldest={oldestAllowed}
                   min={quote?.asOf} onChange={event => setInputDate(event.target.value)}
                   data-testid="market-quote-date" className={inputCls}/>
               </label>
@@ -186,8 +214,11 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
                 {QUOTE_REFERENCES.map(name => <option key={name} value={name}>{name}</option>)}
               </select>
             </label>
-            {inputPrice.trim() && !(priceCentsFromInput(inputPrice) > 0) ? <p className="mt-2 text-[13px] font-semibold text-loss-text" data-testid="market-price-error">Type the price as a number in dollars, like 182.50.</p> : null}
+            {inputPrice.trim() && !(typedCents > 0) ? <p className="mt-2 text-[13px] font-semibold text-loss-text" data-testid="market-price-error">Type the price as a number in dollars, like 182.50.</p> : null}
+            {tooHigh ? <p className="mt-2 text-[13px] font-semibold text-loss-text" data-testid="market-price-too-high">That is more than the maximum of $1,000,000.00. Check the price you read.</p> : null}
             {isDateTooEarly ? <p className="mt-2 text-[13px] text-loss-text">Choose the same or a later date than the last saved price.</p> : null}
+            {inFuture ? <p className="mt-2 text-[13px] font-semibold text-loss-text" data-testid="market-date-future">That date is in the future. Use the date you read the price.</p> : null}
+            {tooOld ? <p className="mt-2 text-[13px] font-semibold text-loss-text" data-testid="market-date-too-old">That price is more than {MAX_QUOTE_AGE_DAYS} days old. Use a recent price, from {oldestAllowed} or later.</p> : null}
             <button type="button" onClick={saveQuote} disabled={!canSavePrice}
               className="mt-3 min-h-12 w-full rounded-full bg-family-action px-4 text-[15px] font-bold text-white disabled:opacity-50"
               data-testid="market-quote-submit">Save this price</button>
@@ -244,13 +275,13 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
             </div>
           ) : null}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => simulate("BUY")} disabled={!buy.allowed || !reasonChosen} data-testid="market-buy"
+            <button type="button" onClick={event => simulate("BUY", event.timeStamp)} disabled={!buy.allowed || !reasonChosen || justTraded !== null} data-testid="market-buy"
               className="inline-flex min-h-12 items-center justify-center gap-1 rounded-full bg-green-strong px-3 text-[15px] font-bold text-white disabled:opacity-40">
-              <ArrowUpRight aria-hidden className="size-4"/>Paper buy
+              <ArrowUpRight aria-hidden className="size-4"/>{justTraded === "BUY" ? "Bought" : "Paper buy"}
             </button>
-            <button type="button" onClick={() => simulate("SELL")} disabled={!sell.allowed} data-testid="market-sell"
+            <button type="button" onClick={event => simulate("SELL", event.timeStamp)} disabled={!sell.allowed || justTraded !== null} data-testid="market-sell"
               className="inline-flex min-h-12 items-center justify-center gap-1 rounded-full border border-line bg-surface px-3 text-[15px] font-bold text-navy-strong disabled:opacity-40">
-              <ArrowDownRight aria-hidden className="size-4"/>Paper sell
+              <ArrowDownRight aria-hidden className="size-4"/>{justTraded === "SELL" ? "Sold" : "Paper sell"}
             </button>
           </div>
           <div className="rounded-[14px] bg-surface-soft px-3 py-2.5 text-[13px] leading-5 text-navy" data-testid="market-desk-position">
@@ -338,10 +369,23 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
             className="min-h-11 text-[14px] font-bold text-family-action underline underline-offset-4">
             {showHistory ? "Hide paper activity" : "View paper activity (" + market.receipts.length + ")"}
           </button>
-          <button type="button" onClick={() => {marketDispatch({type:"reset"});setExplained(null);setMessage("Paper portfolio restarted; your original fictional credits and Parent/My Key were not changed.");}}
+          <button type="button" onClick={() => setConfirmReset(true)} aria-expanded={confirmReset}
             className="flex min-h-11 items-center gap-1 text-[14px] font-semibold text-loss-text underline underline-offset-4"
             data-testid="market-reset"><RotateCcw aria-hidden className="size-4"/>Restart paper portfolio</button>
         </div>
+        {confirmReset ? (
+          <div role="alertdialog" aria-labelledby="reset-title" className="rounded-[14px] border border-loss/30 bg-loss-soft p-3" data-testid="market-reset-confirm-box">
+            <p id="reset-title" className="text-[14px] font-bold text-navy-strong">Restart the paper portfolio?</p>
+            <p className="text-[13px] leading-5 text-navy">This erases every paper trade, price and position and puts back $1,000.00 of imaginary dollars. Your pretend credits and My Key are not touched.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" data-testid="market-reset-confirm"
+                onClick={() => {marketDispatch({type:"reset"});setExplained(null);setConfirmReset(false);setMessage("Paper portfolio restarted; your original fictional credits and Parent/My Key were not changed.");}}
+                className="min-h-11 rounded-full bg-loss px-4 text-[14px] font-bold text-white">Yes, restart</button>
+              <button type="button" onClick={() => setConfirmReset(false)} data-testid="market-reset-cancel"
+                className="min-h-11 rounded-full border border-line bg-surface px-4 text-[14px] font-bold text-navy-strong">Keep my portfolio</button>
+            </div>
+          </div>
+        ) : null}
         {showHistory ? (
           <ul className="space-y-1" data-testid="market-history">
             {market.receipts.length ? market.receipts.map(receipt => (
@@ -351,6 +395,7 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
                 {" "}({receipt.asOf}, entered reference) · {fmt(receipt.totalCents)} · NO ORDER
               </li>
             )) : <li className="text-[13px] text-ink-2">No activity yet.</li>}
+            {truncated ? <li className="text-[13px] font-semibold text-ink-2" data-testid="market-history-truncated">Showing the latest {RECEIPT_LIMIT} paper trades. Older ones are no longer listed in this tab; your totals still include them.</li> : null}
           </ul>
         ) : null}
       </StepPanel>

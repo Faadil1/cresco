@@ -23,7 +23,8 @@ const RealMarketContext = createContext<RealMarketContextValue | null>(null);
 
 export function FamilyStoryProvider({ children }: { children: ReactNode }) {
   const [story, storyDispatch] = useReducer(transitionStory, undefined, initialStory);
-  const [market, marketDispatch] = useReducer(transitionRealMarket, undefined, initialRealMarketState);
+  // The browser always uses the bundled snapshot (no override from the page).
+  const [market, marketDispatch] = useReducer((state: RealMarketState, action: RealMarketAction) => transitionRealMarket(state, action), undefined, initialRealMarketState);
   // Marks the moment the Family app is interactive (used by browser tests to
   // avoid clicking server-rendered buttons before React has attached).
   useEffect(() => {
