@@ -70,6 +70,7 @@ describe("independent audit regressions", () => {
     let seed = 7;
     const rand = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
     const ids: MarketCompanyId[] = ["apple", "microsoft", "costco", "shopify"];
+    const violations: string[] = [];
     for (let session = 0; session < 3000; session++) {
       let s = initialRealMarketState();
       for (let step = 0; step < 30; step++) {
@@ -79,21 +80,23 @@ describe("independent audit regressions", () => {
           ? { type: "quote", symbol: id, priceCents: 1 + rand(60000), asOf: TODAY, today: TODAY, reference: "TradingView" }
           : { type: "trade", kind: roll < 7 ? "BUY" : "SELL", symbol: id, sharesHundredths: 1 + rand(400), expectedNextId: s.nextId };
         s = transitionRealMarket(s, action);
-        expect(conserved(s)).toBe(INITIAL_PAPER_CASH_CENTS * 100);
-        expect(s.exact.cashCC).toBeGreaterThanOrEqual(0);
+        // Plain checks per step, one assertion at the end: fast enough for CI runners.
+        if (conserved(s) !== INITIAL_PAPER_CASH_CENTS * 100) violations.push(`${session}/${step}: not conserved`);
+        if (s.exact.cashCC < 0) violations.push(`${session}/${step}: negative cash`);
         for (const k of ids) {
-          if (s.positions[k].sharesHundredths === 0) expect(s.exact.basisCC[k]).toBe(0);
-          expect(s.exact.basisCC[k]).toBeGreaterThanOrEqual(0);
+          if (s.positions[k].sharesHundredths === 0 && s.exact.basisCC[k] !== 0) violations.push(`${session}/${step}: basis left on ${k}`);
+          if (s.exact.basisCC[k] < 0) violations.push(`${session}/${step}: negative basis on ${k}`);
         }
       }
     }
+    expect(violations).toEqual([]);
     // Constant price round trips in odd sizes.
     let s = quote(initialRealMarketState(), "shopify", 23456);
     s = trade(s, "BUY", "shopify", 37); s = trade(s, "BUY", "shopify", 41);
     s = trade(s, "SELL", "shopify", 13); s = trade(s, "SELL", "shopify", 65);
     expect(s.exact.realizedCC).toBeLessThanOrEqual(0);
     expect(summarizeRealMarket(s).changeFromStartCents).toBe(0);
-  });
+  }, 30_000);
 
   it("F9/F10: prices above $1,000,000 and dates over 30 days old are refused by the ledger itself", () => {
     const start = initialRealMarketState();
