@@ -26,14 +26,15 @@
     "@solana/web3.js": "1.98.4",
     "@vinext/cloudflare": "1.0.1",
     "lucide-react": "^1.47.0",
-    "next": "16.4.3",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-server-dom-webpack": "19.2.8",
+    "next": "16.4.6",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "react-server-dom-webpack": "19.2.9",
     "vinext": "1.0.1"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.66.0",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
@@ -56,5 +57,9 @@
   "engines": {
     "node": ">=22"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "fflate": "0.7.5",
+    "fast-uri": "3.1.9"
+  }
 }
