@@ -5,15 +5,16 @@
  * Every dollar and share is imaginary. The quotes are user-entered and never
  * represented as verified market feeds. There is no network or brokerage.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { TradingViewOnDemand } from "@/components/family-real-world-panel";
+import { isFamilyPilotBuild } from "@/lib/family-pilot-mode";
 import licensedEodJson from "@/lib/family-market-approved-snapshot.json";
 import { ArrowDownRight, ArrowUpRight, RotateCcw } from "lucide-react";
 import { StepPanel, Term } from "@/components/family-story-ui";
 import { MONEY_TERMS } from "@/lib/family-real-company-explainers";
 import { useRealMarketPractice } from "@/components/family-story-provider";
 import {
-  MAX_PRICE_CENTS, MAX_QUOTE_AGE_DAYS, QUOTE_REFERENCES, RECEIPT_LIMIT, marketTradePreview, summarizeRealMarket,
+  HYPOTHETICAL_REFERENCE, MAX_PRICE_CENTS, MAX_QUOTE_AGE_DAYS, QUOTE_REFERENCES, RECEIPT_LIMIT, marketTradePreview, summarizeRealMarket,
   type QuoteReference
 } from "@/lib/family-real-market-sandbox";
 import { REAL_COMPANY_RESEARCH, type PublicCompanyResearch } from "@/lib/family-real-companies";
@@ -40,6 +41,9 @@ export function localToday(now = new Date()) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+/** How a price source is named next to a trade (provenance kept on every receipt, re-audit N4). */
+export const sourceLabel = (reference: QuoteReference) =>
+  reference === HYPOTHETICAL_REFERENCE ? "hypothetical practice price" : reference === "Marketstack EOD" ? "licensed EOD close" : `${reference}, entered, not verified`;
 const priceCentsFromInput = (value: string) => {
   if (!/^\d+(?:\.\d{1,2})?$/.test(value.trim())) return 0;
   const cents = Math.round(Number(value) * 100);
@@ -84,7 +88,8 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
   const { market, marketDispatch } = useRealMarketPractice();
   const [inputPrice, setInputPrice] = useState("");
   const [inputDate, setInputDate] = useState(() => localToday());
-  const [reference, setReference] = useState<QuoteReference>("TradingView");
+  // In the supervised pilot build the only expected source is the facilitator's invented card (re-audit N4).
+  const [reference, setReference] = useState<QuoteReference>(() => isFamilyPilotBuild() ? HYPOTHETICAL_REFERENCE : "TradingView");
   const [quantity, setQuantity] = useState("0.25");
   const [message, setMessage] = useState("");
   const [showHistory, setShowHistory] = useState(false);
@@ -103,6 +108,22 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
     return () => clearTimeout(timer);
   }, [justTraded]);
   const [confirmReset, setConfirmReset] = useState(false);
+  // Reset dialog focus (re-audit N5): focus the safe choice on open, keep Tab inside, Escape cancels,
+  // and focus returns to the button that opened it.
+  const resetButton = useRef<HTMLButtonElement>(null);
+  const keepButton = useRef<HTMLButtonElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (confirmReset) keepButton.current?.focus(); }, [confirmReset]);
+  const closeReset = () => { setConfirmReset(false); requestAnimationFrame(() => resetButton.current?.focus()); };
+  const resetKeys = (event: ReactKeyboardEvent) => {
+    if (event.key === "Escape") { event.preventDefault(); closeReset(); return; }
+    if (event.key === "Tab") {
+      event.preventDefault();
+      (document.activeElement === keepButton.current ? confirmButton : keepButton).current?.focus();
+    }
+  };
+  // A held key repeats Enter: only the first press may trade (re-audit N9).
+  const ignoreRepeat = (event: ReactKeyboardEvent) => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); };
   // When the reason is asked right here at the trade, bring it into view (the desk scrolls on its own on desktop).
   const needRef = useRef<HTMLDivElement>(null);
   const askingHere = !reasonChosen && reasonInline;
@@ -151,7 +172,9 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
       type:"quote",symbol:company.id,priceCents:priceCentsFromInput(inputPrice),
       asOf:inputDate,today,reference
     });
-    setMessage("Price reference saved as USER-ENTERED, not verified. No shares were purchased.");
+    setMessage(reference === HYPOTHETICAL_REFERENCE
+      ? "Hypothetical practice price saved. It is invented, not a real price. No shares were purchased."
+      : "Price reference saved as USER-ENTERED, not verified. No shares were purchased.");
     // Guide phones forward: trade next, or straight to explaining if shares are already held.
     setOpenStep(localPosition.sharesHundredths > 0 ? 4 : 3);
     // Desktop desk (audit F8): bring the trade into view inside the desk, so the Buy button is never lost below.
@@ -228,7 +251,9 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
             </p> : null}
             <p className="mt-2 text-[13px] leading-5 text-navy" data-testid="market-current-quote">
               {quote
-                ? (quote.provenance === "LICENSED_EOD_SNAPSHOT" ? "Licensed EOD close " : "User-entered ") + company.ticker + ": " + fmt(quote.priceCents) + " · " + quote.asOf + " · " + quote.reference + (quote.provenance === "LICENSED_EOD_SNAPSHOT" ? " (DATED CLOSE, NOT LIVE)" : " (NOT VERIFIED)")
+                ? quote.reference === HYPOTHETICAL_REFERENCE
+                  ? "Hypothetical practice price for " + company.ticker + ": " + fmt(quote.priceCents) + " · " + quote.asOf + " (INVENTED, NOT A REAL PRICE)"
+                  : (quote.provenance === "LICENSED_EOD_SNAPSHOT" ? "Licensed EOD close " : "User-entered ") + company.ticker + ": " + fmt(quote.priceCents) + " · " + quote.asOf + " · " + quote.reference + (quote.provenance === "LICENSED_EOD_SNAPSHOT" ? " (DATED CLOSE, NOT LIVE)" : " (NOT VERIFIED)")
                 : "No price recorded yet. Save a price to unlock the paper trade."}
             </p>
             <p className="mt-2 flex items-start gap-2 rounded-[12px] bg-surface px-3 py-2 text-[13px] leading-5 text-ink-2" data-testid="market-source-status" data-status={APPROVED_EOD.status === "APPROVED_SNAPSHOT" ? "licensed" : "manual-only"}>
@@ -275,11 +300,11 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
             </div>
           ) : null}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={event => simulate("BUY", event.timeStamp)} disabled={!buy.allowed || !reasonChosen || justTraded !== null} data-testid="market-buy"
+            <button type="button" onKeyDown={ignoreRepeat} onClick={event => simulate("BUY", event.timeStamp)} disabled={!buy.allowed || !reasonChosen || justTraded !== null} data-testid="market-buy"
               className="inline-flex min-h-12 items-center justify-center gap-1 rounded-full bg-green-strong px-3 text-[15px] font-bold text-white disabled:opacity-40">
               <ArrowUpRight aria-hidden className="size-4"/>{justTraded === "BUY" ? "Bought" : "Paper buy"}
             </button>
-            <button type="button" onClick={event => simulate("SELL", event.timeStamp)} disabled={!sell.allowed || justTraded !== null} data-testid="market-sell"
+            <button type="button" onKeyDown={ignoreRepeat} onClick={event => simulate("SELL", event.timeStamp)} disabled={!sell.allowed || justTraded !== null} data-testid="market-sell"
               className="inline-flex min-h-12 items-center justify-center gap-1 rounded-full border border-line bg-surface px-3 text-[15px] font-bold text-navy-strong disabled:opacity-40">
               <ArrowDownRight aria-hidden className="size-4"/>{justTraded === "SELL" ? "Sold" : "Paper sell"}
             </button>
@@ -289,11 +314,11 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
             {position ? (
               <p>Cost {fmt(position.costBasisCents)} · value {position.valueCents === null ? "needs a price" : fmt(position.valueCents)}
                 {position.unrealizedCents !== null ? <> · {position.unrealizedCents >= 0 ? "+" : "−"}{fmt(Math.abs(position.unrealizedCents))} on paper</> : null}
-                <span className="block text-[12px] text-ink-2">Paper value = your shares × your typed price. Cash left: {fmt(metrics.cashCents)}.</span></p>
+                <span className="block text-[12px] text-ink-2">Paper value = your shares × your typed price. Cash left: {fmt(metrics.cashCents)}. Shown rounded to the cent; the paper ledger keeps exact amounts.</span></p>
             ) : <p className="text-ink-2">Cash: {fmt(metrics.cashCents)} imaginary dollars.</p>}
             {recent.length ? (
               <ul className="mt-1.5 space-y-0.5 border-t border-line-soft pt-1.5" data-testid="market-desk-activity" aria-label={`Recent paper activity for ${company.ticker}`}>
-                {recent.map(r => <li key={r.id}>Paper {r.kind === "BUY" ? "buy" : "sell"} · {(r.sharesHundredths / 100).toFixed(2)} at {fmt(r.priceCents)} · {r.asOf}</li>)}
+                {recent.map(r => <li key={r.id}>Paper {r.kind === "BUY" ? "buy" : "sell"} · {(r.sharesHundredths / 100).toFixed(2)} at {fmt(r.priceCents)} · {r.asOf} · {sourceLabel(r.reference)}</li>)}
               </ul>
             ) : null}
           </div>
@@ -369,19 +394,19 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
             className="min-h-11 text-[14px] font-bold text-family-action underline underline-offset-4">
             {showHistory ? "Hide paper activity" : "View paper activity (" + market.receipts.length + ")"}
           </button>
-          <button type="button" onClick={() => setConfirmReset(true)} aria-expanded={confirmReset}
+          <button type="button" ref={resetButton} onClick={() => setConfirmReset(true)} aria-expanded={confirmReset} aria-haspopup="dialog"
             className="flex min-h-11 items-center gap-1 text-[14px] font-semibold text-loss-text underline underline-offset-4"
             data-testid="market-reset"><RotateCcw aria-hidden className="size-4"/>Restart paper portfolio</button>
         </div>
         {confirmReset ? (
-          <div role="alertdialog" aria-labelledby="reset-title" className="rounded-[14px] border border-loss/30 bg-loss-soft p-3" data-testid="market-reset-confirm-box">
+          <div role="alertdialog" aria-labelledby="reset-title" aria-describedby="reset-desc" onKeyDown={resetKeys} className="rounded-[14px] border border-loss/30 bg-loss-soft p-3" data-testid="market-reset-confirm-box">
             <p id="reset-title" className="text-[14px] font-bold text-navy-strong">Restart the paper portfolio?</p>
-            <p className="text-[13px] leading-5 text-navy">This erases every paper trade, price and position and puts back $1,000.00 of imaginary dollars. Your pretend credits and My Key are not touched.</p>
+            <p id="reset-desc" className="text-[13px] leading-5 text-navy">This erases every paper trade, price and position and puts back $1,000.00 of imaginary dollars. Your pretend credits and My Key are not touched.</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" data-testid="market-reset-confirm"
-                onClick={() => {marketDispatch({type:"reset"});setExplained(null);setConfirmReset(false);setMessage("Paper portfolio restarted; your original fictional credits and Parent/My Key were not changed.");}}
+              <button type="button" data-testid="market-reset-confirm" ref={confirmButton}
+                onClick={() => {marketDispatch({type:"reset"});setExplained(null);closeReset();setMessage("Paper portfolio restarted; your original fictional credits and Parent/My Key were not changed.");}}
                 className="min-h-11 rounded-full bg-loss px-4 text-[14px] font-bold text-white">Yes, restart</button>
-              <button type="button" onClick={() => setConfirmReset(false)} data-testid="market-reset-cancel"
+              <button type="button" ref={keepButton} onClick={closeReset} data-testid="market-reset-cancel"
                 className="min-h-11 rounded-full border border-line bg-surface px-4 text-[14px] font-bold text-navy-strong">Keep my portfolio</button>
             </div>
           </div>
@@ -392,7 +417,7 @@ export function FamilyRealMarketPractice({ company, openStep, setOpenStep, toggl
               <li key={receipt.id} className="text-[13px] leading-5 text-navy">
                 {receipt.kind} · {REAL_COMPANY_RESEARCH.find(c => c.id === receipt.symbol)?.ticker} ·
                 {" "}{(receipt.sharesHundredths / 100).toFixed(2)} imaginary shares at {fmt(receipt.priceCents)}
-                {" "}({receipt.asOf}, entered reference) · {fmt(receipt.totalCents)} · NO ORDER
+                {" "}({receipt.asOf}, {sourceLabel(receipt.reference)}) · {fmt(receipt.totalCents)} · NO ORDER
               </li>
             )) : <li className="text-[13px] text-ink-2">No activity yet.</li>}
             {truncated ? <li className="text-[13px] font-semibold text-ink-2" data-testid="market-history-truncated">Showing the latest {RECEIPT_LIMIT} paper trades. Older ones are no longer listed in this tab; your totals still include them.</li> : null}

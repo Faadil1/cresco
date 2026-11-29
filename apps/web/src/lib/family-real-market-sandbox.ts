@@ -18,8 +18,10 @@ export const BUNDLED_SNAPSHOT = bundledSnapshot as unknown as LicensedSnapshot;
 
 export type MarketCompanyId = PublicCompanyResearch["id"];
 export const MARKET_IDS: readonly MarketCompanyId[] = ["apple", "microsoft", "costco", "shopify"];
-export type QuoteReference = "TradingView" | "Exchange website" | "Other public source" | "Marketstack EOD";
-export const QUOTE_REFERENCES: readonly QuoteReference[] = ["TradingView", "Exchange website", "Other public source"];
+export type QuoteReference = "TradingView" | "Exchange website" | "Other public source" | "Hypothetical practice price" | "Marketstack EOD";
+/** "Hypothetical practice price" (re-audit N4): an invented price, for example from a facilitator's card. Never a real quote. */
+export const HYPOTHETICAL_REFERENCE = "Hypothetical practice price" as const;
+export const QUOTE_REFERENCES: readonly QuoteReference[] = ["TradingView", "Exchange website", "Other public source", HYPOTHETICAL_REFERENCE];
 
 export type ManualQuote = {
   symbol: MarketCompanyId;
@@ -61,10 +63,11 @@ export type RealMarketAction =
   | { type: "quote"; symbol: MarketCompanyId; priceCents: number; asOf: string; reference: QuoteReference; today: string }
   | { type: "licensed-eod"; symbol: MarketCompanyId; priceCents: number; asOf: string; today: string; reference: "Marketstack EOD"; licenseConfirmed: true }
   /**
-   * expectedNextId (audit F2): the trade is meant for the ledger as the Child saw it. If another
-   * trade already landed (a double-click dispatching twice from the same screen), it is ignored.
+   * expectedNextId (audit F2, re-audit N9): REQUIRED. The trade is meant for the ledger as the Child
+   * saw it. A trade without it, or after another trade already landed (a double-click or a held key
+   * dispatching twice from the same screen), is refused.
    */
-  | { type: "trade"; kind: "BUY" | "SELL"; symbol: MarketCompanyId; sharesHundredths: number; expectedNextId?: number }
+  | { type: "trade"; kind: "BUY" | "SELL"; symbol: MarketCompanyId; sharesHundredths: number; expectedNextId: number }
   | { type: "reset" };
 
 const isKnown = (symbol: string): symbol is MarketCompanyId => MARKET_IDS.includes(symbol as MarketCompanyId);
@@ -97,7 +100,7 @@ export function initialRealMarketState(): RealMarketState {
   };
 }
 
-export function marketTradePreview(state: RealMarketState, action: Extract<RealMarketAction, {type:"trade"}>): {
+export function marketTradePreview(state: RealMarketState, action: Omit<Extract<RealMarketAction, {type:"trade"}>, "expectedNextId">): {
   allowed: boolean; reason: string; totalCents: number; totalCC: number;
 } {
   if (!isKnown(action.symbol) || !["BUY", "SELL"].includes(action.kind) ||
@@ -159,7 +162,7 @@ export function transitionRealMarket(state: RealMarketState, action: RealMarketA
     };
     return { ...state, quotes: { ...state.quotes, [action.symbol]: quote } };
   }
-  if (action.expectedNextId !== undefined && action.expectedNextId !== state.nextId) return state;
+  if (!Number.isSafeInteger(action.expectedNextId) || action.expectedNextId !== state.nextId) return state;
   const preview = marketTradePreview(state, action);
   if (!preview.allowed) return state;
   const quote = state.quotes[action.symbol]!;

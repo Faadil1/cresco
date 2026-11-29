@@ -353,7 +353,7 @@ export function ParentKeyPage() {
         </fieldset>
         {changed && Number(period) > 0 && Number(period) <= p.spent ? (
           <p className="mt-4 rounded-[14px] bg-blue-soft px-3 py-2 text-[14px] leading-6 text-navy-strong" data-testid="key-period-exhausted">
-            Your child already used {p.spent} credits this period. With a period of {period}, they can make no more choices alone until it resets. Their past choices stay recorded.
+            Your child already used {p.spent} credits this period. With a period of {period}, they can make no more choices alone unless you raise the period limit later, on purpose. Periods do not reset by themselves in this practice. Their past choices stay recorded.
           </p>
         ) : null}
         {changed && open ? (

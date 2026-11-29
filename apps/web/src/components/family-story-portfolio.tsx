@@ -13,7 +13,7 @@ import { useFamilyStory, useRealMarketPractice } from "@/components/family-story
 import {
   CompanyArt, RealityTag, SceneBanner, Segmented, SourcesNote, kicker, panel, primaryBtn, secondaryBtn, sectionTitle,
 } from "@/components/family-story-ui";
-import { summarizeRealMarket } from "@/lib/family-real-market-sandbox";
+import { HYPOTHETICAL_REFERENCE, summarizeRealMarket } from "@/lib/family-real-market-sandbox";
 import { REAL_COMPANY_RESEARCH } from "@/lib/family-real-companies";
 import { FAMILY_EXPLORE_CASES } from "@/lib/family-public-explore-data";
 import {
@@ -266,6 +266,7 @@ export function PaperPortfolioScreen() {
           </div>
           <div className="mt-3"><Legend items={parts.map(part => ({ label: part.label, value: `${usd(part.cents)} · ${pct(part.cents, partsTotal)}`, color: part.color }))}/></div>
           {!byValue ? <p className="mt-2 text-[13px] text-ink-2">Shown by cost: one of your positions has no price yet.</p> : null}
+          <p className="mt-2 text-[12px] text-ink-2" data-testid="paper-rounding-note">Amounts are shown rounded to the cent. The paper ledger keeps exact amounts, so a total can differ from the sum of rounded lines by a cent.</p>
         </div>
         <dl className="grid grid-cols-2 content-start gap-2">
           <div className="rounded-[16px] bg-surface-soft p-3"><dt className="text-[13px] font-semibold text-ink-2">Imaginary cash</dt><dd className="text-[20px] font-extrabold text-navy-strong" data-testid="paper-cash">{usd(m.cashCents)}</dd></div>
@@ -293,7 +294,7 @@ export function PaperPortfolioScreen() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-bold text-navy-strong">{name(h.id)?.name} <span className="text-[13px] font-semibold text-ink-2">{name(h.id)?.ticker}</span></span>
                   <span className="block text-[13px] text-ink-2">{(h.sharesHundredths / 100).toFixed(2)} paper shares · cost {usd(h.costBasisCents)}</span>
-                  {h.quote ? <span className="block text-[12px] text-ink-2">Your price {usd(h.quote.priceCents)} from {h.quote.asOf} · {h.quote.reference} · not verified</span> : null}
+                  {h.quote ? <span className="block text-[12px] text-ink-2" data-testid={`paper-price-source-${h.id}`}>{h.quote.reference === HYPOTHETICAL_REFERENCE ? `Hypothetical practice price ${usd(h.quote.priceCents)} from ${h.quote.asOf} · invented, not a real price` : `Your price ${usd(h.quote.priceCents)} from ${h.quote.asOf} · ${h.quote.reference} · not verified`}</span> : null}
                 </span>
                 <span className="text-right text-[15px] font-bold text-navy-strong">{h.valueCents === null ? "No price" : usd(h.valueCents)}
                   {h.unrealizedCents !== null ? <span className={`block text-[13px] font-semibold ${h.unrealizedCents < 0 ? "text-loss-text" : "text-ink-2"}`}>{signed(h.unrealizedCents)}</span> : null}</span>
@@ -319,7 +320,7 @@ export function PaperPortfolioScreen() {
               <li key={r.id} className="flex items-start gap-3 rounded-[14px] bg-surface-soft px-3 py-2.5 text-[14px] text-navy-strong">
                 <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-full ${r.kind === "BUY" ? "bg-family-action-soft text-family-action" : "bg-yellow-soft text-orange-text"}`}>{r.kind === "BUY" ? <Plus className="size-4"/> : <Minus className="size-4"/>}</span>
                 <span className="min-w-0 flex-1"><strong>Paper {r.kind === "BUY" ? "buy" : "sell"}: {(r.sharesHundredths / 100).toFixed(2)} {name(r.symbol)?.ticker} at {usd(r.priceCents)}</strong>
-                  <span className="block text-[13px] text-navy">{usd(r.totalCents)} imaginary · your price from {r.asOf} ({r.reference}) · simulation, no real order</span></span>
+                  <span className="block text-[13px] text-navy">{usd(r.totalCents)} imaginary · {r.reference === HYPOTHETICAL_REFERENCE ? "hypothetical practice price" : "your price"} from {r.asOf} ({r.reference}) · simulation, no real order</span></span>
               </li>
             ))}
           </ol>

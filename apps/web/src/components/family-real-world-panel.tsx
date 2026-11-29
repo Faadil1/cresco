@@ -12,6 +12,7 @@ import verified10kJson from "@/lib/family-sec-verified-10k.json";
 import type { PublicCompanyResearch } from "@/lib/family-real-companies";
 import { MONEY_TERMS, profitPerHundred } from "@/lib/family-real-company-explainers";
 import { Term } from "@/components/family-story-ui";
+import { FAMILY_PILOT_BUILD } from "@/lib/family-pilot-mode";
 
 type AnnualFact = {
   valueUSD: number;
@@ -50,7 +51,27 @@ const USD = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2
 });
 
-export function TradingViewOnDemand({ company }: { company: PublicCompanyResearch }) {
+/**
+ * The optional chart. In the supervised pilot build (re-audit N1) the live chart component is not
+ * used at all, so the bundler can drop it and no TradingView address remains reachable.
+ */
+export const TradingViewOnDemand = FAMILY_PILOT_BUILD ? ChartsOffForPilot : TradingViewLive;
+
+function ChartsOffForPilot({ company }: { company: PublicCompanyResearch }) {
+  return (
+    <section className="rounded-[16px] border border-line-soft bg-surface-soft p-3" data-testid={"real-chart-" + company.id}>
+      <p className="flex items-center gap-2 text-[14px] font-extrabold text-navy-strong">
+        <LineChart aria-hidden className="size-4 text-ink-3" />
+        {company.ticker} price chart
+      </p>
+      <p className="mt-1 text-[13px] leading-5 text-navy" data-testid={"real-chart-off-" + company.id}>
+        Charts are turned off in this supervised session. Use the practice price your facilitator gives you, and choose &ldquo;Hypothetical practice price&rdquo; as the source.
+      </p>
+    </section>
+  );
+}
+
+function TradingViewLive({ company }: { company: PublicCompanyResearch }) {
   const [open, setOpen] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const symbol = MARKET_SYMBOLS[company.id];

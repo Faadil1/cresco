@@ -311,7 +311,7 @@ export function transitionFamilyPractice(s: FamilyPracticeState, action: Action)
       ...s, key: { version: s.key.version + 1, nonce: s.key.nonce + 1, maxPerAction, maxPeriod, allowed: [...allowed] },
       requests: s.requests.map(r => r.status === "pending" || r.status === "approved-once" ? { ...r, status: "stale" } : r),
       feedback: "Parent explicitly changed the standing practice Key. Previous requests became stale."
-        + (exhausted ? ` ${s.spent} credits were already used this period, so your child can make no more choices alone until the period resets.` : ""),
+        + (exhausted ? ` ${s.spent} credits were already used this period, so your child can make no more choices alone unless you raise the period limit on purpose. Periods do not reset by themselves in this practice.` : ""),
     };
   }
   if (action.type === "respond") {
