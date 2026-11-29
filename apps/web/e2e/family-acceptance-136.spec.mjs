@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { completeInteractiveLesson, finishOnboarding, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -9,7 +9,6 @@ waitForFamilyReady(test);
 // user-entered reference prices, not prices for any company, never shipped.
 const tab = (page, name) => page.locator('nav[aria-label="Main"]:visible').getByRole("link", { name, exact: true });
 const parentNav = (page, name) => page.getByRole("navigation", { name: "Parent" }).getByRole("link", { name });
-const chapter = (page, name) => page.getByRole("navigation", { name: "Previous and next chapter" }).getByRole("link", { name }).click();
 function watch(page) {
   const external = [], writes = [];
   page.on("request", request => {
@@ -29,7 +28,7 @@ test("all seven Parent lessons are interactive, explain wrong answers, complete 
   await page.goto("/try");
   await page.getByTestId("welcome-start").click();
   await page.getByRole("radio", { name: /new bike/i }).click();
-  await chapter(page, "Next"); await chapter(page, /next|skip/i); await chapter(page, "Open my Home");
+  await finishOnboarding(page);
   await tab(page, "Explore").click();
   await page.getByRole("link", { name: "Open Neighborhood Markets" }).click();
   await page.getByTestId("practice-this").click();

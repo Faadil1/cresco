@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { chooseReason, completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { chooseReason, completeInteractiveLesson, finishOnboarding, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -19,14 +19,11 @@ function watch(page) {
   });
   return { external, writes };
 }
-const chapter = (page, name) => page.getByRole("navigation", { name: "Previous and next chapter" }).getByRole("link", { name }).click();
 async function onboardBike(page) {
   await page.goto("/try");
   await page.getByTestId("welcome-start").click();
   await page.getByRole("radio", { name: /new bike/i }).click();
-  await chapter(page, "Next");
-  await chapter(page, /next|skip/i);
-  await chapter(page, "Open my Home");
+  await finishOnboarding(page);
 }
 
 test("Learn explains a personalised next lesson that sits in another chapter, and shows it on the trail", async ({ page }) => {

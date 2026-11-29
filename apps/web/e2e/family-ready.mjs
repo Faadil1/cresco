@@ -45,6 +45,19 @@ export function waitForFamilyReady(test) {
   });
 }
 
+// The three onboarding steps, waiting for each step's own address before the next click.
+// (Clicking "Next" and then /next|skip/ without waiting can hit the first page's "Next"
+// twice while the client-side navigation is still in flight.)
+export async function finishOnboarding(page) {
+  const nav = () => page.getByRole("navigation", { name: "Previous and next chapter" });
+  await nav().getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/\/try\/goal\/interests$/);
+  await nav().getByRole("link", { name: /next|skip/i }).click();
+  await page.waitForURL(/\/try\/goal\/ready$/);
+  await nav().getByRole("link", { name: "Open my Home" }).click();
+  await page.waitForURL(/\/try\/home$/);
+}
+
 // On phones the real-company lab shows one step at a time. Open step n the way a
 // child would (tap its heading). On desktop every step is open and the toggle
 // is hidden, so this does nothing.

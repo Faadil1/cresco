@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PILOT, chooseReason, completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, chooseReason, completeInteractiveLesson, finishOnboarding, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -7,7 +7,6 @@ waitForFamilyReady(test);
 // TEST DATA: prices are invented practice prices typed by the test, as on the facilitator's card.
 // The "pilot build" tests need `npm run build:family-pilot` and FAMILY_PILOT_BUILD=1; otherwise they skip.
 const tab = (page, name) => page.locator('nav[aria-label="Main"]:visible').getByRole("link", { name, exact: true });
-const chapter = (page, name) => page.getByRole("navigation", { name: "Previous and next chapter" }).getByRole("link", { name }).click();
 function watch(page) {
   const external = [];
   page.on("request", request => { if (!request.url().startsWith("http://127.0.0.1:3100")) external.push(request.url()); });
@@ -33,7 +32,7 @@ test("N1 (pilot build): every pilot journey runs with zero third-party requests,
   await page.goto("/try");
   await page.getByTestId("welcome-start").click();
   await page.getByRole("radio", { name: /new bike/i }).click();
-  await chapter(page, "Next"); await chapter(page, /next|skip/i); await chapter(page, "Open my Home");
+  await finishOnboarding(page);
   // 2. An interactive lesson
   await page.getByTestId("home-mission-go").click();
   await completeInteractiveLesson(page, { expectWrongFirst: true });
