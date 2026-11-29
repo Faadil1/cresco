@@ -17,7 +17,8 @@
     "build:family": "CRESCO_FAMILY_BUILD=1 vite build && node scripts/assert-family-build.mjs",
     "start:vinext": "wrangler dev --config dist/server/wrangler.json",
     "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json",
-    "build:public-family": "node scripts/build-public-family.mjs"
+    "build:public-family": "node scripts/build-public-family.mjs",
+    "build:family-pilot": "node scripts/build-family-pilot.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.2.8",
@@ -46,12 +47,12 @@
     "@vitejs/plugin-react": "^6.1.1",
     "@vitejs/plugin-rsc": "0.5.34",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite": "8.3.5",
-    "vitest": "^5.0.1",
+    "vitest": "^5.0.5",
     "wrangler": "4.156.0"
   },
   "engines": {
