@@ -68,6 +68,59 @@ test("N1 (pilot build): every pilot journey runs with zero third-party requests,
   expect(external, "no request may leave 127.0.0.1 in the pilot build").toEqual([]);
 });
 
+test("pilot build: hypothetical prices only, no chart wording, no outside links anywhere a child can reach", async ({ page }) => {
+  test.skip(!PILOT, "runs only against `npm run build:family-pilot` with FAMILY_PILOT_BUILD=1");
+  test.setTimeout(120_000);
+  const external = watch(page);
+  const outsideLinks = () => page.evaluate(() => [...document.querySelectorAll("a[href]")]
+    .map(a => a.href).filter(h => !h.startsWith(location.origin) && !h.startsWith("mailto:") && !h.startsWith("tel:")));
+  // Real companies: the only price source is the hypothetical one, and no chart wording appears.
+  await page.goto("/try/explore/real");
+  const options = await page.getByTestId("market-quote-source").locator("option").allTextContents();
+  expect(options).toEqual(["Hypothetical practice price"]);
+  for (const id of ["apple", "microsoft", "costco", "shopify"]) {
+    await page.getByTestId("real-company-select-" + id).click();
+    await openRealStep(page, 1);
+    await page.getByTestId("real-risks").locator("summary").click();
+    await expect(page.getByTestId("real-risks").getByTestId("pilot-source-text")).toBeVisible();
+    await openRealStep(page, 2);
+    const text = await page.locator("main").innerText();
+    expect(text, id).not.toMatch(/tradingview/i);
+    expect(text, id).not.toMatch(/open the chart|where did you read it/i);
+    expect(await outsideLinks(), `${id}: outside links`).toEqual([]);
+  }
+  await page.getByTestId("real-company-boundary").locator("summary").click();
+  await expect(page.getByTestId("real-company-boundary")).toContainText(/no price chart and no link to outside websites/i);
+  // Every Family route a child or parent can reach: no outside link, no chart wording.
+  for (const path of ["/try", "/try/home", "/try/learn", "/try/learn/c-save", "/try/learn/c-research", "/try/learn/p-research",
+    "/try/explore", "/try/explore/markets", "/try/decision", "/try/outcome", "/try/portfolio", "/try/portfolio/paper",
+    "/try/portfolio/companies", "/try/profile", "/try/parent", "/try/parent/learn", "/try/parent/key", "/try/lab"]) {
+    await page.goto(path);
+    expect(await outsideLinks(), `${path}: outside links`).toEqual([]);
+    expect(await page.locator("body").innerText(), path).not.toMatch(/tradingview/i);
+  }
+  // Opened "Read more" sections in lessons still contain no outside links (sources, if any, are text).
+  for (const path of ["/try/learn/c-research", "/try/learn/c-scams", "/try/learn/p-digital"]) {
+    await page.goto(path);
+    const readMore = page.getByTestId("lesson-read-more");
+    if (await readMore.count()) await readMore.locator("summary").click();
+    expect(await outsideLinks(), `${path} (read more open): outside links`).toEqual([]);
+  }
+  expect(external).toEqual([]);
+});
+
+test("normal build keeps the opt-in chart, the full source list and outside links", async ({ page }) => {
+  test.skip(PILOT, "normal Family build only");
+  await page.goto("/try/explore/real");
+  const options = await page.getByTestId("market-quote-source").locator("option").allTextContents();
+  expect(options).toEqual(["TradingView", "Exchange website", "Other public source", "Hypothetical practice price"]);
+  await openRealStep(page, 2);
+  await expect(page.getByTestId("real-chart-consent-apple")).toBeVisible();
+  await openRealStep(page, 1);
+  await page.getByTestId("real-risks").locator("summary").click();
+  await expect(page.getByTestId("real-risks").locator('a[target="_blank"]')).toHaveCount(1);
+});
+
 test("N4: a hypothetical practice price is labelled as invented on the quote, the desk activity, the holding and the history", async ({ page }) => {
   await page.goto("/try/explore/real");
   await hypotheticalBuy(page);

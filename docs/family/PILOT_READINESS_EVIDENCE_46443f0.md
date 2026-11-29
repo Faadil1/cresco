@@ -48,3 +48,41 @@
 - Windows (see the re-validation procedure);
 - physical phones;
 - screen readers.
+
+## Windows validation of `02b1397`: TradingView still in the pilot bundle
+
+**What the owner found:** a fresh Windows pilot build of `02b1397` printed `CRESCO_FAMILY_PILOT_BUILD=1`, but the documented scan found TradingView in `family-real-company-research-*.js` and `family-story-provider-*.js`. These were the price-source option, the "open the chart" instruction and the optional chart disclaimer.
+
+**Root cause:**
+1. **My verification was case-sensitive.** I ran `grep -rl "tradingview"` (lowercase), which only matched the widget's script address, and that really had been removed. PowerShell's `Select-String` ignores case, so it also found "TradingView" with capitals. I reported "0 references" from a check that did not cover those strings. That report was wrong.
+2. **The pilot build only removed the chart widget.** The price-source list still offered TradingView, as data in the paper-ledger module, which is bundled with `family-story-provider`. The step-2 hint still said to open the chart, and the "Sources and limits" paragraph still described the TradingView chart. Outside links (SEC filings, company sites, lesson sources) were still clickable.
+3. **Source maps** in `dist/server` embed whole original source files, normal-build code included, so a case-insensitive scan of all files would have failed on those too.
+
+**Fix (pilot configuration only; the normal build is unchanged):**
+- **Price sources:** `QUOTE_REFERENCES` is `["Hypothetical practice price"]` in the pilot build, and the ledger refuses any other source there. The normal build keeps all four.
+- **Chart:** the live chart lives in its own module (`family-third-party-chart.tsx`), imported only by the normal build. The pilot build uses `ChartsOffForPilot`.
+- **Wording:** the pilot build drops the chart instruction, the "Where did you read it?" label and the chart disclaimer, and says every price is an invented practice price from the facilitator.
+- **Outside links:** `OutboundLink` renders outside sources as plain text in the pilot build: SEC filings, company sources, lesson and lab references.
+- **Build check:** `scripts/assert-family-pilot-build.mjs` runs at the end of `build:family-pilot`.
+  - It removes the source maps.
+  - It scans **every file in `dist/client` and `dist/server`, case-insensitively**, and fails the build on any TradingView mention or if the pilot wording is missing.
+
+**Regression evidence (local):**
+- `build:family-pilot`: `PILOT_BUNDLE_SCAN files=425 sourceMapsRemoved=270 tradingviewHits=0 pilotMarker=true`.
+- Independent case-insensitive scans of the pilot output: 0 `.js` files, 0 files of any kind, 0 maps left, 0 copies of the old chart instructions.
+- Normal build: TradingView still present (2 client files), as intended.
+- `e2e/family-pilot-readiness.spec.mjs` on the pilot build, phone and desktop: **10 passed**. It checks:
+  - the source list offers only the hypothetical price;
+  - no TradingView or chart wording on any real-company step;
+  - no clickable outside link on 18 Family routes, nor in opened "Read more" sections;
+  - outside sources shown as text;
+  - zero third-party requests across the full pilot journey.
+- On the normal build, the same spec checks that the full source list, the chart consent and outside links are intact.
+- Unit `src/lib/family-pilot-sources.test.ts`: per-build source lists; the pilot ledger refuses non-hypothetical sources.
+- Full suites on the normal build:
+  - Vitest: 34 files, 216 passed.
+  - Playwright: 133 passed, 15 skipped by design.
+  - `next build`: exit 0.
+  - `build:public-family`: exit 0.
+
+**Validation criteria were not weakened.** The scan is now stricter (both bundles, every file, any letter case) and runs inside the pilot build itself. The Windows guard is unchanged.

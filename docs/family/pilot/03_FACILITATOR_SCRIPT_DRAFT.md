@@ -33,7 +33,7 @@ Read the child assent (`02`) aloud. Confirm the signed consent is in the separat
    - To hand over: the child gives the parent the mouse. The app's "Parent's view" link is the switch, so don't click it for them.
 4. **Real-company paper exercise (child):**
    - Turn the price card over: "Here's a practice price for one company. It's invented for today. Use it to try a paper trade."
-   - The source is preset to **"Hypothetical practice price"** in the pilot build. If the child changes it, note it, but do not correct them.
+   - The only source the pilot build offers is **"Hypothetical practice price"**. Outside sources (SEC filings, company sites) appear as text and cannot be opened.
    - Done at the first paper buy.
    - Do not send the child to any website. The app says charts are turned off; if they ask, say: "Charts are switched off today."
 5. **Parent lesson (parent):** "Parent, please find something for you to learn and finish it." "Decide at the boundary" is suggested if they ask.

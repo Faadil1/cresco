@@ -9,7 +9,7 @@
 Company: **Apple (AAPL)**
 Practice price: **$200.00** per share
 Date: **today's date** (write it in)
-Source to choose in the app: **"Hypothetical practice price"** (preset in the pilot build)
+Source to choose in the app: **"Hypothetical practice price"** (the only source offered in the pilot build)
 
 *This is not a real price. Prices of real companies change all the time.*
 
@@ -20,7 +20,7 @@ Source to choose in the app: **"Hypothetical practice price"** (preset in the pi
 Company: **Shopify (SHOP)**
 Practice price: **$100.00** per share
 Date: **today's date**
-Source to choose in the app: **"Hypothetical practice price"** (preset in the pilot build)
+Source to choose in the app: **"Hypothetical practice price"** (the only source offered in the pilot build)
 
 *This is not a real price.*
 

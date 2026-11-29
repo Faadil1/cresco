@@ -29,10 +29,15 @@ npm.cmd audit --omit=dev --audit-level=high
 npm.cmd run build:family-pilot
 ```
 - `npm audit` must report no high or critical advisories.
-- The build must end with `CRESCO_FAMILY_PILOT_BUILD=1 (TradingView chart unavailable)`.
-- Check that the pilot bundle contains no TradingView address. This must print nothing:
+- The build must end with `CRESCO_FAMILY_PILOT_BUILD=1 (no third-party chart, hypothetical prices only, outside links as text)`.
+- Just before that line, the build prints `PILOT_BUNDLE_SCAN … tradingviewHits=0 pilotMarker=true`. The build **fails by itself** if any file in `dist\client` or `dist\server` mentions TradingView in any letter case, or if the pilot wording is missing. It removes source maps from the pilot output first, because they embed whole original source files.
+- Independent check of **both** bundles, **all** file types, ignoring letter case (PowerShell's `Select-String` ignores case by default). This must print nothing:
   ```
-  Get-ChildItem dist\client -Recurse -Filter *.js | Select-String -Pattern "tradingview" -List
+  Get-ChildItem dist\client, dist\server -Recurse -File | Where-Object { $_.Extension -notin ".woff", ".woff2", ".sqlite", ".sqlite-wal", ".sqlite-shm" } | Select-String -Pattern "tradingview" -List | Select-Object -ExpandProperty Path
+  ```
+- And no source maps may remain. This must print 0:
+  ```
+  (Get-ChildItem dist -Recurse -Filter *.map).Count
   ```
 
 ## 3. Start it locally only
@@ -49,9 +54,9 @@ Keep the browser's DevTools → Network open throughout, and record each result 
 | 1 | Onboarding: choose a goal, open Home | Home shows the goal |
 | 2 | Finish one Child lesson (answer wrong once, then right) | A hint appears; the lesson completes once |
 | 3 | Story company: a bigger choice → Parent approves once → use it | One receipt; the Key is unchanged |
-| 4 | Real companies: Apple → reason → source "Hypothetical practice price" (preset) → $200.00 today → buy 0.25 | The quote and the trade say "invented, not a real price"; cash is $950.00 |
+| 4 | Real companies: Apple → reason → source → $200.00 today → buy 0.25 | The source list offers **only** "Hypothetical practice price"; the quote and the trade say "invented, not a real price"; cash is $950.00 |
 | 5 | Double-click Paper buy, hold Enter on Paper buy | Each makes exactly one trade |
-| 6 | Every real company's step 2 | "Charts are turned off in this supervised session"; no "Load TradingView chart" button |
+| 6 | Every real company's steps 1–2, and "Sources and limits" | "Charts are turned off in this supervised session"; no chart button or chart instructions; outside sources (SEC filings, the company's site) shown as text with "(not opened in this supervised session)"; no clickable outside link |
 | 7 | Restart paper portfolio: Escape cancels, focus returns; Yes restarts | As described |
 | 8 | Parent: My Key, set 5 per choice and a period below what was used | Accepted, with "0 left" and no "resets" promise |
 | 9 | Finish one Parent lesson | Parent progress +1; the Child, the Key and the ledgers are unchanged |
