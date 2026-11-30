@@ -4,6 +4,7 @@
  * vinext keeps its usual output layout with this gate as the Worker's fetch handler.
  *
  * Every request, including static assets, passes through here, in this order:
+ *   0. Plain HTTP on a non-loopback host -> 308 to HTTPS (nothing else is evaluated).
  *   1. Access gate (access-gate.ts): no valid approved-cofounder Access assertion -> 403/503.
  *   2. Method gate: GET and HEAD only (the Family app has no server actions or forms) -> 405.
  *   3. Path gate: hashed build assets under /_next/static/ are served from the asset binding;
@@ -15,7 +16,7 @@
 // The vinext-generated Worker (what "vinext/server/fetch-handler" re-exports in other builds).
 import vinext from "virtual:vinext-worker-entry";
 import { familyWebRouteAllowed } from "@/lib/family-web-route-guard";
-import { checkAccess, contentSecurityPolicy, denial, hardenResponse, newNonce, type StagingEnv } from "./access-gate";
+import { checkAccess, contentSecurityPolicy, denial, hardenResponse, httpsRedirectTarget, newNonce, type StagingEnv } from "./access-gate";
 
 type Env = StagingEnv & { ASSETS: { fetch(request: Request): Promise<Response> } };
 type Ctx = { waitUntil(promise: Promise<unknown>): void; passThroughOnException?(): void };
@@ -37,6 +38,10 @@ const familyStagingWorker = {
       return denial(404, nonce, true);
     }
     const https = url.protocol === "https:";
+    // Hosted: plain HTTP never serves anything; it is redirected to HTTPS before any other step.
+    // (Loopback hosts are exempt so the local review harness can run without certificates.)
+    const upgrade = httpsRedirectTarget(url);
+    if (upgrade) return hardenResponse(new Response(null, { status: 308, headers: { location: upgrade } }), { nonce, https: false });
 
     const access = await checkAccess(request, env);
     if (!access.ok) return denial(access.status, nonce, https);

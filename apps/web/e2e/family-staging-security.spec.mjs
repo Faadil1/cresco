@@ -98,6 +98,14 @@ test.describe("anonymous and invalid identities are denied on the Worker itself 
       }
     });
   }
+  test("plain HTTP on a hosted name is redirected (308) before anything else, even with a valid assertion", async () => {
+    for (const headers of [{ host: "family-review.example.org" }, { host: "family-review.example.org", "cf-access-jwt-assertion": token() }]) {
+      const res = await raw(WORKER, "/try", { headers });
+      expect(res.status).toBe(308);
+      expectHardened(res, "redirect");
+      expect(res.body).toBe("");
+    }
+  });
   test("a valid assertion only counts in the Access header: cookie, bearer and query forms are refused", async () => {
     const t = token();
     for (const [path, headers] of [["/try?cf-access-jwt-assertion=" + t, {}], ["/try", { cookie: `CF_Authorization=${t}` }], ["/try", { authorization: `Bearer ${t}` }]]) {

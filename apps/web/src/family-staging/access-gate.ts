@@ -165,6 +165,15 @@ export async function checkAccess(
   }
 }
 
+/* ------------------------------------------------------------------ transport */
+
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
+/** HTTPS URL to redirect a plain-HTTP, non-loopback request to; null when no redirect applies. */
+export function httpsRedirectTarget(url: URL): string | null {
+  if (url.protocol === "https:" || LOOPBACK.has(url.hostname)) return null;
+  return `https://${url.host}${url.pathname}${url.search}`;
+}
+
 /* ------------------------------------------------------------------ headers */
 
 export function newNonce(): string {

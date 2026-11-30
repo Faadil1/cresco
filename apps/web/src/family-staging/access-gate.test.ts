@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  __resetJwksCacheForTests, checkAccess, contentSecurityPolicy, denial, hardenResponse, newNonce, PERMISSIONS_POLICY, readGateConfig,
+  __resetJwksCacheForTests, checkAccess, httpsRedirectTarget, contentSecurityPolicy, denial, hardenResponse, newNonce, PERMISSIONS_POLICY, readGateConfig,
 } from "./access-gate";
 
 const TEAM = "review-team.cloudflareaccess.com";
@@ -120,6 +120,15 @@ describe("F16 staging access gate: hosted signing keys", () => {
     expect(await run(sign(good()), e, (async () => { throw new Error("offline"); }) as unknown as typeof fetch)).toMatchObject({ ok: false, status: 403 });
     __resetJwksCacheForTests();
     expect(await run(sign(good()), e, (async () => new Response(JSON.stringify({ keys: [{ kty: "EC", kid: "k1" }] }))) as unknown as typeof fetch)).toMatchObject({ ok: false, reason: "ACCESS_KEY_UNKNOWN" });
+  });
+});
+
+describe("F16 staging transport", () => {
+  it("plain HTTP on a hosted name is redirected to the same HTTPS URL; HTTPS and loopback are not", () => {
+    expect(httpsRedirectTarget(new URL("http://family-review.example.org/try/home?x=1"))).toBe("https://family-review.example.org/try/home?x=1");
+    expect(httpsRedirectTarget(new URL("http://cresco-family-staging.example.workers.dev/"))).toBe("https://cresco-family-staging.example.workers.dev/");
+    expect(httpsRedirectTarget(new URL("https://family-review.example.org/try"))).toBeNull();
+    for (const local of ["http://127.0.0.1:3100/try", "http://localhost:3100/try", "http://[::1]:3100/try"]) expect(httpsRedirectTarget(new URL(local))).toBeNull();
   });
 });
 
