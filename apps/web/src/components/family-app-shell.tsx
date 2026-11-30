@@ -20,7 +20,7 @@ import {
   ArrowLeftRight, BookOpen, ChartPie, Compass, House, KeyRound, LayoutDashboard, ShieldCheck, UserRound, X, Inbox, GraduationCap,
   type LucideIcon,
 } from "lucide-react";
-import { Wordmark } from "@/components/shell";
+import { Wordmark } from "@/components/wordmark";
 import { CrescoMark } from "@/components/illustrations/objects";
 import { useFamilyStory } from "@/components/family-story-provider";
 import {

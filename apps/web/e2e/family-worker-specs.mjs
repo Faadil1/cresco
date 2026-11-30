@@ -30,3 +30,7 @@ export const FAMILY_WORKER_DESKTOP_SPECS = [
   "family-real-journey.spec.mjs",
 ];
 export const FAMILY_WORKER_SPECS = [...new Set([...FAMILY_WORKER_MOBILE_SPECS, ...FAMILY_WORKER_DESKTOP_SPECS])];
+
+// F16: adversarial access, isolation and header checks that run ONLY against the private staging
+// artifact through the local review harness (playwright.family-staging.config.mjs).
+export const FAMILY_STAGING_ONLY_SPECS = ["family-staging-security.spec.mjs"];
