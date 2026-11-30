@@ -87,10 +87,10 @@ Keep the browser's DevTools → Network open throughout, and record each result 
 | 1 | Onboarding: choose a goal, open Home | Home shows the goal |
 | 2 | Finish one Child lesson (answer wrong once, then right) | A hint appears; the lesson completes once |
 | 3 | Story company: a bigger choice → Parent approves once → use it | One receipt; the Key is unchanged |
-| 4 | Real companies: Apple → reason → source → $200.00 today → buy 0.25 | The source list offers **only** "Hypothetical practice price"; the quote and the trade say "invented, not a real price"; cash is $950.00 |
+| 4 | Real companies: Apple → step 1 Continue → reason → price $200.00 today → paper buy 0.25 → step 5: second price $210.00 today → explain | Five separate screens with Back and Continue; later steps are locked until earlier ones are done. The source list offers **only** "Hypothetical practice price"; the quote and the trade say "invented, not a real price"; cash left is $950.00; a same-day second price is accepted; the last screen celebrates the explanation, not the gain |
 | 5 | Double-click Paper buy, hold Enter on Paper buy | Each makes exactly one trade |
-| 6 | Every real company's steps 1–2, and "Sources and limits" | "Charts are turned off in this supervised session"; no chart button or chart instructions; outside sources (SEC filings, the company's site) shown as text with "(not opened in this supervised session)"; no clickable outside link |
-| 7 | Restart paper portfolio: Escape cancels, focus returns; Yes restarts | As described |
+| 6 | Every real company's steps 1 and 3, and "Sources and limits" on the Real companies start screen | "Charts are turned off in this supervised session"; no chart button or chart instructions; outside sources (SEC filings, the company's site) shown as text with "(not opened in this supervised session)"; no clickable outside link |
+| 7 | Restart paper portfolio (on the Real companies start screen): Escape cancels, focus returns; Yes restarts | As described |
 | 8 | Parent: My Key, set 5 per choice and a period below what was used | Accepted, with "0 left" and no "resets" promise |
 | 9 | Finish one Parent lesson | Parent progress +1; the Child, the Key and the ledgers are unchanged |
 | 10 | Network panel during 1–9 (with "Preserve log" ticked) | **No request to any host other than 127.0.0.1**. Clicking, double-clicking, middle-clicking or pressing Enter on an outside source's text opens nothing and sends nothing |

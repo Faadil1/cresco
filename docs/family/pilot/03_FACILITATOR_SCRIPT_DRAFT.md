@@ -34,7 +34,8 @@ Read the child assent (`02`) aloud. Confirm the signed consent is in the separat
 4. **Real-company paper exercise (child):**
    - Turn the price card over: "Here's a practice price for one company. It's invented for today. Use it to try a paper trade."
    - The only source the pilot build offers is **"Hypothetical practice price"**. Outside sources (SEC filings, company sites) appear as text and cannot be opened.
-   - Done at the first paper buy.
+   - The app walks through five short screens: meet the company, give a reason, save the price, paper trade, understand what changed. Let the child use Back and Continue on their own.
+   - Done at the first paper buy. If time allows, give the second card for step 5 (same day is fine).
    - Do not send the child to any website. The app says charts are turned off; if they ask, say: "Charts are switched off today."
 5. **Parent lesson (parent):** "Parent, please find something for you to learn and finish it." "Decide at the boundary" is suggested if they ask.
 6. **Debrief questionnaire** (paper, pair code only).
