@@ -1,0 +1,14 @@
+PASS  manifest is a Cresco Family staging manifest
+PASS  artifact targets only the new Worker cresco-family-staging
+PASS  artifact is sealed: no workers.dev, preview URLs or routes
+PASS  every request runs the access gate first
+PASS  artifact carries no access configuration (fails closed until reviewed values are supplied)
+PASS  the build's own scan passed (0 TradingView, pilot wording present)
+PASS  route table is the 24 Family routes only
+PASS  no Solana-chain advisory package bundled
+PASS  built from a clean source tree (0 changed paths at build time)
+PASS  the source tree is still clean now
+PASS  checked-out commit 42fc812480794ee9d5926f2f74ba9908f93be70a is the commit that was built
+PASS  built commit is the candidate 42fc812480794ee9d5926f2f74ba9908f93be70a
+PASS  dist is unchanged since the build (291 files, sha256 ca267e5e9a8b2ac1f78dd52412502ffa4a488d3dc2d54c1cd4eaf648d0020282)
+STAGING_ARTIFACT_VERIFIED commit=42fc812480794ee9d5926f2f74ba9908f93be70a sha256=ca267e5e9a8b2ac1f78dd52412502ffa4a488d3dc2d54c1cd4eaf648d0020282
