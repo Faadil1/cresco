@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeInteractiveLesson, finishOnboarding, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { chooseReason, completeInteractiveLesson, finishOnboarding, openRealStep, selectRealCompany, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -63,11 +63,14 @@ test("all seven Parent lessons are interactive, explain wrong answers, complete 
   expect(net.external).toEqual([]);
 });
 
-test("Real companies: out of order with Shopify, one reason prompt at a time, the desk shows the position, sells and explains", async ({ page }) => {
+test("Real companies: Shopify step by step, the desk shows the position, a same-day second price, sells and explains", async ({ page }) => {
   const net = watch(page);
   await page.goto("/try/explore/real");
-  await page.getByTestId("real-company-select-shopify").click();
-  // Price first (test data), then the quantity: the reason is asked at the trade, and only there.
+  await selectRealCompany(page, "shopify");
+  // The reason comes first now (one prompt, on its own screen); the price waits for it.
+  await expect(page.getByTestId("real-progress-price")).not.toHaveAttribute("href", /.+/);
+  await chooseReason(page, /many shops/i);
+  await expect(page.getByTestId("real-reason").getByRole("button", { pressed: true })).toHaveCount(1);
   await openRealStep(page, 2);
   await page.getByTestId("market-price-input").fill("abc");
   await expect(page.getByTestId("market-price-error")).toBeVisible();
@@ -76,39 +79,30 @@ test("Real companies: out of order with Shopify, one reason prompt at a time, th
   await page.getByTestId("market-quote-submit").click();
   await openRealStep(page, 3);
   await page.getByTestId("market-quantity-input").fill("0.40");
-  const need = page.getByTestId("market-need-reason");
-  await expect(need).toContainText(/why would you choose shopify/i);
-  await expect(need.getByRole("button", { name: /shops/i }).first()).toBeVisible();
-  await expect(page.getByTestId("market-buy")).toBeDisabled();
-  // Step 1 no longer shows a second copy of the choices (one visible prompt).
-  await openRealStep(page, 1);
-  await expect(page.getByTestId("real-reason-at-trade")).toBeVisible();
-  await expect(page.getByTestId("real-reason").getByRole("button", { name: /shops/i })).toHaveCount(0);
-  await openRealStep(page, 3);
-  await need.getByRole("button", { name: /many shops/i }).click();
-  await expect(page.getByTestId("market-quantity-input")).toHaveValue("0.40");
   await page.getByTestId("market-buy").click();
-  await expect(page.getByTestId("market-cash")).toContainText("$900.00");
-  // The desk shows the position and the latest activity without leaving the page.
+  // The desk shows the position and the latest activity on the same screen.
   await expect(page.getByTestId("market-desk-position")).toContainText(/you hold 0\.40 paper shares of SHOP/i);
   await expect(page.getByTestId("market-desk-position")).toContainText(/cost \$100\.00 · value \$100\.00/i);
   await expect(page.getByTestId("market-desk-activity")).toContainText(/paper buy · 0\.40 at \$250\.00/i);
-  // A newer (later-dated) price moves the paper value, and the child explains it.
-  await openRealStep(page, 2);
-  const later = new Date(Date.now() + 0).toISOString().slice(0, 10);
-  await page.getByTestId("market-quote-date").fill(later);
+  await expect(page.getByTestId("market-desk-position")).toContainText(/cash left: \$900\.00/i);
+  // The outcome: a second practice price on the SAME day (no waiting for another day), then explain.
+  await page.getByTestId("real-step-continue").click();
+  await expect(page.getByTestId("market-explain-wait")).toBeVisible();
+  const today = await page.getByTestId("market-quote-date").inputValue();
   await page.getByTestId("market-price-input").fill("260.00");
   await page.getByTestId("market-quote-submit").click();
-  await expect(page.getByTestId("market-desk-position")).toContainText(/\+\$4\.00 on paper/);
-  await openRealStep(page, 4);
+  await expect(page.getByTestId("market-current-quote")).toContainText("$260.00 · " + today);
+  await expect(page.getByTestId("market-explain")).toContainText(/SHOP is up \$4\.00/);
   await page.getByTestId("market-explain").getByRole("button", { name: /higher than the price you paid/i }).click();
   await expect(page.getByTestId("market-explain-feedback")).toContainText(/prices can fall again/i);
-  // Sell part of it: cash and activity update, the pretend book does not.
-  await openRealStep(page, 3);
+  await expect(page.getByTestId("real-outcome-celebration")).toContainText(/you can explain it/i);
+  // Sell part of it from the outcome's "Trade again": cash and activity update, the pretend book does not.
+  await page.getByTestId("real-outcome-trade").click();
   await page.getByTestId("market-quantity-input").fill("0.20");
   await page.getByTestId("market-sell").click();
   await expect(page.getByTestId("market-desk-position")).toContainText(/you hold 0\.20 paper shares of SHOP/i);
   await expect(page.getByTestId("market-desk-activity")).toContainText(/paper sell · 0\.20 at \$260\.00/i);
+  await page.getByTestId("focus-close").click();
   await tab(page, "Portfolio").click();
   await expect(page.getByTestId("portfolio-available")).toHaveText("100");
   expect(net.writes).toEqual([]);

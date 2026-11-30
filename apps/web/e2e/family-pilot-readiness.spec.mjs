@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PILOT, chooseReason, completeInteractiveLesson, finishOnboarding, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, chooseReason, completeInteractiveLesson, finishOnboarding, openRealStep, selectRealCompany, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -51,14 +51,22 @@ test("N1 (pilot build): every pilot journey runs with zero third-party requests,
   await tab(page, "Explore").click();
   await page.getByTestId("explore-sections").getByRole("link", { name: "Real companies" }).click();
   for (const id of ["shopify", "microsoft", "costco", "apple"]) {
-    await page.getByTestId("real-company-select-" + id).click();
+    await selectRealCompany(page, id);
+    await chooseReason(page);
     await openRealStep(page, 2);
     await expect(page.getByTestId("real-chart-off-" + id)).toContainText(/charts are turned off in this supervised session/i);
     await expect(page.getByTestId("real-chart-consent-" + id)).toHaveCount(0);
   }
   await expect(page.getByTestId("market-quote-source")).toHaveValue("Hypothetical practice price");
   await hypotheticalBuy(page);
+  // 4b. The outcome with a second practice price card, the same day.
+  await page.getByTestId("real-step-continue").click();
+  await page.getByTestId("market-price-input").fill("210.00");
+  await page.getByTestId("market-quote-submit").click();
+  await page.getByTestId("market-explain").getByRole("button", { name: /higher than the price you paid/i }).click();
+  await expect(page.getByTestId("real-outcome-celebration")).toBeVisible();
   // 5. Parent learning
+  await page.getByTestId("focus-close").click();
   await page.locator('[data-testid="switch-to-parent"]:visible, a[aria-label^="Parent"]:visible').first().click();
   await page.getByRole("navigation", { name: "Parent" }).getByRole("link", { name: "Learn" }).click();
   await page.locator('a[href="/try/learn/p-boundary"]').first().click();
@@ -74,10 +82,13 @@ test("pilot build: hypothetical prices only, no chart wording, no outside links 
     .map(a => a.href).filter(h => !h.startsWith(location.origin) && !h.startsWith("mailto:") && !h.startsWith("tel:")));
   // Real companies: the only price source is the hypothetical one, and no chart wording appears.
   await page.goto("/try/explore/real");
+  await chooseReason(page);
+  await openRealStep(page, 2);
   const options = await page.getByTestId("market-quote-source").locator("option").allTextContents();
   expect(options).toEqual(["Hypothetical practice price"]);
   for (const id of ["apple", "microsoft", "costco", "shopify"]) {
-    await page.getByTestId("real-company-select-" + id).click();
+    await selectRealCompany(page, id);
+    await chooseReason(page);
     await openRealStep(page, 1);
     await page.getByTestId("real-risks").locator("summary").click();
     await expect(page.getByTestId("real-risks").getByTestId("pilot-source-text")).toBeVisible();
@@ -87,12 +98,14 @@ test("pilot build: hypothetical prices only, no chart wording, no outside links 
     expect(text, id).not.toMatch(/open the chart|where did you read it/i);
     expect(await outsideLinks(), `${id}: outside links`).toEqual([]);
   }
+  await page.getByTestId("focus-close").click();
   await page.getByTestId("real-company-boundary").locator("summary").click();
   await expect(page.getByTestId("real-company-boundary")).toContainText(/no price chart and no link to outside websites/i);
   // Every Family route a child or parent can reach: no outside link, no chart wording.
   for (const path of ["/try", "/try/home", "/try/learn", "/try/learn/c-save", "/try/learn/c-research", "/try/learn/p-research",
     "/try/explore", "/try/explore/markets", "/try/decision", "/try/outcome", "/try/portfolio", "/try/portfolio/paper",
-    "/try/portfolio/companies", "/try/profile", "/try/parent", "/try/parent/learn", "/try/parent/key", "/try/lab"]) {
+    "/try/portfolio/companies", "/try/profile", "/try/parent", "/try/parent/learn", "/try/parent/key", "/try/lab",
+    ...["understand", "reason", "price", "trade", "outcome"].map(step => `/try/explore/real/costco/${step}`)]) {
     await page.goto(path);
     expect(await outsideLinks(), `${path}: outside links`).toEqual([]);
     expect(await page.locator("body").innerText(), path).not.toMatch(/tradingview/i);
@@ -127,8 +140,7 @@ test("pilot build: trying to open an outside source (click, double-click, Enter,
   };
   await page.goto("/try/explore/real");
   for (const id of ["apple", "costco"]) {
-    await page.getByTestId("real-company-select-" + id).click();
-    await openRealStep(page, 1);
+    await selectRealCompany(page, id);
     await attempt(page.getByTestId("real-sec-" + id).getByTestId("pilot-source-text"), `${id} SEC filings`);
     await page.getByTestId("real-risks").locator("summary").click();
     await attempt(page.getByTestId("real-risks").getByTestId("pilot-source-text"), `${id} investor relations`);
@@ -144,10 +156,13 @@ test("pilot build: trying to open an outside source (click, double-click, Enter,
 test("normal build keeps the opt-in chart, the full source list and outside links", async ({ page }) => {
   test.skip(PILOT, "normal Family build only");
   await page.goto("/try/explore/real");
+  await chooseReason(page);
+  await openRealStep(page, 2);
   const options = await page.getByTestId("market-quote-source").locator("option").allTextContents();
   expect(options).toEqual(["TradingView", "Exchange website", "Other public source", "Hypothetical practice price"]);
-  await openRealStep(page, 2);
   await expect(page.getByTestId("real-chart-consent-apple")).toBeVisible();
+  // The normal build explains where a real price could be found; the pilot build never does.
+  await expect(page.getByTestId("real-price-where")).toContainText(/exchange's website, in financial news, or on a price chart/i);
   await openRealStep(page, 1);
   await page.getByTestId("real-risks").locator("summary").click();
   await expect(page.getByTestId("real-risks").locator('a[target="_blank"]')).toHaveCount(1);
@@ -158,6 +173,7 @@ test("N4: a hypothetical practice price is labelled as invented on the quote, th
   await hypotheticalBuy(page);
   await openRealStep(page, 3);
   await expect(page.getByTestId("market-desk-activity")).toContainText(/hypothetical practice price/i);
+  await page.getByTestId("focus-close").click();
   await tab(page, "Portfolio").click();
   await page.getByTestId("portfolio-sections").getByRole("link", { name: "Paper dollars" }).click();
   await expect(page.getByTestId("paper-price-source-apple")).toContainText(/hypothetical practice price \$200\.00 .*invented, not a real price/i);
@@ -168,7 +184,7 @@ test("N4: a hypothetical practice price is labelled as invented on the quote, th
 test("N5: the restart dialog takes focus, keeps Tab inside, closes on Escape and returns focus", async ({ page }) => {
   await page.goto("/try/explore/real");
   await hypotheticalBuy(page);
-  await openRealStep(page, 4);
+  await page.getByTestId("focus-close").click(); // the restart is on the start screen, for the whole paper book
   const restart = page.getByTestId("market-reset");
   await restart.focus();
   await page.keyboard.press("Enter");
@@ -224,5 +240,5 @@ test("N9: held Enter, rapid clicks and keyboard activation each make one trade; 
   await expect(buy).toBeEnabled();
   await buy.click();
   await expect(holding).toHaveText(/you hold 4\.00 paper shares/i);
-  await expect(page.getByTestId("market-cash")).toContainText("$600.00");
+  await expect(page.getByTestId("market-desk-position")).toContainText("Cash left: $600.00");
 });

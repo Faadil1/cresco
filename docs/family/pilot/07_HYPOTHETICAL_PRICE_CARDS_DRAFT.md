@@ -28,5 +28,5 @@ Source to choose in the app: **"Hypothetical practice price"** (the only source 
 
 **Facilitator notes**
 - With the source "Hypothetical practice price", the app labels the price "invented, not a real price" on the quote, every paper trade, the holding and the history.
-- To explore a price change in step 4, give a second card: "Later practice price: $210.00 (dated today)". Remind the family that it is invented too.
+- To explore a price change on the app's step 5 ("Understand what changed"), give a second card: "Later practice price: $210.00 (dated today)". The app accepts a second price on the same day, so nobody waits for another day. Remind the family that it is invented too.
 - The pilot build has no chart at all, so no third-party site can be contacted.

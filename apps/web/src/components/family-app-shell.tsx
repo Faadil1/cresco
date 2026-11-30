@@ -24,7 +24,7 @@ import { Wordmark } from "@/components/shell";
 import { CrescoMark } from "@/components/illustrations/objects";
 import { useFamilyStory } from "@/components/family-story-provider";
 import {
-  FAMILY_APP_TABS, PARENT_APP_TABS, lensOfPath, parentTabOfPath, shellModeOfPath, tabOfPath,
+  FAMILY_APP_TABS, PARENT_APP_TABS, lensOfPath, parentTabOfPath, realJourneyPath, shellModeOfPath, tabOfPath,
   type FamilyTabId, type ParentTabId,
 } from "@/lib/family-story-routes";
 import { remainingCredits, remainingPeriod } from "@/lib/family-public-practice";
@@ -209,11 +209,14 @@ function ParentShell({ pathname, children }: { pathname: string; children: React
 
 function FocusShell({ pathname, children }: { pathname: string; children: ReactNode }) {
   const parent = lensOfPath(pathname) === "parent";
-  const close = parent ? "/try/parent/learn" : "/try/learn";
+  // A Real companies step closes back to the company choice; a lesson to its Learn page.
+  const real = realJourneyPath(pathname) !== null;
+  const close = real ? "/try/explore/real" : parent ? "/try/parent/learn" : "/try/learn";
+  const closeLabel = real ? "Close, back to Real companies" : parent ? "Close lesson, back to Parent lessons" : "Close lesson, back to Learn";
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-[1040px] items-center justify-between gap-3 px-4 pt-3 md:px-8 md:pt-6">
-        <Link href={close} aria-label={parent ? "Close lesson, back to Parent lessons" : "Close lesson, back to Learn"}
+        <Link href={close} aria-label={closeLabel} data-testid="focus-close"
           className="grid size-11 place-items-center rounded-full border border-line bg-surface text-navy-strong hover:bg-surface-soft">
           <X aria-hidden className="size-5"/>
         </Link>

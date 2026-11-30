@@ -5,6 +5,7 @@
  * (tests keep these lists identical to the content they name).
  */
 import { FAMILY_EXPLORE_CASES } from "./family-public-explore-data";
+import { isJourneyCompany, isJourneyStep, type RealJourneyCompany, type RealJourneyStep } from "./family-real-journey";
 
 export const STORY_EXPLORE_IDS = FAMILY_EXPLORE_CASES.map(item => item.id);
 export const STORY_LESSON_IDS = [
@@ -68,6 +69,8 @@ export function shellModeOfPath(pathname: string): ShellMode {
   if (pathname === "/try") return "intro";
   if (pathname === "/try/goal" || pathname.startsWith("/try/goal/")) return "onboarding";
   if (pathname.startsWith("/try/learn/")) return "focus";
+  // The five Real companies screens are one guided task each, framed like a lesson.
+  if (realJourneyPath(pathname)) return "focus";
   if (pathname.startsWith("/try/parent")) return "parent";
   return "child";
 }
@@ -88,7 +91,14 @@ export function familyStoryRouteAllowed(pathname: string): boolean {
   if (explore) return EXPLORE_IDS.has(explore[1]);
   const lesson = /^\/try\/learn\/([a-z0-9-]+)$/.exec(pathname);
   if (lesson) return LESSON_IDS.has(lesson[1]);
-  return false;
+  return realJourneyPath(pathname) !== null;
+}
+
+/** /try/explore/real/<company>/<step> for a known company and step, else null. Exact match only. */
+export function realJourneyPath(pathname: string): { company: RealJourneyCompany; step: RealJourneyStep } | null {
+  const match = /^\/try\/explore\/real\/([a-z]+)\/([a-z]+)$/.exec(pathname);
+  if (!match || !isJourneyCompany(match[1]) || !isJourneyStep(match[2])) return null;
+  return { company: match[1], step: match[2] };
 }
 
 /** Whose lens a page is written for: the Parent's pages and lessons, or the Child's. Together belongs to both. */

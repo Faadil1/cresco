@@ -15,6 +15,7 @@ export const FAMILY_WORKER_MOBILE_SPECS = [
   "family-acceptance-136.spec.mjs",
   "family-audit-71a01bf.spec.mjs",
   "family-pilot-readiness.spec.mjs",
+  "family-real-journey.spec.mjs",
 ];
 export const FAMILY_WORKER_DESKTOP_SPECS = [
   "family-story-journey.spec.mjs",
@@ -26,5 +27,6 @@ export const FAMILY_WORKER_DESKTOP_SPECS = [
   "family-acceptance-136.spec.mjs",
   "family-audit-71a01bf.spec.mjs",
   "family-pilot-readiness.spec.mjs",
+  "family-real-journey.spec.mjs",
 ];
 export const FAMILY_WORKER_SPECS = [...new Set([...FAMILY_WORKER_MOBILE_SPECS, ...FAMILY_WORKER_DESKTOP_SPECS])];

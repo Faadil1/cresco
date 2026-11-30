@@ -61,24 +61,29 @@ test("desktop lessons keep the navigation right under the activity", async ({ pa
 test("real companies: a visible path from understanding to a paper trade, with both books kept apart", async ({ page }) => {
   const net = watch(page);
   await page.goto("/try/explore/real");
+  await page.getByTestId("real-company-select-apple").click();
+  // Five steps, one screen each; you start on step 1 and the rest are locked.
   const path = page.getByTestId("real-journey");
-  const steps = path.getByRole("button");
-  await expect(steps).toHaveCount(4);
+  await expect(path.getByRole("listitem")).toHaveCount(5);
+  await expect(path.locator("[aria-current=step]")).toContainText(/understand/i);
+  await expect(path.locator("li[data-unlocked=true]")).toHaveCount(1);
+  await page.getByTestId("real-step-continue").click();
   await expect(path.locator("[aria-current=step]")).toContainText(/your reason/i);
-  // The path step takes the Child to the reason question; choosing never trades.
-  await steps.nth(1).click();
-  await expect(page.getByTestId("real-reason")).toBeInViewport();
+  await expect(path.locator("li[data-step=understand]")).toHaveAttribute("data-done", "true");
+  // Choosing a reason never trades; it marks the step done and opens the price.
   await chooseReason(page);
-  await expect(steps.nth(1)).toHaveAttribute("data-done", "true");
-  await expect(path.locator("[aria-current=step]")).toContainText(/price/i);
+  await expect(path.locator("li[data-step=reason]")).toHaveAttribute("data-done", "true");
+  await expect(path.locator("li[data-step=price]")).toHaveAttribute("data-unlocked", "true");
   await openRealStep(page, 2);
   await page.getByTestId("market-price-input").fill(TEST_PRICE);
   await page.getByTestId("market-quote-submit").click();
-  await expect(steps.nth(2)).toHaveAttribute("data-done", "true");
+  await expect(path.locator("li[data-step=price]")).toHaveAttribute("data-done", "true");
   await openRealStep(page, 3);
   await page.getByTestId("market-quantity-input").fill("0.25");
   await page.getByTestId("market-buy").click();
-  await expect(steps.nth(3)).toHaveAttribute("data-done", "true");
+  await expect(path.locator("li[data-step=trade]")).toHaveAttribute("data-done", "true");
+  await expect(path.locator("li[data-step=outcome]")).toHaveAttribute("data-unlocked", "true");
+  await page.getByTestId("focus-close").click();
   // Paper book: total = cash + holdings, and the allocation names both parts.
   await tab(page, "Portfolio").click();
   await expect(page.getByTestId("portfolio-available")).toHaveText("100");

@@ -26,7 +26,7 @@ test("F2: a double-click on Paper buy or Paper sell makes exactly one trade; a l
   await page.getByTestId("market-quantity-input").fill("0.25");
   await page.getByTestId("market-buy").dblclick();
   await expect(page.getByTestId("market-selected-holding")).toHaveText(/you hold 0\.25 paper shares of AAPL/i);
-  await expect(page.getByTestId("market-cash")).toContainText("$950.00");
+  await expect(page.getByTestId("market-desk-position")).toContainText("Cash left: $950.00");
   await openRealStep(page, 3); // phones move on to "Explain" after a trade
   await expect(page.getByTestId("market-desk-activity").getByRole("listitem")).toHaveCount(1);
   // A deliberate second identical buy is still possible once the button is back.
@@ -63,6 +63,7 @@ test("F3: recent paper activity lists the three newest trades, newest first", as
 
 test("F8/F9/F10/F11: price and date limits are explained, the default date is local today, and Buy is in view after saving", async ({ page }) => {
   await page.goto("/try/explore/real");
+  await chooseReason(page);
   await openRealStep(page, 2);
   const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
   await expect(page.getByTestId("market-quote-date")).toHaveValue(today);
@@ -86,8 +87,10 @@ test("F14: restarting the paper portfolio asks first, and Keep cancels", async (
   await savePrice(page, "200.00");
   await openRealStep(page, 3);
   await page.getByTestId("market-buy").click();
-  await expect(page.getByTestId("market-cash")).toContainText("$950.00");
   await openRealStep(page, 4);
+  await expect(page.getByTestId("market-cash")).toContainText("$950.00");
+  await page.getByTestId("focus-close").click(); // the restart is on the start screen, for the whole paper book
+  await expect(page.getByTestId("market-cash")).toContainText("$950.00");
   await page.getByTestId("market-reset").click();
   await expect(page.getByRole("alertdialog")).toContainText(/restart the paper portfolio\?/i);
   await page.getByTestId("market-reset-cancel").click();

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PILOT, completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, chooseReason, completeInteractiveLesson, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -21,52 +21,54 @@ function watch(page) {
 }
 const tab = (page, name) => page.locator('nav[aria-label="Main"]:visible').getByRole("link", { name, exact: true });
 
-async function foundersOrderUpToBlockedBuy(page) {
-  await page.goto("/try/explore/real");
-  await expect(page.getByTestId("real-company-select-apple")).toHaveAttribute("aria-pressed", "true");
-  // 1. Answers only the SEC profit question (not the company-choice reason).
-  await page.getByTestId("real-mission-apple").locator("summary").click();
-  await page.getByTestId("real-mission-apple").getByRole("button", { name: "No", exact: true }).click();
-  await expect(page.getByTestId("real-mission-apple")).toContainText(/correct/i);
-  await expect(page.getByTestId("real-reason-feedback")).toHaveCount(0);
-  // 2. Missing, then invalid, then valid test price.
-  await openRealStep(page, 2);
-  await expect(page.getByTestId("market-quote-submit")).toBeDisabled();
-  await page.getByTestId("market-price-input").fill("1OO");
-  await expect(page.getByTestId("market-price-error")).toBeVisible();
-  await page.getByTestId("market-price-input").fill(TEST_PRICE);
-  await page.getByTestId("market-quote-submit").click();
-  await expect(page.getByTestId("market-current-quote")).toContainText("$100.00");
-  // 3. Attempts the trade: blocked, with the reason asked right there.
-  await openRealStep(page, 3);
-  await page.getByTestId("market-quantity-input").fill("0.25");
-  await expect(page.getByTestId("market-trade-preview")).toContainText("$25.00");
-  await expect(page.getByTestId("market-buy")).toBeDisabled();
-  const need = page.getByTestId("market-need-reason");
-  await expect(need).toBeVisible();
-  await expect(need).toBeInViewport();
-  await expect(need).toContainText(/one thing before you buy: why would you choose apple/i);
-  // Nothing is auto-selected, nothing was traded.
-  await expect(need.getByRole("button", { pressed: true })).toHaveCount(0);
-  await expect(page.getByTestId("market-cash")).toContainText("$1,000.00");
+// Guided journey (after 9437bf0): the out-of-order path of #132 can no longer reach a disabled
+// Paper buy. Jumping straight to the trade's address shows a locked step with a visible,
+// keyboard-reachable way to the step it needs; what the Child typed survives every detour.
+async function jumpAheadToTrade(page) {
+  // The founder's order: straight to the paper trade, before any reason or price.
+  await page.goto("/try/explore/real/apple/trade");
+  const locked = page.getByTestId("real-step-locked");
+  await expect(locked).toBeVisible();
+  await expect(locked).toBeInViewport();
+  await expect(page.getByTestId("market-buy")).toHaveCount(0); // never a disabled buy with no way forward
+  await expect(page.getByTestId("real-step-locked-go")).toBeInViewport();
 }
 
 async function finishAndVerify(page, net) {
+  // A typed price survives Back and Continue before it is saved.
+  await page.getByTestId("market-price-input").fill(TEST_PRICE);
+  await page.getByTestId("real-step-back").click();
+  await expect(page.getByTestId("real-step-screen")).toHaveAttribute("data-step", "reason");
+  await page.getByTestId("real-step-continue").click();
+  await expect(page.getByTestId("market-price-input")).toHaveValue(TEST_PRICE);
+  await page.getByTestId("market-quote-submit").click();
+  await expect(page.getByTestId("market-current-quote")).toContainText("$100.00");
+  await page.getByTestId("real-step-continue").click();
+  // A typed quantity survives going back to the price and returning.
+  await page.getByTestId("market-quantity-input").fill("0.25");
+  await page.getByTestId("real-step-back").click();
+  await page.getByTestId("real-step-continue").click();
+  await expect(page.getByTestId("market-quantity-input")).toHaveValue("0.25");
   await expect(page.getByTestId("market-buy")).toBeEnabled();
   // Choosing a reason never trades by itself.
-  await expect(page.getByTestId("market-cash")).toContainText("$1,000.00");
-  // Price and quantity survived the detour.
-  await expect(page.getByTestId("market-quantity-input")).toHaveValue("0.25");
-  await expect(page.getByTestId("market-current-quote")).toContainText("$100.00");
+  await expect(page.getByTestId("market-selected-holding")).toContainText("0.00 paper shares");
+  await expect(page.getByTestId("market-desk-price")).toContainText("$100.00");
   await page.getByTestId("market-buy").click();
-  await expect(page.getByTestId("market-cash")).toContainText("$975.00");
   await expect(page.getByTestId("market-action-feedback")).toContainText(/no real order/i);
-  // Per-company isolation: Microsoft still needs its own reason.
+  await expect(page.getByTestId("market-selected-holding")).toContainText("0.25 paper shares");
+  // Per-company isolation: Microsoft still needs its own reason (its trade stays locked), and
+  // its own quantity; Apple's is kept when we come back.
+  await page.getByTestId("focus-close").click();
   await page.getByTestId("real-company-select-microsoft").click();
-  await openRealStep(page, 3);
-  await expect(page.getByTestId("market-need-reason")).toContainText(/why would you choose microsoft/i);
-  await expect(page.getByTestId("market-buy")).toBeDisabled();
+  await expect(page.getByTestId("real-progress-trade")).not.toHaveAttribute("href", /.+/);
+  await expect(page.getByTestId("real-progress-reason")).not.toHaveAttribute("href", /.+/);
+  await page.getByTestId("focus-close").click();
+  await expect(page.getByTestId("real-company-apple")).toHaveAttribute("data-resume", "outcome");
+  await page.getByTestId("real-company-select-apple").click();
+  await page.getByTestId("real-progress-trade").click();
+  await expect(page.getByTestId("market-quantity-input")).toHaveValue("0.25");
   // The pretend-credit book is independent.
+  await page.getByTestId("focus-close").click();
   await tab(page, "Portfolio").click();
   await expect(page.getByTestId("portfolio-available")).toHaveText("100");
   await page.getByTestId("portfolio-sections").getByRole("link", { name: "Paper dollars" }).click();
@@ -80,49 +82,44 @@ const viewports = [["1440x900", 1440, 900], ["1280x800", 1280, 800]];
 for (const [label, width, height] of viewports) {
   test.describe(`P0 ${label}`, () => {
     test.use({ viewport: { width, height } });
-    test(`P0 (${label}): inline recovery with the keyboard, then buy 0.25`, async ({ page }, testInfo) => {
+    test(`P0 (${label}): a jump ahead is never a dead end; keyboard only to the reason, then buy 0.25`, async ({ page }, testInfo) => {
       test.skip(/webkit|iphone/.test(testInfo.project.name), "phone project covers phones");
       const net = watch(page);
-      await foundersOrderUpToBlockedBuy(page);
-      await testInfo.attach(`p0-${label}-blocked.png`, { body: await page.screenshot(), contentType: "image/png" });
-      const inline = page.getByTestId("market-need-reason").getByRole("button", { name: /keep paying for its products/i });
-      await inline.focus();
+      await jumpAheadToTrade(page);
+      await testInfo.attach(`p0-${label}-locked.png`, { body: await page.screenshot(), contentType: "image/png" });
+      await page.getByTestId("real-step-locked-go").focus();
       await page.keyboard.press("Enter");
-      await expect(page.getByTestId("market-reason-inline-feedback")).toHaveAttribute("data-strong", "true");
-      // The same state shows in step 1.
-      await expect(page.getByTestId("real-reason").getByRole("button", { pressed: true })).toHaveText(/keep paying for its products/i);
-      await testInfo.attach(`p0-${label}-recovered.png`, { body: await page.screenshot(), contentType: "image/png" });
-      await finishAndVerify(page, net);
-    });
-    test(`P0 (${label}): jump to step 1, choose, come back to the trade`, async ({ page }, testInfo) => {
-      test.skip(/webkit|iphone/.test(testInfo.project.name), "phone project covers phones");
-      const net = watch(page);
-      await foundersOrderUpToBlockedBuy(page);
-      await page.getByTestId("market-need-reason-jump").click();
-      const field = page.getByTestId("real-reason");
-      await expect(field).toBeInViewport();
-      await expect(field.getByRole("button").first()).toBeFocused();
-      await field.getByRole("button", { name: /official results show a lot of revenue/i }).click();
-      await page.getByTestId("real-reason-back-to-trade").click();
-      await expect(page.getByTestId("market-buy")).toBeInViewport();
-      await expect(page.getByTestId("market-buy")).toBeFocused();
+      await expect(page.getByTestId("real-step-screen")).toHaveAttribute("data-step", "understand");
+      await page.getByTestId("real-step-continue").focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByTestId("real-step-screen")).toHaveAttribute("data-step", "reason");
+      // Continue explains why it waits.
+      await expect(page.getByTestId("real-step-continue")).toBeDisabled();
+      await expect(page.getByTestId("real-step-continue-why")).toContainText(/pick a reason/i);
+      const choice = page.getByTestId("real-reason").getByRole("button", { name: /keep paying for its products/i });
+      await choice.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByTestId("real-reason-feedback")).toHaveAttribute("data-strong", "true");
+      await testInfo.attach(`p0-${label}-reason.png`, { body: await page.screenshot(), contentType: "image/png" });
+      await page.getByTestId("real-step-continue").focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByTestId("real-step-screen")).toHaveAttribute("data-step", "price");
       await finishAndVerify(page, net);
     });
   });
 }
 
-test("P0 (phone, touch): jump to step 1, choose, come back to the trade, buy 0.25", async ({ page }, testInfo) => {
+test("P0 (phone, touch): a jump ahead is never a dead end; tap through to the reason, then buy 0.25", async ({ page }, testInfo) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 1024, "desktop sizes run above");
   const net = watch(page);
-  await foundersOrderUpToBlockedBuy(page);
-  await testInfo.attach("p0-phone-blocked.png", { body: await page.screenshot(), contentType: "image/png" });
-  await page.getByTestId("market-need-reason-jump").tap().catch(() => page.getByTestId("market-need-reason-jump").click());
-  await expect(page.getByTestId("step-toggle-1")).toHaveAttribute("aria-expanded", "true");
+  await jumpAheadToTrade(page);
+  await testInfo.attach("p0-phone-locked.png", { body: await page.screenshot(), contentType: "image/png" });
+  await page.getByTestId("real-step-locked-go").tap().catch(() => page.getByTestId("real-step-locked-go").click());
+  await page.getByTestId("real-step-continue").click();
   await expect(page.getByTestId("real-reason")).toBeInViewport();
   await page.getByTestId("real-reason").getByRole("button", { name: /keep paying for its products/i }).click();
-  await page.getByTestId("real-reason-back-to-trade").click();
-  await expect(page.getByTestId("step-toggle-3")).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByTestId("market-buy")).toBeInViewport();
+  await expect(page.getByTestId("real-step-continue")).toBeInViewport();
+  await page.getByTestId("real-step-continue").click();
   await finishAndVerify(page, net);
 });
 
@@ -184,6 +181,7 @@ test("visual: motion respects reduced-motion, the goal jar is described, the tra
 test("prices: automatic data is honestly unavailable, and an old manual price is flagged as stale", async ({ page }) => {
   const net = watch(page);
   await page.goto("/try/explore/real");
+  await chooseReason(page);
   await openRealStep(page, 2);
   await expect(page.getByTestId("market-source-status")).toHaveAttribute("data-status", "manual-only");
   await expect(page.getByTestId("market-source-status")).toContainText(PILOT
