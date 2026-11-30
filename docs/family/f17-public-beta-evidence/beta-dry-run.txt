@@ -1,0 +1,16 @@
+PASS  artifact verifier before the dry run: BETA_ARTIFACT_VERIFIED commit=520350ac489c87b447059c525cc13c114c9dc5ba sha256=9b2c5915bc62d61dfcba295a7882afe1de44aeb53754cd382fde0cb71d58dc11
+PASS  wrangler deploy --dry-run (unmodified artifact config) exits 0 (exit 0)
+PASS  uploaded modules are all artifact files (181 listed, total line 181; unexpected: none)
+PASS  every artifact server module is accounted for (missing: none)
+PASS  no dot-directory, .wrangler or source-map file is uploaded as a module
+PASS  wrangler read exactly the artifact's client directory (93 entries = 86 files + 7 directories)
+PASS  wrangler ignores exactly .assetsignore, .vite, .vite/manifest.json and _headers (got .assetsignore,.vite,.vite/manifest.json,_headers)
+PASS  uploaded assets (83) are only hashed build assets, the icon and vinext's client manifest (the Worker answers 404 for the manifest)
+PASS  bindings are exactly ASSETS + the rate limiter (got ASSETS,PUBLIC_RATE_LIMITER)
+PASS  no storage, service, variable or secret bindings in the upload
+PASS  dry-run bundle holds the listed modules plus index.js (182 .js files)
+PASS  dry-run bundle has no source maps, env files or config (README.md)
+PASS  dry-run bundle has no key material, token names, static-JWKS path or map references
+DRY_RUN_UPLOAD 1605.45 KiB / gzip: 446.97 KiB; modules=181; assets=83
+PASS  artifact verifier after the dry run: BETA_ARTIFACT_VERIFIED commit=520350ac489c87b447059c525cc13c114c9dc5ba sha256=9b2c5915bc62d61dfcba295a7882afe1de44aeb53754cd382fde0cb71d58dc11
+BETA_DRY_RUN_PASSED (nothing deployed)

@@ -1,0 +1,34 @@
+PASS  Worker name is the new dedicated "cresco-family-beta" (got cresco-family-beta)
+PASS  Worker name is none of the existing or proposed Workers
+PASS  served only on workers.dev; preview URLs disabled
+PASS  no routes or custom domains in the artifact
+PASS  only hashed build assets and the icon bypass the Worker; every other path runs it
+PASS  no storage, service or production bindings (found: none)
+PASS  exactly one rate limiter, <= 300 requests per 60 s per client (got [{"name":"PUBLIC_RATE_LIMITER","namespace_id":"1701","simple":{"limit":300,"period":60}}])
+PASS  CPU per request capped at <= 100 ms (got 100)
+PASS  Workers Logs/observability off (no request logs of public visitors)
+PASS  no variables (nothing to configure, nothing secret)
+PASS  upload_source_maps is false (the artifact ships no source maps)
+PASS  source maps inventoried (222 maps, 96 app sources, 7 packages)
+PASS  no Solana-chain / advisory / canonical-backend package bundled (found: none)
+PASS  no canonical route, store, backend client or World's Fair source bundled (found: none)
+PASS  no source maps and no trailing sourceMappingURL references (222 stripped; left: none)
+PASS  the public Worker contains no access-gate code or key fetch
+PASS  the rate limit is wired into the Worker
+PASS  F16 hardening headers are applied by the Worker
+PASS  beta, simulation and simulated-parent disclosures are present
+PASS  no TradingView in 255 text files
+PASS  no Solana web3 internals in 255 text files
+PASS  no World's Fair in 255 text files
+PASS  no canonical backend/hosts in 255 text files
+PASS  no Solana programs/SDKs in 255 text files
+PASS  no market data API endpoints / API config in 255 text files
+PASS  no secrets in 255 text files
+PASS  pilot wording present (hypothetical prices, charts off)
+PASS  platform-served assets get the beta security headers (_headers)
+PASS  no .env or .dev.vars file in the artifact
+PASS  server route table is exactly the 25 Family routes (got 25: no extras)
+PASS  every relative server import resolves (none missing)
+PASS  server output imports only node: built-ins and cloudflare:workers (others: none)
+PASS  client output holds only build assets (unexpected: none)
+PASS  wrangler will not upload .vite, .dev.vars or wrangler.json as assets (.assetsignore)
