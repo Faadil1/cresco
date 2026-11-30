@@ -8,6 +8,7 @@ import { useStore } from "@/state/store";
 import { CrescoMark } from "./illustrations/objects";
 import { OfflineState } from "./ui/feedback";
 import { Avatar, cn } from "./ui/primitives";
+import { Wordmark } from "./wordmark";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean };
 
@@ -19,16 +20,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/profile", label: "Profile", icon: UserRound, match: (p) => p.startsWith("/profile") },
 ];
 
-export function Wordmark({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
-  const dims = { sm: "size-7", md: "size-8", lg: "size-11" }[size];
-  const text = { sm: "text-[19px]", md: "text-[22px]", lg: "text-[31px]" }[size];
-  return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
-      <CrescoMark className={dims} />
-      <span className={cn("font-sans font-extrabold uppercase leading-none tracking-[0.13em] text-navy-strong", text)}>Cresco</span>
-    </span>
-  );
-}
+export { Wordmark };
 
 export function MobileBottomNavigation() {
   const pathname = usePathname();

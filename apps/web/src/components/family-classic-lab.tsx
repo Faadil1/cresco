@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { FamilyPublicStudio } from "@/components/family-public-studio";
-import { Wordmark } from "@/components/shell";
+import { Wordmark } from "@/components/wordmark";
 
 export function FamilyClassicLab() {
   return (

@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { FAMILY_WORKER_SPECS } from "./e2e/family-worker-specs.mjs";
+import { FAMILY_STAGING_ONLY_SPECS, FAMILY_WORKER_SPECS } from "./e2e/family-worker-specs.mjs";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -12,7 +12,7 @@ export default defineConfig({
   // Family-only pages against its intentionally closed routes.
   // Single shared list (e2e/family-worker-specs.mjs), so a new Family spec
   // cannot silently run here against the canonical app again (PR #127 CI).
-  testIgnore: [...FAMILY_WORKER_SPECS, "family-ready.mjs", "family-worker-specs.mjs"],
+  testIgnore: [...FAMILY_WORKER_SPECS, ...FAMILY_STAGING_ONLY_SPECS, "family-ready.mjs", "family-worker-specs.mjs"],
   timeout: 30_000,
   retries: 1,
   use: {

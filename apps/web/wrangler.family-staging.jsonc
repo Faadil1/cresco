@@ -1,0 +1,35 @@
+{
+  // F16 PROPOSED private staging Worker for adult cofounder review. NOT DEPLOYED.
+  // A new, dedicated Worker: it shares no name, route, domain, binding or deployment with
+  // "cresco", "cresco-family-web", "cresco-family-api" or "cresco-api-stocklana".
+  // Sealed by default: no routes, no workers.dev, no preview URLs. The access configuration is
+  // intentionally empty, so even a mistaken deploy of this file serves 503 to everyone until the
+  // reviewed Access application and the cofounder allowlist secret exist (fail closed).
+  // See docs/family/F16_PRIVATE_STAGING_HARDENING.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cresco-family-staging",
+  "compatibility_date": "2026-08-06",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  // vinext's Worker entry; the staging build aliases it to src/family-staging/worker.ts (vite.config.ts).
+  "main": "vinext/server/fetch-handler",
+  "assets": {
+    "directory": "dist/client",
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    // Every request, static assets included, runs the access gate first.
+    "run_worker_first": true
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  // The staging build deletes source maps (after inventorying them) and their references.
+  "upload_source_maps": false,
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "CRESCO_ACCESS_TEAM_DOMAIN": "",
+    "CRESCO_ACCESS_AUD": ""
+  }
+}

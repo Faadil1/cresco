@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Building2, Compass, HeartHandshake, KeyRound, ShieldCheck, Target } from "lucide-react";
 import { FamilyParentTrustCenter } from "@/components/family-parent-trust-center";
-import { Wordmark } from "@/components/shell";
+import { Wordmark } from "@/components/wordmark";
 import { FamilyStoryScene } from "@/components/illustrations/family-story";
 
 const LOOP = [

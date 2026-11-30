@@ -23,6 +23,12 @@ process.env.NEXT_PUBLIC_CRESCO_BUILD_SHA ||= buildSha();
 // submitted stocklana API. This branch does not deploy anything.
 const familyBuild = process.env.CRESCO_FAMILY_BUILD === "1";
 const publicDemo = familyBuild && process.env.CRESCO_FAMILY_PUBLIC_DEMO === "1";
+// F16 private staging: the pilot configuration (public demo + pilot), built from the pruned
+// Family-only app tree (src/family-staging/app) into a separate, access-gated Worker.
+const staging = process.env.CRESCO_FAMILY_STAGING === "1";
+if (staging && !(publicDemo && process.env.NEXT_PUBLIC_CRESCO_FAMILY_PILOT === "1")) {
+  throw new Error("FAMILY_STAGING_REQUIRES_PUBLIC_DEMO_PILOT_BUILD");
+}
 if (familyBuild) {
   const origin = process.env.NEXT_PUBLIC_CRESCO_API_URL ?? "";
   if (publicDemo && origin) {
@@ -36,6 +42,10 @@ if (familyBuild) {
 }
 
 export default defineConfig({
+  // F16 staging: generate source maps for every environment so the build check can inventory the
+  // exact bundled sources and packages; the check then deletes every map and map reference, and
+  // the staging Worker config sets upload_source_maps: false.
+  ...(staging ? { build: { sourcemap: true }, environments: { client: { build: { sourcemap: true } }, rsc: { build: { sourcemap: true } }, ssr: { build: { sourcemap: true } } } } : {}),
   define: {
     "process.env.NEXT_PUBLIC_CRESCO_BUILD_SHA": JSON.stringify(process.env.NEXT_PUBLIC_CRESCO_BUILD_SHA),
     "process.env.NEXT_PUBLIC_CRESCO_FAMILY_ONLY": JSON.stringify(familyBuild ? "1" : "0"),
@@ -44,6 +54,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      // F16 staging only: the Worker entry is the access gate, which wraps vinext's own handler.
+      ...(staging ? { "vinext/server/fetch-handler": fileURLToPath(new URL("./src/family-staging/worker.ts", import.meta.url)) } : {}),
       // @solana/web3.js (loaded on demand in the browser to sign guardian
       // transactions) depends on rpc-websockets, which only exports "browser"
       // and "node" conditions. Worker builds have neither: use the browser build.
@@ -51,9 +63,9 @@ export default defineConfig({
     },
   },
   plugins: [
-    vinext(),
+    vinext(staging ? { appDir: "src/family-staging" } : {}),
     cloudflare({
-      configPath: familyBuild ? "./wrangler.family.jsonc" : "./wrangler.jsonc",
+      configPath: staging ? "./wrangler.family-staging.jsonc" : familyBuild ? "./wrangler.family.jsonc" : "./wrangler.jsonc",
       viteEnvironment: {
         name: "rsc",
         childEnvironments: ["ssr"],

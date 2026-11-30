@@ -1,0 +1,273 @@
+stats: {"startTime": "2026-11-30T07:40:51.566Z", "duration": 223952.291, "expected": 268, "skipped": 4, "unexpected": 0, "flaky": 0}
+passed   [staging-desktop-chromium] family-acceptance-130.spec.mjs :: P2: a child understands Apple and Shopify, sets dated prices, trades on paper and explains the change
+passed   [staging-desktop-chromium] family-acceptance-130.spec.mjs :: P3 (1280x800): within the Key, approve once, decline and stale requests behave exactly
+passed   [staging-desktop-chromium] family-acceptance-130.spec.mjs :: P3 (1440x900): within the Key, approve once, decline and stale requests behave exactly
+passed   [staging-desktop-chromium] family-acceptance-132.spec.mjs :: P0 (1280x800): a jump ahead is never a dead end; keyboard only to the reason, then buy 0.25
+passed   [staging-desktop-chromium] family-acceptance-132.spec.mjs :: P0 (1440x900): a jump ahead is never a dead end; keyboard only to the reason, then buy 0.25
+passed   [staging-desktop-chromium] family-acceptance-132.spec.mjs :: P1: all 17 Child lessons teach through activities and complete exactly once
+passed   [staging-desktop-chromium] family-acceptance-132.spec.mjs :: prices: automatic data is honestly unavailable, and an old manual price is flagged as stale
+passed   [staging-desktop-chromium] family-acceptance-132.spec.mjs :: visual: motion respects reduced-motion, the goal jar is described, the trail stays a plain list
+passed   [staging-desktop-chromium] family-acceptance-135.spec.mjs :: Learn explains a personalised next lesson that sits in another chapter, and shows it on the trail
+passed   [staging-desktop-chromium] family-acceptance-135.spec.mjs :: Parent overview leads with what needs the Parent, says it is simulated, and keeps the Key one tap away
+passed   [staging-desktop-chromium] family-acceptance-135.spec.mjs :: desktop lessons keep the navigation right under the activity
+passed   [staging-desktop-chromium] family-acceptance-135.spec.mjs :: illustrations are decorative: banners keep a single h1 and no image without a name
+passed   [staging-desktop-chromium] family-acceptance-135.spec.mjs :: real companies: a visible path from understanding to a paper trade, with both books kept apart
+passed   [staging-desktop-chromium] family-acceptance-136.spec.mjs :: Real companies: Shopify step by step, the desk shows the position, a same-day second price, sells and explains
+passed   [staging-desktop-chromium] family-acceptance-136.spec.mjs :: all seven Parent lessons are interactive, explain wrong answers, complete once and change nothing else
+passed   [staging-desktop-chromium] family-acceptance-136.spec.mjs :: desktop onboarding keeps Back and Next right under the choices
+passed   [staging-desktop-chromium] family-acceptance-136.spec.mjs :: secondary screens share the identity: one h1, named images, no overflow
+passed   [staging-desktop-chromium] family-audit-71a01bf.spec.mjs :: F14: restarting the paper portfolio asks first, and Keep cancels
+passed   [staging-desktop-chromium] family-audit-71a01bf.spec.mjs :: F2: a double-click on Paper buy or Paper sell makes exactly one trade; a later deliberate click makes another
+passed   [staging-desktop-chromium] family-audit-71a01bf.spec.mjs :: F3: recent paper activity lists the three newest trades, newest first
+passed   [staging-desktop-chromium] family-audit-71a01bf.spec.mjs :: F4 + F13: after approved exceptions the Parent can still tighten the Key; the summary list is well formed and targets are large
+passed   [staging-desktop-chromium] family-audit-71a01bf.spec.mjs :: F8/F9/F10/F11: price and date limits are explained, the default date is local today, and Buy is in view after saving
+passed   [staging-desktop-chromium] family-pilot-readiness.spec.mjs :: N1 (pilot build): every pilot journey runs with zero third-party requests, and no chart can be opened
+passed   [staging-desktop-chromium] family-pilot-readiness.spec.mjs :: N4: a hypothetical practice price is labelled as invented on the quote, the desk activity, the holding and the history
+passed   [staging-desktop-chromium] family-pilot-readiness.spec.mjs :: N5: the restart dialog takes focus, keeps Tab inside, closes on Escape and returns focus
+passed   [staging-desktop-chromium] family-pilot-readiness.spec.mjs :: N9: held Enter, rapid clicks and keyboard activation each make one trade; a later deliberate trade still works
+passed   [staging-desktop-chromium] family-pilot-readiness.spec.mjs :: pilot build: hypothetical prices only, no chart wording, no outside links anywhere a child can reach
+passed   [staging-desktop-chromium] family-pilot-readiness.spec.mjs :: pilot build: trying to open an outside source (click, double-click, Enter, middle-click) goes nowhere and sends nothing
+passed   [staging-desktop-chromium] family-real-journey.spec.mjs :: Back and Continue sit in the same place on every step, and Continue only opens what is earned
+passed   [staging-desktop-chromium] family-real-journey.spec.mjs :: Portfolio · Paper dollars: Paper sell opens that company's own trade screen
+passed   [staging-desktop-chromium] family-real-journey.spec.mjs :: every step has its own address; unknown ones are 404; each screen has one h1 and no inner scrolling
+passed   [staging-desktop-chromium] family-real-journey.spec.mjs :: returning resumes at the right step; repeat trades, a sell and a new price never repeat the lessons
+passed   [staging-desktop-chromium] family-real-world.spec.mjs :: A dated user-entered price powers a separate offline paper portfolio with P&L
+passed   [staging-desktop-chromium] family-real-world.spec.mjs :: Real-world research stays offline until a chart is explicitly requested
+passed   [staging-desktop-chromium] family-real-world.spec.mjs :: each step is its own screen: price comes before trade, nothing scrolls inside the page
+passed   [staging-desktop-chromium] family-real-world.spec.mjs :: paper trading blocks impossible quote, overspending and selling shares not owned
+passed   [staging-desktop-chromium] family-redesign.spec.mjs :: A10: keyboard users reach the main action and the switches, with visible state
+passed   [staging-desktop-chromium] family-redesign.spec.mjs :: A1: the public landing and the classic lab render (they returned HTTP 500 at the baseline)
+passed   [staging-desktop-chromium] family-redesign.spec.mjs :: A2: Home shows the next step, the learning loop and the wallet, and the loop fills in as real things happen
+passed   [staging-desktop-chromium] family-redesign.spec.mjs :: A3/A7: real-company journey: business, source and date, opt-in chart, paper trade, explain the result
+passed   [staging-desktop-chromium] family-redesign.spec.mjs :: A3: the real-company journey guides one screen at a time and resumes where the Child left off
+passed   [staging-desktop-chromium] family-redesign.spec.mjs :: A5/A6: every main page carries exactly one reality tag, and the two worlds never share a page
+passed   [staging-desktop-chromium] family-redesign.spec.mjs :: A8: Parent journey: what needs you first, the same loop, a dated activity list, and a request decided once
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: Home shows goal, today's mission and navigation in the first screen, and each destination has its own content
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: Parent first: own dashboard, no identity capture, learning and Key visible, then the Child path later
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: Profile can start over for a new family without a reload, and nothing carries over
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: a Parent can start first, with their own lens, and nothing is pre-filled for them
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: a declined request teaches the Child why and leads to a smaller choice
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: a fictional person's dilemma stays with the Child, Parent and receipt without granting authority
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: a new local family session never inherits the previous simulated family's decisions
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: a second identical ask is blocked as already sent, and a Key change shows the Child an expired ask
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: an interactive lesson teaches through a decision, a goal to reach and a retryable check (issue #130)
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: changing the Key makes an earlier request stale, and learning never changes the Key
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: child first: lesson, Mina, blocked ask, Parent once, receipt, Portfolio, each returning to a contextual Home mission
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: deep links and refresh: empty states point to the right chapter, bad ids are 404
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: empty Portfolio teaches real portfolio mechanics without inventing a holding or changing My Key
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: exhausted credits and a duplicate request are explained before the click and cannot be sent
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: hands-on grocery and price-risk labs calculate consequences without changing the child's credit balance
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: landing leads into the story, with the free lab still available
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: one client-side journey keeps a single state across real pages, Back and Forward
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: real-company research is separate from fictional holdings and cannot mutate practice credits
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: setup uses separate readable screens, then the durable five-destination app takes over
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: the expanded curriculum has 17 Child lessons and 7 Parent lessons with multiple learning steps
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: the first mobile story decision and a fictional person's problem are visible without scrolling
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: the goal chapter records an actual Child choice rather than silently accepting the default
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: the header always names the right lens, including Parent lessons and Together
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: the lab and the story share one practice state
+passed   [staging-desktop-chromium] family-story-journey.spec.mjs :: the whole story: goal, lesson, research, blocked choice, Parent approval, receipt, replay, together
+passed   [staging-mobile-chromium] family-acceptance-130.spec.mjs :: P2: a child understands Apple and Shopify, sets dated prices, trades on paper and explains the change
+passed   [staging-mobile-chromium] family-acceptance-130.spec.mjs :: P3 (1280x800): within the Key, approve once, decline and stale requests behave exactly
+passed   [staging-mobile-chromium] family-acceptance-130.spec.mjs :: P3 (1440x900): within the Key, approve once, decline and stale requests behave exactly
+passed   [staging-mobile-chromium] family-acceptance-130.spec.mjs :: P3 (phone): within the Key, approve once, decline and stale requests behave exactly
+passed   [staging-mobile-chromium] family-acceptance-132.spec.mjs :: P0 (1280x800): a jump ahead is never a dead end; keyboard only to the reason, then buy 0.25
+passed   [staging-mobile-chromium] family-acceptance-132.spec.mjs :: P0 (1440x900): a jump ahead is never a dead end; keyboard only to the reason, then buy 0.25
+passed   [staging-mobile-chromium] family-acceptance-132.spec.mjs :: P0 (phone, touch): a jump ahead is never a dead end; tap through to the reason, then buy 0.25
+passed   [staging-mobile-chromium] family-acceptance-132.spec.mjs :: P1: all 17 Child lessons teach through activities and complete exactly once
+passed   [staging-mobile-chromium] family-acceptance-132.spec.mjs :: prices: automatic data is honestly unavailable, and an old manual price is flagged as stale
+passed   [staging-mobile-chromium] family-acceptance-132.spec.mjs :: visual: motion respects reduced-motion, the goal jar is described, the trail stays a plain list
+passed   [staging-mobile-chromium] family-acceptance-135.spec.mjs :: Learn explains a personalised next lesson that sits in another chapter, and shows it on the trail
+passed   [staging-mobile-chromium] family-acceptance-135.spec.mjs :: Parent overview leads with what needs the Parent, says it is simulated, and keeps the Key one tap away
+passed   [staging-mobile-chromium] family-acceptance-135.spec.mjs :: desktop lessons keep the navigation right under the activity
+passed   [staging-mobile-chromium] family-acceptance-135.spec.mjs :: illustrations are decorative: banners keep a single h1 and no image without a name
+passed   [staging-mobile-chromium] family-acceptance-135.spec.mjs :: real companies: a visible path from understanding to a paper trade, with both books kept apart
+passed   [staging-mobile-chromium] family-acceptance-136.spec.mjs :: Real companies: Shopify step by step, the desk shows the position, a same-day second price, sells and explains
+passed   [staging-mobile-chromium] family-acceptance-136.spec.mjs :: all seven Parent lessons are interactive, explain wrong answers, complete once and change nothing else
+passed   [staging-mobile-chromium] family-acceptance-136.spec.mjs :: desktop onboarding keeps Back and Next right under the choices
+passed   [staging-mobile-chromium] family-acceptance-136.spec.mjs :: secondary screens share the identity: one h1, named images, no overflow
+passed   [staging-mobile-chromium] family-audit-71a01bf.spec.mjs :: F14: restarting the paper portfolio asks first, and Keep cancels
+passed   [staging-mobile-chromium] family-audit-71a01bf.spec.mjs :: F2: a double-click on Paper buy or Paper sell makes exactly one trade; a later deliberate click makes another
+passed   [staging-mobile-chromium] family-audit-71a01bf.spec.mjs :: F3: recent paper activity lists the three newest trades, newest first
+passed   [staging-mobile-chromium] family-audit-71a01bf.spec.mjs :: F4 + F13: after approved exceptions the Parent can still tighten the Key; the summary list is well formed and targets are large
+passed   [staging-mobile-chromium] family-audit-71a01bf.spec.mjs :: F8/F9/F10/F11: price and date limits are explained, the default date is local today, and Buy is in view after saving
+passed   [staging-mobile-chromium] family-pilot-readiness.spec.mjs :: N1 (pilot build): every pilot journey runs with zero third-party requests, and no chart can be opened
+passed   [staging-mobile-chromium] family-pilot-readiness.spec.mjs :: N4: a hypothetical practice price is labelled as invented on the quote, the desk activity, the holding and the history
+passed   [staging-mobile-chromium] family-pilot-readiness.spec.mjs :: N5: the restart dialog takes focus, keeps Tab inside, closes on Escape and returns focus
+passed   [staging-mobile-chromium] family-pilot-readiness.spec.mjs :: N9: held Enter, rapid clicks and keyboard activation each make one trade; a later deliberate trade still works
+passed   [staging-mobile-chromium] family-pilot-readiness.spec.mjs :: pilot build: hypothetical prices only, no chart wording, no outside links anywhere a child can reach
+passed   [staging-mobile-chromium] family-pilot-readiness.spec.mjs :: pilot build: trying to open an outside source (click, double-click, Enter, middle-click) goes nowhere and sends nothing
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: Child Explore research has search, compare and risk questions without granting authority
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: Parent and Child have independent interactive learning paths with the same family check-in
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: a declined request tells the Child what happened and how to recover
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: landing explains the whole idea and shows the main action on first screen on iPhone
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: learning actions lead to relevant Parent and Child practice screens on mobile
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: outcome, limit preview and recovery are visible on desktop
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: outcome, limit preview and recovery are visible on iPhone
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: public Family Worker refuses historical API and finance routes on direct GET
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: public Family gives Child + Parent a complete practice loop without sign-in or backend
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: restores a sourced and illustrated original Cresco Child lesson behind the Family-only route
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: shows a personalized Child goal in the Parent dashboard with distinct desktop learning paths
+passed   [staging-mobile-chromium] family-public-demo.spec.mjs :: visitor enters both profiles and historical routes remain unavailable
+passed   [staging-mobile-chromium] family-real-journey.spec.mjs :: Back and Continue sit in the same place on every step, and Continue only opens what is earned
+passed   [staging-mobile-chromium] family-real-journey.spec.mjs :: Portfolio · Paper dollars: Paper sell opens that company's own trade screen
+passed   [staging-mobile-chromium] family-real-journey.spec.mjs :: every step has its own address; unknown ones are 404; each screen has one h1 and no inner scrolling
+passed   [staging-mobile-chromium] family-real-journey.spec.mjs :: returning resumes at the right step; repeat trades, a sell and a new price never repeat the lessons
+passed   [staging-mobile-chromium] family-real-world.spec.mjs :: A dated user-entered price powers a separate offline paper portfolio with P&L
+passed   [staging-mobile-chromium] family-real-world.spec.mjs :: Real-world research stays offline until a chart is explicitly requested
+passed   [staging-mobile-chromium] family-real-world.spec.mjs :: each step is its own screen: price comes before trade, nothing scrolls inside the page
+passed   [staging-mobile-chromium] family-real-world.spec.mjs :: paper trading blocks impossible quote, overspending and selling shares not owned
+passed   [staging-mobile-chromium] family-redesign.spec.mjs :: A10: keyboard users reach the main action and the switches, with visible state
+passed   [staging-mobile-chromium] family-redesign.spec.mjs :: A1: the public landing and the classic lab render (they returned HTTP 500 at the baseline)
+passed   [staging-mobile-chromium] family-redesign.spec.mjs :: A2: Home shows the next step, the learning loop and the wallet, and the loop fills in as real things happen
+passed   [staging-mobile-chromium] family-redesign.spec.mjs :: A3/A7: real-company journey: business, source and date, opt-in chart, paper trade, explain the result
+passed   [staging-mobile-chromium] family-redesign.spec.mjs :: A3: the real-company journey guides one screen at a time and resumes where the Child left off
+passed   [staging-mobile-chromium] family-redesign.spec.mjs :: A5/A6: every main page carries exactly one reality tag, and the two worlds never share a page
+passed   [staging-mobile-chromium] family-redesign.spec.mjs :: A8: Parent journey: what needs you first, the same loop, a dated activity list, and a request decided once
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: Home shows goal, today's mission and navigation in the first screen, and each destination has its own content
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: Parent first: own dashboard, no identity capture, learning and Key visible, then the Child path later
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: Profile can start over for a new family without a reload, and nothing carries over
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: a Parent can start first, with their own lens, and nothing is pre-filled for them
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: a declined request teaches the Child why and leads to a smaller choice
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: a fictional person's dilemma stays with the Child, Parent and receipt without granting authority
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: a new local family session never inherits the previous simulated family's decisions
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: a second identical ask is blocked as already sent, and a Key change shows the Child an expired ask
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: an interactive lesson teaches through a decision, a goal to reach and a retryable check (issue #130)
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: changing the Key makes an earlier request stale, and learning never changes the Key
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: child first: lesson, Mina, blocked ask, Parent once, receipt, Portfolio, each returning to a contextual Home mission
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: deep links and refresh: empty states point to the right chapter, bad ids are 404
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: empty Portfolio teaches real portfolio mechanics without inventing a holding or changing My Key
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: exhausted credits and a duplicate request are explained before the click and cannot be sent
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: hands-on grocery and price-risk labs calculate consequences without changing the child's credit balance
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: landing leads into the story, with the free lab still available
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: one client-side journey keeps a single state across real pages, Back and Forward
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: real-company research is separate from fictional holdings and cannot mutate practice credits
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: setup uses separate readable screens, then the durable five-destination app takes over
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: the expanded curriculum has 17 Child lessons and 7 Parent lessons with multiple learning steps
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: the first mobile story decision and a fictional person's problem are visible without scrolling
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: the goal chapter records an actual Child choice rather than silently accepting the default
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: the header always names the right lens, including Parent lessons and Together
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: the lab and the story share one practice state
+passed   [staging-mobile-chromium] family-story-journey.spec.mjs :: the whole story: goal, lesson, research, blocked choice, Parent approval, receipt, replay, together
+passed   [staging-security] family-staging-security.spec.mjs :: RSC navigation payloads follow the same allowlist
+passed   [staging-security] family-staging-security.spec.mjs :: a Family journey runs with zero CSP violations and zero requests leaving 127.0.0.1
+passed   [staging-security] family-staging-security.spec.mjs :: a valid assertion only counts in the Access header: cookie, bearer and query forms are refused
+passed   [staging-security] family-staging-security.spec.mjs :: alg none -> 403 on pages and assets
+passed   [staging-security] family-staging-security.spec.mjs :: an inline script injected without the nonce is blocked by the CSP
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous DELETE /try -> 403
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET / -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /%74ry -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /.assetsignore -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /.dev.vars -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /.env -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /.vite/manifest.json -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET //try -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET //worlds-fair -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /BUILD_ID -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /TRY -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /Try/Home -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_headers -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/image?url=%2Ficon.svg&w=64&q=75 -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/ -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/%2e%2e/%2e%2e/wrangler.json -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/../../server/index.js -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/54928907-8ca3-415e-85c3-d459c0df6395/_buildManifest.js -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/chunks/ -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/chunks/..%2f..%2f..%2fserver%2findex.js -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/chunks/cresco-backend-DH-Evq6D.js -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/chunks/desk-ui-C4eKj_vH.js -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/chunks/index.browser.esm-khJUXiGw.js -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/chunks/x.js%00.css -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_next/static/css/layout.BGGpff2a.css -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /_vinext/anything -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /api/family -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /api/state -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /cdn-cgi/access/certs -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /dist/server/wrangler.json -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /explore -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /explore/AAPL -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /family-practice -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /favicon.ico -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /home -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /how-it-works -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /icon.svg -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /index.js -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /invest/AAPL -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /learn -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /lesson/1 -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /manifest.webmanifest -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /onboarding/goal -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /parent -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /parent/limits -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /parent/requests/1 -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /parent/sign-in -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /portfolio -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /profile -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /profile/limits -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /robots.txt -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /server/index.js -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /start -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try%00 -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try%2fhome -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/ -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/%2E%2E/%2E%2E/wrangler.json -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/%2e%2e/worlds-fair -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/../worlds-fair -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/explore -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/explore/real -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/explore/real/apple/../../../../worlds-fair -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/explore/real/apple/not-a-step -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/explore/real/apple/reason -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/explore/real/tesla/reason -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/goal -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/home -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/home.rsc/../../worlds-fair -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/home/ -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/lab -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/learn -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/learn/c-save -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/learn/not-a-lesson -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/learn/p-boundary -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/parent -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/parent/key -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/parent/learn -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/parent/request -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/portfolio -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/portfolio/paper -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/profile -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try/together -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try;/worlds-fair -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /try\..\worlds-fair -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /vinext-client-entry-manifest.json -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /vinext-server.json -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /worlds-fair -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /worlds-fair.rsc -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /worlds-fair/desk -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /worlds-fair/desk?case=family -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous GET /wrangler.json -> 403, no app content
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous HEAD /try -> 403
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous OPTIONS /try -> 403
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous PATCH /try -> 403
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous POST /try -> 403
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous PUT /try -> 403
+passed   [staging-security] family-staging-security.spec.mjs :: anonymous TRACE /try -> 403
+passed   [staging-security] family-staging-security.spec.mjs :: attacker-generated key -> 403 on pages and assets
+passed   [staging-security] family-staging-security.spec.mjs :: canonical, internal and build-output paths are 404 (not just hidden links)
+passed   [staging-security] family-staging-security.spec.mjs :: every Family page renders with the full header set and a fresh script nonce
+passed   [staging-security] family-staging-security.spec.mjs :: every client build asset is served hardened and immutable, and none contains canonical or Solana code
+passed   [staging-security] family-staging-security.spec.mjs :: expired -> 403 on pages and assets
+passed   [staging-security] family-staging-security.spec.mjs :: internal framework headers from the client cannot reach unlisted routes
+passed   [staging-security] family-staging-security.spec.mjs :: only GET and HEAD are accepted
+passed   [staging-security] family-staging-security.spec.mjs :: plain HTTP on a hosted name is redirected (308) before anything else, even with a valid assertion
+passed   [staging-security] family-staging-security.spec.mjs :: random string -> 403 on pages and assets
+passed   [staging-security] family-staging-security.spec.mjs :: service token without email -> 403 on pages and assets
+passed   [staging-security] family-staging-security.spec.mjs :: the app cannot be framed by another origin
+passed   [staging-security] family-staging-security.spec.mjs :: traversal, encoding, case and slash variants never reach a canonical page or build file
+passed   [staging-security] family-staging-security.spec.mjs :: unapproved identity -> 403 on pages and assets
+passed   [staging-security] family-staging-security.spec.mjs :: wrong Access application (AUD) -> 403 on pages and assets
+passed   [staging-security] family-staging-security.spec.mjs :: wrong team issuer -> 403 on pages and assets
+skipped  [staging-desktop-chromium] family-acceptance-130.spec.mjs :: P3 (phone): within the Key, approve once, decline and stale requests behave exactly
+skipped  [staging-desktop-chromium] family-acceptance-132.spec.mjs :: P0 (phone, touch): a jump ahead is never a dead end; tap through to the reason, then buy 0.25
+skipped  [staging-desktop-chromium] family-pilot-readiness.spec.mjs :: normal build keeps the opt-in chart, the full source list and outside links
+skipped  [staging-mobile-chromium] family-pilot-readiness.spec.mjs :: normal build keeps the opt-in chart, the full source list and outside links

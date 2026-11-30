@@ -1,0 +1,27 @@
+PASS  Worker name is the new dedicated "cresco-family-staging" (got cresco-family-staging)
+PASS  Worker name is none of the existing Workers
+PASS  workers.dev and preview URLs are disabled
+PASS  no routes or custom domains in the artifact
+PASS  every request, static assets included, runs the Worker (access gate) first
+PASS  no storage, service or production bindings (found: none)
+PASS  Workers Logs/observability off (no new logging of cofounder requests)
+PASS  only the two access vars are declared (got CRESCO_ACCESS_TEAM_DOMAIN,CRESCO_ACCESS_AUD)
+PASS  access vars are empty in the repository artifact (deploy without review = 503 for everyone)
+PASS  no local-review JWKS and no allowlist in the artifact
+PASS  source maps inventoried (162 maps, 93 app sources, 6 packages)
+PASS  no Solana-chain / advisory / canonical-backend package bundled (found: none)
+PASS  no canonical route, store, backend client or World's Fair source bundled (found: none)
+PASS  no TradingView in 250 text files
+PASS  no Solana web3 internals in 250 text files
+PASS  no World's Fair in 250 text files
+PASS  no canonical backend/hosts in 250 text files
+PASS  no Solana programs/SDKs in 250 text files
+PASS  no market data API endpoints / API config in 250 text files
+PASS  no secrets in 250 text files
+PASS  pilot wording present (hypothetical prices, charts off)
+PASS  no .env or .dev.vars file in the artifact
+PASS  server route table is exactly the 24 Family routes (got 24: no extras)
+PASS  every relative server import resolves (none missing)
+PASS  server output imports only node: built-ins and cloudflare:workers (others: none)
+PASS  client output holds only build assets (unexpected: none)
+PASS  wrangler will not upload .vite, .dev.vars or wrangler.json as assets (.assetsignore)

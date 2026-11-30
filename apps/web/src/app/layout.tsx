@@ -1,4 +1,3 @@
-import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
@@ -6,20 +5,10 @@ import { ToastProvider } from "@/components/ui/feedback";
 import { StoreProvider } from "@/state/store";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: { default: "CRESCO | Act alone inside the rules", template: "%s · CRESCO" },
-  description:
-    "CRESCO gives families, financial operators and automated strategies bounded autonomy, with one exact exception without widening standing authority.",
-  applicationName: "CRESCO",
-  appleWebApp: { capable: true, title: "Cresco", statusBarStyle: "default" },
-};
+import { rootMetadata, rootViewport } from "./root-metadata";
 
-export const viewport: Viewport = {
-  themeColor: "#fbf8f1",
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
+export const metadata = rootMetadata;
+export const viewport = rootViewport;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
