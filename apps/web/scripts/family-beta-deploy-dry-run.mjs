@@ -3,15 +3,25 @@
 // `wrangler deploy --dry-run --config dist/server/wrangler.json` (the deployment command without
 // --dry-run) and that it would upload only the expected modules, assets and bindings. Deploys nothing:
 // --dry-run never contacts the Cloudflare API, no credentials are passed, and metrics are disabled.
-// Usage: node scripts/family-beta-deploy-dry-run.mjs [expected candidate SHA] [expected artifact sha256]
+// Usage: node scripts/family-beta-deploy-dry-run.mjs [--web <apps/web of the artifact checkout>] [expected candidate SHA] [expected artifact sha256]
+// --web lets a separate checkout of this (corrected) tool check an artifact whose checkout stays at
+// the commit it was built from: that checkout's own verifier, dist and wrangler are used, unchanged.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, sep } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { EXPECTED_IGNORED_ASSETS, ignoredAssetsFromOutput, listedModulesFromOutput, sameSortedList } from "./family-dry-run-paths.mjs";
 
-const web = join(dirname(fileURLToPath(import.meta.url)), "..");
-const args = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const webFlag = argv.indexOf("--web");
+if (webFlag >= 0 && !argv[webFlag + 1]) {
+  console.error("BETA_DRY_RUN_FAILED: --web needs the path of the artifact checkout's apps/web");
+  process.exit(2);
+}
+const web = webFlag >= 0 ? resolve(argv[webFlag + 1] ?? "") : join(dirname(fileURLToPath(import.meta.url)), "..");
+const args = webFlag >= 0 ? argv.filter((_, i) => i !== webFlag && i !== webFlag + 1) : argv;
+console.log(`ARTIFACT_CHECKOUT ${web}`);
 const failures = [];
 const check = (ok, message) => { console.log(`${ok ? "PASS" : "FAIL"}  ${message}`); if (!ok) failures.push(message); };
 const walk = dir => readdirSync(dir).flatMap(n => {
@@ -37,7 +47,7 @@ check(run.status === 0 && /--dry-run: exiting now\./.test(output), `wrangler dep
 if (run.status !== 0) console.log(output.split("\n").filter(l => /ERROR|✘|Error/.test(l)).slice(0, 5).join("\n"));
 
 // Modules wrangler would upload == every .js module of dist/server (nothing more, nothing less).
-const listed = [...output.matchAll(/│\s+(\S+)\s+│\s+esm\s+│/g)].map(m => m[1]).filter(m => m !== "Name");
+const listed = listedModulesFromOutput(output);
 const serverDir = join(web, "dist/server");
 const expectedModules = walk(serverDir).filter(f => f.endsWith(".js")).map(f => rel(serverDir, f));
 const modTotal = /Total \((\d+) modules\)/.exec(output)?.[1];
@@ -54,8 +64,9 @@ const clientFiles = walk(clientDir).map(f => rel(clientDir, f));
 const clientDirs = new Set(clientFiles.flatMap(f => f.split("/").slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join("/"))));
 const readEntries = Number(/Read (\d+) files from the assets directory/.exec(output)?.[1] ?? -1);
 check(readEntries === clientFiles.length + clientDirs.size, `wrangler read exactly the artifact's client directory (${readEntries} entries = ${clientFiles.length} files + ${clientDirs.size} directories)`);
-const ignored = [...output.matchAll(/Ignoring asset: (\S+)/g)].map(m => m[1]).sort();
-check(JSON.stringify(ignored) === JSON.stringify([".assetsignore", ".vite", ".vite/manifest.json", "_headers"]), `wrangler ignores exactly .assetsignore, .vite, .vite/manifest.json and _headers (got ${ignored.join(",")})`);
+// Wrangler prints these with the host separator ("\" on Windows); compared after normalizing to "/".
+const ignored = ignoredAssetsFromOutput(output);
+check(sameSortedList(ignored, EXPECTED_IGNORED_ASSETS), `wrangler ignores exactly ${EXPECTED_IGNORED_ASSETS.join(", ")} (got ${ignored.join(",") || "none"})`);
 const uploadedAssets = clientFiles.filter(f => !ignored.some(i => f === i || f.startsWith(i + "/")));
 check(uploadedAssets.every(f => f.startsWith("_next/static/") || ["icon.svg", "vinext-client-entry-manifest.json"].includes(f)),
   `uploaded assets (${uploadedAssets.length}) are only hashed build assets, the icon and vinext's client manifest (the Worker answers 404 for the manifest)`);
