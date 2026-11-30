@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PILOT, chooseReason, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, chooseReason, openRealStep, selectRealCompany, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -35,6 +35,7 @@ async function priceAndTrade(page, { price, qty, kind = "buy" }) {
 test("P2: a child understands Apple and Shopify, sets dated prices, trades on paper and explains the change", async ({ page }, testInfo) => {
   const net = watch(page);
   await page.goto("/try/explore/real");
+  await selectRealCompany(page, "apple");
 
   // Apple: understand first, in plain words.
   await expect(page.getByTestId("real-in-one-sentence")).toContainText(/apple makes iphones/i);
@@ -45,9 +46,8 @@ test("P2: a child understands Apple and Shopify, sets dated prices, trades on pa
   await expect(page.getByTestId("real-profit-per-100-apple")).toContainText(/about \$28 was left as profit/);
 
   // No paper buy before saying why; a weak reason is answered kindly but still teaches.
-  await openRealStep(page, 3);
-  await expect(page.getByTestId("market-buy")).toBeDisabled();
-  await expect(page.getByTestId("market-need-reason")).toBeVisible();
+  // (The paper trade screen stays locked until there is a reason and a saved price.)
+  await expect(page.getByTestId("real-progress-trade")).not.toHaveAttribute("href", /.+/);
   await chooseReason(page, /logo or ads/i);
   await expect(page.getByTestId("real-reason-feedback")).toHaveAttribute("data-strong", "false");
   await chooseReason(page, /keep paying for its products/i);
@@ -60,23 +60,24 @@ test("P2: a child understands Apple and Shopify, sets dated prices, trades on pa
   await page.getByTestId("market-price-input").fill("about two hundred");
   await expect(page.getByTestId("market-price-error")).toBeVisible();
   await expect(page.getByTestId("market-quote-submit")).toBeDisabled();
-  await openRealStep(page, 3);
-  await expect(page.getByTestId("market-buy")).toBeDisabled();
+  await expect(page.getByTestId("real-step-continue")).toBeDisabled();
+  await expect(page.getByTestId("real-progress-trade")).not.toHaveAttribute("href", /.+/);
 
   // A valid, dated, unverified price; a fractional paper buy.
   await priceAndTrade(page, { price: "200.00", qty: "0.25" });
   // Pilot build: the only source is the invented practice price, and it says so.
-  await expect(page.getByTestId("market-current-quote")).toContainText(PILOT
+  await expect(page.getByTestId("market-desk-price")).toContainText(PILOT
     ? /Hypothetical practice price for AAPL: \$200\.00 · \d{4}-\d{2}-\d{2} \(INVENTED, NOT A REAL PRICE\)/
     : /User-entered AAPL: \$200\.00 · \d{4}-\d{2}-\d{2} · TradingView \(NOT VERIFIED\)/);
+  await openRealStep(page, 4);
   await expect(page.getByTestId("market-cash")).toContainText("$950.00");
   await expect(page.getByTestId("market-explain-wait")).toBeVisible();
 
   // Later price: value and P&L change; explain the direction (wrong, then right).
   await priceAndTrade(page, { price: "220.00" });
+  await openRealStep(page, 4);
   await expect(page.getByTestId("market-equity")).toContainText("$1,005.00");
   await expect(page.getByTestId("market-unrealized")).toContainText("$5.00");
-  await openRealStep(page, 4);
   await expect(page.getByTestId("market-explain")).toContainText(/AAPL is up \$5\.00/);
   await page.getByTestId("market-explain").getByRole("button", { name: /sales must have grown/i }).click();
   await expect(page.getByTestId("market-explain-feedback")).toContainText(/not necessarily/i);
@@ -85,7 +86,7 @@ test("P2: a child understands Apple and Shopify, sets dated prices, trades on pa
   await testInfo.attach("p2-apple-explain.png", { body: await page.screenshot(), contentType: "image/png" });
 
   // Shopify: its own reason, price, buy and a loss.
-  await page.getByTestId("real-company-select-shopify").click();
+  await selectRealCompany(page, "shopify");
   await expect(page.getByTestId("real-in-one-sentence")).toContainText(/shopify makes the software/i);
   await expect(page.getByTestId("real-sec-shopify")).toContainText(/fiscal period ending/);
   await chooseReason(page, /many shops depend on it/i);
@@ -99,6 +100,7 @@ test("P2: a child understands Apple and Shopify, sets dated prices, trades on pa
   await expect(page.getByTestId("market-equity")).toContainText("$1,000.00");
 
   // The pretend-credit book is untouched; the paper book shows both positions.
+  await page.getByTestId("focus-close").click();
   await tab(page, "Portfolio").click();
   await expect(page.getByTestId("portfolio-available")).toHaveText("100");
   await page.getByTestId("portfolio-sections").getByRole("link", { name: "Paper dollars" }).click();
@@ -108,11 +110,10 @@ test("P2: a child understands Apple and Shopify, sets dated prices, trades on pa
 
   // Reset the paper book only.
   await page.getByTestId("paper-go-real").click();
-  await openRealStep(page, 4);
   await page.getByTestId("market-reset").click();
   // Restarting now asks for confirmation (independent audit F14).
   await page.getByTestId("market-reset-confirm").click();
-  await expect(page.getByTestId("market-cash")).toContainText("$1,000.00");
+  await expect(page.getByTestId("real-paper-strip")).toContainText("$1,000.00");
   await tab(page, "Portfolio").click();
   await expect(page.getByTestId("portfolio-available")).toHaveText("100");
   await noHorizontalScroll(page);

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PILOT, chooseReason, openRealStep, waitForFamilyReady } from "./family-ready.mjs";
+import { PILOT, chooseReason, openRealStep, selectRealCompany, waitForFamilyReady } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -83,10 +83,10 @@ test("A3/A7: real-company journey: business, source and date, opt-in chart, pape
   await page.route("https://s3.tradingview.com/**", route =>
     route.fulfill({ status: 200, contentType: "application/javascript", body: "/* isolated */" }));
   await page.goto("/try/explore/real");
-  await page.getByTestId("real-company-select-costco").click();
-  await expect(page.getByTestId("real-company-select-costco")).toHaveAttribute("aria-pressed", "true");
+  await selectRealCompany(page, "costco");
+  await expect(page.getByTestId("real-step-screen")).toContainText(/costco · step 1 of 5/i);
+  await expect(page.getByRole("heading", { level: 1, name: /meet the company/i })).toBeVisible();
   await chooseReason(page);
-  await expect(page.getByRole("heading", { name: /step 1: understand costco/i })).toBeVisible();
   // Official figures keep their period, form, filing date and currency.
   await openRealStep(page, 1);
   await expect(page.getByTestId("real-sec-costco")).toContainText(/fiscal period ending \d{4}-\d{2}-\d{2} · 10-K filed \d{4}-\d{2}-\d{2} · USD/);
@@ -117,17 +117,19 @@ test("A3/A7: real-company journey: business, source and date, opt-in chart, pape
   await page.getByTestId("market-quantity-input").fill("1");
   await page.getByTestId("market-buy").click();
   await expect(page.getByTestId("market-action-feedback")).toContainText(/no real order/i);
+  await openRealStep(page, 4);
   await expect(page.getByTestId("market-explain-wait")).toBeVisible();
 
   await openRealStep(page, 2);
   await page.getByTestId("market-price-input").fill("110.00");
   await page.getByTestId("market-quote-submit").click();
-  await expect(page.getByTestId("market-explain")).toContainText(/up \$10\.00/);
   await openRealStep(page, 4);
+  await expect(page.getByTestId("market-explain")).toContainText(/up \$10\.00/);
   await page.getByTestId("market-explain").getByRole("button", { name: /higher than the price you paid/i }).click();
   await expect(page.getByTestId("market-explain-feedback")).toContainText(/paper gain/i);
 
   // Separate books: pretend credits untouched.
+  await page.getByTestId("focus-close").click();
   await tab(page, "Portfolio").click();
   await expect(page.getByTestId("portfolio-available")).toHaveText("100");
   await noHorizontalScroll(page);
@@ -175,45 +177,63 @@ test("A10: keyboard users reach the main action and the switches, with visible s
   await expect(page).toHaveURL(/\/try\/explore\/real$/);
   await page.getByTestId("real-company-select-shopify").focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("real-company-select-shopify")).toHaveAttribute("aria-pressed", "true");
-  // Tab order reaches the price field without a pointer.
-  await openRealStep(page, 2);
+  await expect(page).toHaveURL(/\/try\/explore\/real\/shopify\/understand$/);
+  // Continue, the reason and the price are all reachable without a pointer.
+  await page.getByTestId("real-step-continue").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/shopify\/reason$/);
+  await page.getByTestId("real-reason").getByRole("button").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("real-reason").getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("real-step-continue").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/shopify\/price$/);
   await page.getByTestId("market-price-input").focus();
   await page.keyboard.type("50.00");
   await page.keyboard.press("Tab");
-  await openRealStep(page, 2);
   await expect(page.getByTestId("market-quote-date")).toBeFocused();
+  // The current step is named for assistive technology.
+  await expect(page.getByTestId("real-progress-price")).toHaveAttribute("aria-current", "step");
 });
 
-test("A3 (phones): the real-company lab guides one step at a time and moves forward on its own", async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) >= 1024, "lg+ shows all four steps at once");
+test("A3: the real-company journey guides one screen at a time and resumes where the Child left off", async ({ page }) => {
   await page.goto("/try/explore/real");
-  const open = n => expect(page.getByTestId(`step-toggle-${n}`)).toHaveAttribute("aria-expanded", "true");
-  const closed = n => expect(page.getByTestId(`step-toggle-${n}`)).toHaveAttribute("aria-expanded", "false");
-  await open(1); await closed(2); await closed(3); await closed(4);
-  await expect(page.getByTestId("step-toggle-2")).toContainText(/type the latest price/i);
-  await expect(page.getByTestId("market-price-input")).toBeHidden();
-  // Step 1 asks why first, then hands over to step 2.
-  await expect(page.getByTestId("real-step-1-next")).toBeDisabled();
+  await selectRealCompany(page, "apple");
+  const path = page.getByTestId("real-journey");
+  await expect(path.locator("[aria-current=step]")).toContainText(/understand/i);
+  await expect(page.getByTestId("market-price-input")).toHaveCount(0); // one objective per screen
+  await expect(page.getByTestId("real-step-nav")).toBeInViewport();
+  // Step 2 asks why; Continue waits for it and says so.
+  await page.getByTestId("real-step-continue").click();
+  await expect(page.getByTestId("real-step-continue")).toBeDisabled();
+  await expect(page.getByTestId("real-step-continue-why")).toBeVisible();
   await chooseReason(page);
-  await page.getByTestId("real-step-1-next").click();
-  await open(2); await closed(1);
+  await page.getByTestId("real-step-continue").click();
+  await expect(path.locator("[aria-current=step]")).toContainText(/price|3/i);
   await expect(page.getByTestId(PILOT ? "real-chart-off-apple" : "real-chart-consent-apple")).toBeVisible();
+  if (!PILOT) await page.getByTestId("market-quote-source").selectOption("Hypothetical practice price");
   await page.getByTestId("market-price-input").fill("200.00");
   await page.getByTestId("market-quote-submit").click();
-  // Saving a price opens the trade; the summary of step 2 remembers the price.
-  await open(3);
-  await expect(page.getByTestId("step-toggle-2")).toContainText("$200.00");
+  await page.getByTestId("real-step-continue").click();
+  // The trade screen repeats the saved price, so nothing needs to be remembered between screens.
+  await expect(page.getByTestId("market-desk-price")).toContainText("$200.00");
   await page.getByTestId("market-quantity-input").fill("1");
   await page.getByTestId("market-buy").click();
-  // Trading opens "Explain the result", and the no-real-order feedback stays visible.
-  await open(4);
-  await expect(page.getByTestId("market-action-feedback")).toBeVisible();
   await expect(page.getByTestId("market-action-feedback")).toContainText(/no real order/i);
+  await page.getByTestId("real-step-continue").click();
   await expect(page.getByTestId("market-explain-wait")).toBeVisible();
-  // Switching company restarts at step 1; the paper position is marked on the picker.
+  // Browser Back and Forward move between the steps and keep everything.
+  await page.goBack();
+  await expect(page.getByTestId("real-step-screen")).toHaveAttribute("data-step", "trade");
+  await expect(page.getByTestId("market-selected-holding")).toContainText("1.00 paper shares");
+  await page.goForward();
+  await expect(page.getByTestId("real-step-screen")).toHaveAttribute("data-step", "outcome");
+  // Back on the start screen: Apple shows the holding and resumes at the outcome; Costco starts at step 1.
+  await page.getByTestId("focus-close").click();
+  await expect(page.getByTestId("real-company-status-apple")).toContainText(/you hold 1\.00 paper shares/i);
+  await expect(page.getByTestId("real-company-apple")).toHaveAttribute("data-resume", "outcome");
+  await expect(page.getByTestId("real-company-price-apple")).toBeVisible();
   await page.getByTestId("real-company-select-costco").click();
-  await open(1);
-  await expect(page.getByTestId("real-company-select-apple")).toHaveAttribute("aria-label", /you hold paper shares/);
+  await expect(page.getByTestId("real-step-screen")).toHaveAttribute("data-step", "understand");
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)).toBe(false);
 });

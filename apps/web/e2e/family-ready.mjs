@@ -58,20 +58,69 @@ export async function finishOnboarding(page) {
   await page.waitForURL(/\/try\/home$/);
 }
 
-// On phones the real-company lab shows one step at a time. Open step n the way a
-// child would (tap its heading). On desktop every step is open and the toggle
-// is hidden, so this does nothing.
+// Real companies: a start screen and five step screens, one address each
+// (/try/explore/real/<company>/<step>). These helpers move between them the way a child would,
+// in-app (a full page load would reset the in-memory session).
+export const REAL_STEPS = ["understand", "reason", "price", "trade", "outcome"];
+// The old one-page lab numbered 4 steps; tests written for it keep their numbers.
+const LEGACY_STEP = { 1: "understand", 2: "price", 3: "trade", 4: "outcome" };
+
+async function onStartScreen(page) {
+  return page.getByTestId("real-companies-screen").isVisible().catch(() => false);
+}
+/** Choose a company from the start screen (closing a step screen first). Lands on its resume step. */
+export async function selectRealCompany(page, id) {
+  if (!(await onStartScreen(page))) {
+    if (await page.getByTestId("focus-close").count()) await page.getByTestId("focus-close").click();
+    else await page.goto("/try/explore/real");
+    await page.waitForURL(/\/try\/explore\/real$/);
+  }
+  await page.getByTestId("real-company-select-" + id).click();
+  await expect(page.getByTestId("real-step-screen")).toHaveAttribute("data-company", id);
+}
+/** The company of the step screen shown, or null on the start screen. */
+export async function realCompany(page) {
+  const screen = page.getByTestId("real-step-screen");
+  return (await screen.count()) ? screen.getAttribute("data-company") : null;
+}
+/** Open a step by name through the five-step progress bar (or Continue from step 1 to unlock step 2). */
+export async function goRealStep(page, step) {
+  if (!(await realCompany(page))) await selectRealCompany(page, "apple");
+  const screen = page.getByTestId("real-step-screen");
+  if ((await screen.getAttribute("data-step")) === step) return;
+  const company = await realCompany(page);
+  const target = page.getByTestId(`real-progress-${step}`);
+  if (step === "reason" && (await target.getAttribute("href")) === null) {
+    // Step 2 opens once step 1 has been read: Continue from it.
+    await goRealStep(page, "understand");
+    await page.getByTestId("real-step-continue").click();
+  } else {
+    const href = await target.getAttribute("href");
+    if (href === null) throw new Error(`Real companies: step "${step}" is locked for ${company}`);
+    await target.click();
+  }
+  await expect(screen).toHaveAttribute("data-step", step);
+  await expect(screen).toHaveAttribute("data-company", company);
+}
+/** Kept for tests written for the one-page lab: 1 understand, 2 price, 3 trade, 4 outcome. */
 export async function openRealStep(page, n) {
-  await page.getByTestId("real-companies-screen").waitFor();
-  const toggle = page.getByTestId(`step-toggle-${n}`);
-  if (await toggle.isVisible() && (await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+  await goRealStep(page, LEGACY_STEP[n]);
 }
 
 // Real companies ask "why would you choose it?" before a paper buy (issue #130 P2).
 export async function chooseReason(page, name = /many people|schools and businesses|members come back|many shops/i) {
-  await openRealStep(page, 1);
+  await goRealStep(page, "reason");
   await page.getByTestId("real-reason").getByRole("button", { name }).click();
   await page.getByTestId("real-reason-feedback").waitFor();
+}
+
+/** Save a dated price on the price screen. In the pilot build the only source is the hypothetical one. */
+export async function saveRealPrice(page, price, { source = null, date = null } = {}) {
+  await goRealStep(page, "price");
+  if (source) await page.getByTestId("market-quote-source").selectOption(source);
+  if (date) await page.getByTestId("market-quote-date").fill(date);
+  await page.getByTestId("market-price-input").fill(price);
+  await page.getByTestId("market-quote-submit").click();
 }
 
 // Work through any interactive lesson the way a child would: answer each

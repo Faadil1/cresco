@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PILOT, waitForFamilyReady, completeInteractiveLesson } from "./family-ready.mjs";
+import { PILOT, selectRealCompany, waitForFamilyReady, completeInteractiveLesson } from "./family-ready.mjs";
 
 waitForFamilyReady(test);
 
@@ -979,13 +979,12 @@ test("real-company research is separate from fictional holdings and cannot mutat
   await expect(page).toHaveURL(/\/try\/explore\/real$/);
   await expect(tab(page, "Explore")).toHaveAttribute("aria-current", "page");
   await expect(page.getByTestId("real-company-boundary")).toContainText(/no real orders, real balances or accounts/i);
+  for (const name of ["shopify", "microsoft", "costco", "apple"]) await expect(page.getByTestId("real-company-" + name)).toBeVisible();
   for (const name of ["shopify", "microsoft", "costco", "apple"]) {
-    const company = page.getByTestId("real-company-" + name);
-    await expect(company).toBeVisible();
-    await company.getByRole("button").click();
+    await selectRealCompany(page, name);
     const active = page.getByTestId("real-active-company");
     const label = name === "microsoft" ? "Microsoft" : name === "shopify" ? "Shopify" : name === "costco" ? "Costco" : "Apple";
-    await expect(active).toContainText("Understand " + label);
+    await expect(page.getByTestId("real-step-screen")).toContainText(label + " · Step 1 of 5");
     await expect(active).toContainText("Who pays:");
     await active.getByTestId("real-risks").locator("summary").click();
     if (PILOT) {
@@ -997,10 +996,12 @@ test("real-company research is separate from fictional holdings and cannot mutat
       await expect(official).toHaveAttribute("rel", "noopener noreferrer");
     }
   }
-  await expect(page.getByTestId("market-buy")).toBeDisabled();
-  await expect(page.getByTestId("market-sell")).toBeDisabled();
+  // Reading about a company never offers a trade: that screen is locked until a reason and a price exist.
+  await expect(page.getByTestId("market-buy")).toHaveCount(0);
+  await expect(page.getByTestId("real-progress-trade")).not.toHaveAttribute("href", /.+/);
   await expect(page.getByRole("button", { name: /^buy$|^invest$|^trade$/i })).toHaveCount(0);
   await testInfo.attach("real-company-research.png", { body: await page.screenshot(), contentType: "image/png" });
+  await page.getByTestId("focus-close").click();
   await tab(page, "Portfolio").click();
   await expect(page.getByTestId("portfolio-empty")).toBeVisible();
   await expect(page.getByTestId("portfolio-available")).toHaveText("100");
