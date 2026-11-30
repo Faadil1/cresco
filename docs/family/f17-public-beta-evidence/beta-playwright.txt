@@ -1,0 +1,163 @@
+stats: {"startTime": "2026-11-30T14:16:02.933Z", "duration": 195179.938, "expected": 158, "skipped": 4, "unexpected": 0, "flaky": 0}
+passed   [beta-desktop-chromium] family-acceptance-130.spec.mjs :: P2: a child understands Apple and Shopify, sets dated prices, trades on paper and explains the change
+passed   [beta-desktop-chromium] family-acceptance-130.spec.mjs :: P3 (1280x800): within the Key, approve once, decline and stale requests behave exactly
+passed   [beta-desktop-chromium] family-acceptance-130.spec.mjs :: P3 (1440x900): within the Key, approve once, decline and stale requests behave exactly
+passed   [beta-desktop-chromium] family-acceptance-132.spec.mjs :: P0 (1280x800): a jump ahead is never a dead end; keyboard only to the reason, then buy 0.25
+passed   [beta-desktop-chromium] family-acceptance-132.spec.mjs :: P0 (1440x900): a jump ahead is never a dead end; keyboard only to the reason, then buy 0.25
+passed   [beta-desktop-chromium] family-acceptance-132.spec.mjs :: P1: all 17 Child lessons teach through activities and complete exactly once
+passed   [beta-desktop-chromium] family-acceptance-132.spec.mjs :: prices: automatic data is honestly unavailable, and an old manual price is flagged as stale
+passed   [beta-desktop-chromium] family-acceptance-132.spec.mjs :: visual: motion respects reduced-motion, the goal jar is described, the trail stays a plain list
+passed   [beta-desktop-chromium] family-acceptance-135.spec.mjs :: Learn explains a personalised next lesson that sits in another chapter, and shows it on the trail
+passed   [beta-desktop-chromium] family-acceptance-135.spec.mjs :: Parent overview leads with what needs the Parent, says it is simulated, and keeps the Key one tap away
+passed   [beta-desktop-chromium] family-acceptance-135.spec.mjs :: desktop lessons keep the navigation right under the activity
+passed   [beta-desktop-chromium] family-acceptance-135.spec.mjs :: illustrations are decorative: banners keep a single h1 and no image without a name
+passed   [beta-desktop-chromium] family-acceptance-135.spec.mjs :: real companies: a visible path from understanding to a paper trade, with both books kept apart
+passed   [beta-desktop-chromium] family-acceptance-136.spec.mjs :: Real companies: Shopify step by step, the desk shows the position, a same-day second price, sells and explains
+passed   [beta-desktop-chromium] family-acceptance-136.spec.mjs :: all seven Parent lessons are interactive, explain wrong answers, complete once and change nothing else
+passed   [beta-desktop-chromium] family-acceptance-136.spec.mjs :: desktop onboarding keeps Back and Next right under the choices
+passed   [beta-desktop-chromium] family-acceptance-136.spec.mjs :: secondary screens share the identity: one h1, named images, no overflow
+passed   [beta-desktop-chromium] family-audit-71a01bf.spec.mjs :: F14: restarting the paper portfolio asks first, and Keep cancels
+passed   [beta-desktop-chromium] family-audit-71a01bf.spec.mjs :: F2: a double-click on Paper buy or Paper sell makes exactly one trade; a later deliberate click makes another
+passed   [beta-desktop-chromium] family-audit-71a01bf.spec.mjs :: F3: recent paper activity lists the three newest trades, newest first
+passed   [beta-desktop-chromium] family-audit-71a01bf.spec.mjs :: F4 + F13: after approved exceptions the Parent can still tighten the Key; the summary list is well formed and targets are large
+passed   [beta-desktop-chromium] family-audit-71a01bf.spec.mjs :: F8/F9/F10/F11: price and date limits are explained, the default date is local today, and Buy is in view after saving
+passed   [beta-desktop-chromium] family-pilot-readiness.spec.mjs :: N1 (pilot build): every pilot journey runs with zero third-party requests, and no chart can be opened
+passed   [beta-desktop-chromium] family-pilot-readiness.spec.mjs :: N4: a hypothetical practice price is labelled as invented on the quote, the desk activity, the holding and the history
+passed   [beta-desktop-chromium] family-pilot-readiness.spec.mjs :: N5: the restart dialog takes focus, keeps Tab inside, closes on Escape and returns focus
+passed   [beta-desktop-chromium] family-pilot-readiness.spec.mjs :: N9: held Enter, rapid clicks and keyboard activation each make one trade; a later deliberate trade still works
+passed   [beta-desktop-chromium] family-pilot-readiness.spec.mjs :: pilot build: hypothetical prices only, no chart wording, no outside links anywhere a child can reach
+passed   [beta-desktop-chromium] family-pilot-readiness.spec.mjs :: pilot build: trying to open an outside source (click, double-click, Enter, middle-click) goes nowhere and sends nothing
+passed   [beta-desktop-chromium] family-real-journey.spec.mjs :: Back and Continue sit in the same place on every step, and Continue only opens what is earned
+passed   [beta-desktop-chromium] family-real-journey.spec.mjs :: Portfolio · Paper dollars: Paper sell opens that company's own trade screen
+passed   [beta-desktop-chromium] family-real-journey.spec.mjs :: every step has its own address; unknown ones are 404; each screen has one h1 and no inner scrolling
+passed   [beta-desktop-chromium] family-real-journey.spec.mjs :: returning resumes at the right step; repeat trades, a sell and a new price never repeat the lessons
+passed   [beta-desktop-chromium] family-real-world.spec.mjs :: A dated user-entered price powers a separate offline paper portfolio with P&L
+passed   [beta-desktop-chromium] family-real-world.spec.mjs :: Real-world research stays offline until a chart is explicitly requested
+passed   [beta-desktop-chromium] family-real-world.spec.mjs :: each step is its own screen: price comes before trade, nothing scrolls inside the page
+passed   [beta-desktop-chromium] family-real-world.spec.mjs :: paper trading blocks impossible quote, overspending and selling shares not owned
+passed   [beta-desktop-chromium] family-redesign.spec.mjs :: A10: keyboard users reach the main action and the switches, with visible state
+passed   [beta-desktop-chromium] family-redesign.spec.mjs :: A1: the public landing and the classic lab render (they returned HTTP 500 at the baseline)
+passed   [beta-desktop-chromium] family-redesign.spec.mjs :: A2: Home shows the next step, the learning loop and the wallet, and the loop fills in as real things happen
+passed   [beta-desktop-chromium] family-redesign.spec.mjs :: A3/A7: real-company journey: business, source and date, opt-in chart, paper trade, explain the result
+passed   [beta-desktop-chromium] family-redesign.spec.mjs :: A3: the real-company journey guides one screen at a time and resumes where the Child left off
+passed   [beta-desktop-chromium] family-redesign.spec.mjs :: A5/A6: every main page carries exactly one reality tag, and the two worlds never share a page
+passed   [beta-desktop-chromium] family-redesign.spec.mjs :: A8: Parent journey: what needs you first, the same loop, a dated activity list, and a request decided once
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: Home shows goal, today's mission and navigation in the first screen, and each destination has its own content
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: Parent first: own dashboard, no identity capture, learning and Key visible, then the Child path later
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: Profile can start over for a new family without a reload, and nothing carries over
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: a Parent can start first, with their own lens, and nothing is pre-filled for them
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: a declined request teaches the Child why and leads to a smaller choice
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: a fictional person's dilemma stays with the Child, Parent and receipt without granting authority
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: a new local family session never inherits the previous simulated family's decisions
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: a second identical ask is blocked as already sent, and a Key change shows the Child an expired ask
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: an interactive lesson teaches through a decision, a goal to reach and a retryable check (issue #130)
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: changing the Key makes an earlier request stale, and learning never changes the Key
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: child first: lesson, Mina, blocked ask, Parent once, receipt, Portfolio, each returning to a contextual Home mission
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: deep links and refresh: empty states point to the right chapter, bad ids are 404
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: empty Portfolio teaches real portfolio mechanics without inventing a holding or changing My Key
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: exhausted credits and a duplicate request are explained before the click and cannot be sent
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: hands-on grocery and price-risk labs calculate consequences without changing the child's credit balance
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: landing leads into the story, with the free lab still available
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: one client-side journey keeps a single state across real pages, Back and Forward
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: real-company research is separate from fictional holdings and cannot mutate practice credits
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: setup uses separate readable screens, then the durable five-destination app takes over
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: the expanded curriculum has 17 Child lessons and 7 Parent lessons with multiple learning steps
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: the first mobile story decision and a fictional person's problem are visible without scrolling
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: the goal chapter records an actual Child choice rather than silently accepting the default
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: the header always names the right lens, including Parent lessons and Together
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: the lab and the story share one practice state
+passed   [beta-desktop-chromium] family-story-journey.spec.mjs :: the whole story: goal, lesson, research, blocked choice, Parent approval, receipt, replay, together
+passed   [beta-mobile-chromium] family-acceptance-130.spec.mjs :: P2: a child understands Apple and Shopify, sets dated prices, trades on paper and explains the change
+passed   [beta-mobile-chromium] family-acceptance-130.spec.mjs :: P3 (1280x800): within the Key, approve once, decline and stale requests behave exactly
+passed   [beta-mobile-chromium] family-acceptance-130.spec.mjs :: P3 (1440x900): within the Key, approve once, decline and stale requests behave exactly
+passed   [beta-mobile-chromium] family-acceptance-130.spec.mjs :: P3 (phone): within the Key, approve once, decline and stale requests behave exactly
+passed   [beta-mobile-chromium] family-acceptance-132.spec.mjs :: P0 (1280x800): a jump ahead is never a dead end; keyboard only to the reason, then buy 0.25
+passed   [beta-mobile-chromium] family-acceptance-132.spec.mjs :: P0 (1440x900): a jump ahead is never a dead end; keyboard only to the reason, then buy 0.25
+passed   [beta-mobile-chromium] family-acceptance-132.spec.mjs :: P0 (phone, touch): a jump ahead is never a dead end; tap through to the reason, then buy 0.25
+passed   [beta-mobile-chromium] family-acceptance-132.spec.mjs :: P1: all 17 Child lessons teach through activities and complete exactly once
+passed   [beta-mobile-chromium] family-acceptance-132.spec.mjs :: prices: automatic data is honestly unavailable, and an old manual price is flagged as stale
+passed   [beta-mobile-chromium] family-acceptance-132.spec.mjs :: visual: motion respects reduced-motion, the goal jar is described, the trail stays a plain list
+passed   [beta-mobile-chromium] family-acceptance-135.spec.mjs :: Learn explains a personalised next lesson that sits in another chapter, and shows it on the trail
+passed   [beta-mobile-chromium] family-acceptance-135.spec.mjs :: Parent overview leads with what needs the Parent, says it is simulated, and keeps the Key one tap away
+passed   [beta-mobile-chromium] family-acceptance-135.spec.mjs :: desktop lessons keep the navigation right under the activity
+passed   [beta-mobile-chromium] family-acceptance-135.spec.mjs :: illustrations are decorative: banners keep a single h1 and no image without a name
+passed   [beta-mobile-chromium] family-acceptance-135.spec.mjs :: real companies: a visible path from understanding to a paper trade, with both books kept apart
+passed   [beta-mobile-chromium] family-acceptance-136.spec.mjs :: Real companies: Shopify step by step, the desk shows the position, a same-day second price, sells and explains
+passed   [beta-mobile-chromium] family-acceptance-136.spec.mjs :: all seven Parent lessons are interactive, explain wrong answers, complete once and change nothing else
+passed   [beta-mobile-chromium] family-acceptance-136.spec.mjs :: desktop onboarding keeps Back and Next right under the choices
+passed   [beta-mobile-chromium] family-acceptance-136.spec.mjs :: secondary screens share the identity: one h1, named images, no overflow
+passed   [beta-mobile-chromium] family-audit-71a01bf.spec.mjs :: F14: restarting the paper portfolio asks first, and Keep cancels
+passed   [beta-mobile-chromium] family-audit-71a01bf.spec.mjs :: F2: a double-click on Paper buy or Paper sell makes exactly one trade; a later deliberate click makes another
+passed   [beta-mobile-chromium] family-audit-71a01bf.spec.mjs :: F3: recent paper activity lists the three newest trades, newest first
+passed   [beta-mobile-chromium] family-audit-71a01bf.spec.mjs :: F4 + F13: after approved exceptions the Parent can still tighten the Key; the summary list is well formed and targets are large
+passed   [beta-mobile-chromium] family-audit-71a01bf.spec.mjs :: F8/F9/F10/F11: price and date limits are explained, the default date is local today, and Buy is in view after saving
+passed   [beta-mobile-chromium] family-pilot-readiness.spec.mjs :: N1 (pilot build): every pilot journey runs with zero third-party requests, and no chart can be opened
+passed   [beta-mobile-chromium] family-pilot-readiness.spec.mjs :: N4: a hypothetical practice price is labelled as invented on the quote, the desk activity, the holding and the history
+passed   [beta-mobile-chromium] family-pilot-readiness.spec.mjs :: N5: the restart dialog takes focus, keeps Tab inside, closes on Escape and returns focus
+passed   [beta-mobile-chromium] family-pilot-readiness.spec.mjs :: N9: held Enter, rapid clicks and keyboard activation each make one trade; a later deliberate trade still works
+passed   [beta-mobile-chromium] family-pilot-readiness.spec.mjs :: pilot build: hypothetical prices only, no chart wording, no outside links anywhere a child can reach
+passed   [beta-mobile-chromium] family-pilot-readiness.spec.mjs :: pilot build: trying to open an outside source (click, double-click, Enter, middle-click) goes nowhere and sends nothing
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: Child Explore research has search, compare and risk questions without granting authority
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: Parent and Child have independent interactive learning paths with the same family check-in
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: a declined request tells the Child what happened and how to recover
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: landing explains the whole idea and shows the main action on first screen on iPhone
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: learning actions lead to relevant Parent and Child practice screens on mobile
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: outcome, limit preview and recovery are visible on desktop
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: outcome, limit preview and recovery are visible on iPhone
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: public Family Worker refuses historical API and finance routes on direct GET
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: public Family gives Child + Parent a complete practice loop without sign-in or backend
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: restores a sourced and illustrated original Cresco Child lesson behind the Family-only route
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: shows a personalized Child goal in the Parent dashboard with distinct desktop learning paths
+passed   [beta-mobile-chromium] family-public-demo.spec.mjs :: visitor enters both profiles and historical routes remain unavailable
+passed   [beta-mobile-chromium] family-real-journey.spec.mjs :: Back and Continue sit in the same place on every step, and Continue only opens what is earned
+passed   [beta-mobile-chromium] family-real-journey.spec.mjs :: Portfolio · Paper dollars: Paper sell opens that company's own trade screen
+passed   [beta-mobile-chromium] family-real-journey.spec.mjs :: every step has its own address; unknown ones are 404; each screen has one h1 and no inner scrolling
+passed   [beta-mobile-chromium] family-real-journey.spec.mjs :: returning resumes at the right step; repeat trades, a sell and a new price never repeat the lessons
+passed   [beta-mobile-chromium] family-real-world.spec.mjs :: A dated user-entered price powers a separate offline paper portfolio with P&L
+passed   [beta-mobile-chromium] family-real-world.spec.mjs :: Real-world research stays offline until a chart is explicitly requested
+passed   [beta-mobile-chromium] family-real-world.spec.mjs :: each step is its own screen: price comes before trade, nothing scrolls inside the page
+passed   [beta-mobile-chromium] family-real-world.spec.mjs :: paper trading blocks impossible quote, overspending and selling shares not owned
+passed   [beta-mobile-chromium] family-redesign.spec.mjs :: A10: keyboard users reach the main action and the switches, with visible state
+passed   [beta-mobile-chromium] family-redesign.spec.mjs :: A1: the public landing and the classic lab render (they returned HTTP 500 at the baseline)
+passed   [beta-mobile-chromium] family-redesign.spec.mjs :: A2: Home shows the next step, the learning loop and the wallet, and the loop fills in as real things happen
+passed   [beta-mobile-chromium] family-redesign.spec.mjs :: A3/A7: real-company journey: business, source and date, opt-in chart, paper trade, explain the result
+passed   [beta-mobile-chromium] family-redesign.spec.mjs :: A3: the real-company journey guides one screen at a time and resumes where the Child left off
+passed   [beta-mobile-chromium] family-redesign.spec.mjs :: A5/A6: every main page carries exactly one reality tag, and the two worlds never share a page
+passed   [beta-mobile-chromium] family-redesign.spec.mjs :: A8: Parent journey: what needs you first, the same loop, a dated activity list, and a request decided once
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: Home shows goal, today's mission and navigation in the first screen, and each destination has its own content
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: Parent first: own dashboard, no identity capture, learning and Key visible, then the Child path later
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: Profile can start over for a new family without a reload, and nothing carries over
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: a Parent can start first, with their own lens, and nothing is pre-filled for them
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: a declined request teaches the Child why and leads to a smaller choice
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: a fictional person's dilemma stays with the Child, Parent and receipt without granting authority
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: a new local family session never inherits the previous simulated family's decisions
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: a second identical ask is blocked as already sent, and a Key change shows the Child an expired ask
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: an interactive lesson teaches through a decision, a goal to reach and a retryable check (issue #130)
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: changing the Key makes an earlier request stale, and learning never changes the Key
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: child first: lesson, Mina, blocked ask, Parent once, receipt, Portfolio, each returning to a contextual Home mission
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: deep links and refresh: empty states point to the right chapter, bad ids are 404
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: empty Portfolio teaches real portfolio mechanics without inventing a holding or changing My Key
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: exhausted credits and a duplicate request are explained before the click and cannot be sent
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: hands-on grocery and price-risk labs calculate consequences without changing the child's credit balance
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: landing leads into the story, with the free lab still available
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: one client-side journey keeps a single state across real pages, Back and Forward
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: real-company research is separate from fictional holdings and cannot mutate practice credits
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: setup uses separate readable screens, then the durable five-destination app takes over
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: the expanded curriculum has 17 Child lessons and 7 Parent lessons with multiple learning steps
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: the first mobile story decision and a fictional person's problem are visible without scrolling
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: the goal chapter records an actual Child choice rather than silently accepting the default
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: the header always names the right lens, including Parent lessons and Together
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: the lab and the story share one practice state
+passed   [beta-mobile-chromium] family-story-journey.spec.mjs :: the whole story: goal, lesson, research, blocked choice, Parent approval, receipt, replay, together
+passed   [beta-security] family-beta-public.spec.mjs :: HTTPS-only headers apply on the hosted name
+passed   [beta-security] family-beta-public.spec.mjs :: a journey through every area leaves no cookie or storage behind and contacts only this site
+passed   [beta-security] family-beta-public.spec.mjs :: canonical, internal and build-output paths are 404; traversal variants never reach them
+passed   [beta-security] family-beta-public.spec.mjs :: every Family page and the disclosure page is public, hardened, cookie-free and carries the beta notice
+passed   [beta-security] family-beta-public.spec.mjs :: hashed build assets are served by the asset platform with the beta headers and contain no canonical or Solana code
+passed   [beta-security] family-beta-public.spec.mjs :: one client is limited to 300 Worker requests per minute (429 with Retry-After); other clients are unaffected
+passed   [beta-security] family-beta-public.spec.mjs :: only GET and HEAD
+passed   [beta-security] family-beta-public.spec.mjs :: the disclosure page states beta, simulation, simulated parent controls and privacy
+skipped  [beta-desktop-chromium] family-acceptance-130.spec.mjs :: P3 (phone): within the Key, approve once, decline and stale requests behave exactly
+skipped  [beta-desktop-chromium] family-acceptance-132.spec.mjs :: P0 (phone, touch): a jump ahead is never a dead end; tap through to the reason, then buy 0.25
+skipped  [beta-desktop-chromium] family-pilot-readiness.spec.mjs :: normal build keeps the opt-in chart, the full source list and outside links
+skipped  [beta-mobile-chromium] family-pilot-readiness.spec.mjs :: normal build keeps the opt-in chart, the full source list and outside links

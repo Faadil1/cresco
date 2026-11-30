@@ -34,3 +34,7 @@ export const FAMILY_WORKER_SPECS = [...new Set([...FAMILY_WORKER_MOBILE_SPECS, .
 // F16: adversarial access, isolation and header checks that run ONLY against the private staging
 // artifact through the local review harness (playwright.family-staging.config.mjs).
 export const FAMILY_STAGING_ONLY_SPECS = ["family-staging-security.spec.mjs"];
+
+// Public Family beta: public-exposure, abuse and disclosure checks that run ONLY against the beta
+// artifact (playwright.family-beta.config.mjs).
+export const FAMILY_BETA_ONLY_SPECS = ["family-beta-public.spec.mjs"];
