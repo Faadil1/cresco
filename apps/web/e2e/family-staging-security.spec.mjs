@@ -21,7 +21,7 @@ const signingKey = () => createPrivateKey(state.privateKeyPem);
 const b64u = v => Buffer.from(v).toString("base64url");
 function token(over = {}, { signer = signingKey(), kid = state.kid, alg = "RS256" } = {}) {
   const now = Math.floor(Date.now() / 1000);
-  const claims = { aud: [state.aud], iss: `https://${state.team}`, email: state.approved, iat: now, nbf: now, exp: now + 600, type: "app", ...over };
+  const claims = { aud: [state.aud], iss: state.localIss, email: state.approved, iat: now, nbf: now, exp: now + 600, type: "app", ...over };
   const head = b64u(JSON.stringify({ alg, kid, typ: "JWT" }));
   const body = b64u(JSON.stringify(claims));
   return `${head}.${body}.${b64u(createSign("RSA-SHA256").update(`${head}.${body}`).sign(signer))}`;
@@ -87,6 +87,12 @@ test.describe("anonymous and invalid identities are denied on the Worker itself 
     "service token without email": () => token({ email: undefined, common_name: "svc" }),
     "attacker-generated key": () => token({}, { signer: generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey }),
     "alg none": () => token().split(".").slice(0, 2).join(".") + ".",
+    "exp as a string": () => token({ exp: String(Math.floor(Date.now() / 1000) + 600) }),
+    "nbf as a string": () => token({ nbf: "0" }),
+    "missing iat": () => token({ iat: undefined }),
+    "lifetime over 24 h": () => token({ exp: Math.floor(Date.now() / 1000) + 25 * 3600 }),
+    "10-year token": () => token({ exp: Math.floor(Date.now() / 1000) + 315_360_000 }),
+    "token for a real team's issuer": () => token({ iss: "https://f16-hosted-simulation.cloudflareaccess.com" }),
     "random string": () => "not-a-token",
   };
   for (const [label, make] of Object.entries(invalid)) {
@@ -156,13 +162,13 @@ test.describe("approved adult cofounder (via the simulated Access edge)", () => 
     }
     expect((await raw(EDGE, "/try", { method: "HEAD" })).status).toBe(200);
   });
-  test("every client build asset is served hardened and immutable, and none contains canonical or Solana code", async () => {
+  test("every client build asset is served hardened and never cacheable, and none contains canonical or Solana code", async () => {
     expect(clientAssets.length).toBeGreaterThan(20);
     for (const path of clientAssets) {
       const res = await raw(EDGE, path);
       expect(res.status, path).toBe(200);
       expectHardened(res, path);
-      expect(res.headers["cache-control"], path).toBe("private, max-age=31536000, immutable");
+      expect(res.headers["cache-control"], path).toBe("private, no-store");
       expect(res.body, path).not.toMatch(/tradingview|PublicKey|Keypair|rpc-websockets|worlds-fair|cresco-backend|stocklana/i);
     }
   });
@@ -226,5 +232,86 @@ test.describe("browser: CSP, framing and third-party requests", () => {
       setTimeout(() => resolve(window.__f16data), 500);
     }));
     expect(dataRan).toBe(false);
+  });
+});
+
+test.describe("P0: no configured key set can replace the Access team's keys (exact artifact, hosted simulation)", () => {
+  const attackerToken = (over = {}, kid = state.attackerKid) => token({ email: state.attacker, ...over }, { signer: createPrivateKey(state.attackerPrivateKeyPem), kid });
+  const HOSTED_STATIC = new URL(`http://127.0.0.1:${3103}`);
+  const HOSTED_LOOPBACK_TEAM = new URL(`http://127.0.0.1:${3104}`);
+  const SHUTDOWN = new URL(`http://127.0.0.1:${3105}`);
+  test("review Worker: CRESCO_ACCESS_JWKS holds the attacker's key set, yet attacker tokens are refused", async () => {
+    for (const t of [attackerToken(), attackerToken({ email: state.approved }), attackerToken({}, state.kid)]) {
+      const res = await raw(WORKER, "/try", { headers: { "cf-access-jwt-assertion": t } });
+      expect(res.status).toBe(403);
+      expectHardened(res, "attacker");
+    }
+    expect((await raw(WORKER, "/try", { headers: { "cf-access-jwt-assertion": token() } })).status).toBe(200);
+  });
+  test("hosted simulation (https://family-review.example.org, real-form team, attacker key set + attacker allowlisted): attacker refused", async () => {
+    for (const iss of [`https://${state.hostedTeam}`, state.localIss]) {
+      for (const kid of [state.attackerKid, state.kid]) {
+        const res = await raw(HOSTED_STATIC, "/try", { headers: { "cf-access-jwt-assertion": attackerToken({ iss }, kid) } });
+        expect(res.status, `${iss} ${kid}`).toBe(403);
+        expectHardened(res, "hosted attacker");
+        expect(res.headers["strict-transport-security"]).toBe("max-age=31536000");
+        expect(res.headers["content-security-policy"]).toContain("upgrade-insecure-requests");
+      }
+    }
+    const anon = await raw(HOSTED_STATIC, "/_next/static/chunks/" + clientAssets.find(p => p.includes("/chunks/")).split("/").pop());
+    expect(anon.status).toBe(403);
+  });
+  test("hosted simulation with a loopback (local-review) team: every request 503, even with a valid review token", async () => {
+    for (const path of ["/try", "/", clientAssets[0]]) {
+      const res = await raw(HOSTED_LOOPBACK_TEAM, path, { headers: { "cf-access-jwt-assertion": token() } });
+      expect(res.status, path).toBe(503);
+      expectHardened(res, path);
+    }
+  });
+  test("emergency shutdown state (allowlist secret deleted): every request 503, valid token or not", async () => {
+    for (const path of ["/try", "/", clientAssets[0], "/try/home.rsc"]) {
+      for (const headers of [{}, { "cf-access-jwt-assertion": token() }]) {
+        const res = await raw(SHUTDOWN, path, { headers });
+        expect(res.status, path).toBe(503);
+        expect(res.body).toBe("Private review is not configured. Access is denied.");
+      }
+    }
+  });
+  test("the Worker fetched keys only from its team's certs endpoint", async () => {
+    const live = JSON.parse(readFileSync(join(tmpdir(), "cresco-family-staging-review", "state.json"), "utf8"));
+    expect(live.certRequests.length).toBeGreaterThan(0);
+    expect(new Set(live.certRequests)).toEqual(new Set(["GET /cdn-cgi/access/certs"]));
+  });
+});
+
+test.describe("P1: nothing protected survives logout/revocation in the browser cache", () => {
+  test("after revocation a previously loaded page, Back navigation and every previously fetched asset are refused", async ({ browser }) => {
+    let revoked = false;
+    const edge = http.createServer((req, res) => {
+      const headers = { ...req.headers, host: WORKER.host };
+      delete headers["cf-access-jwt-assertion"];
+      if (!revoked) headers["cf-access-jwt-assertion"] = token();
+      const up = http.request({ host: WORKER.hostname, port: WORKER.port, method: req.method, path: req.url, headers }, r => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+      req.pipe(up);
+    });
+    await new Promise(r => edge.listen(3110, "127.0.0.1", r));
+    try {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      await page.goto("http://127.0.0.1:3110/try/home", { waitUntil: "networkidle" });
+      const assets = await page.evaluate(() => performance.getEntriesByType("resource").map(e => e.name).filter(n => n.includes("/_next/static/")));
+      expect(assets.length).toBeGreaterThan(3);
+      await page.goto("http://127.0.0.1:3110/try/learn", { waitUntil: "networkidle" });
+      revoked = true;
+      expect((await page.reload()).status()).toBe(403);
+      const back = await page.goBack();
+      expect(back?.status() ?? 403).toBe(403);
+      await expect(page.locator("body")).toContainText("Private review");
+      const statuses = await page.evaluate(urls => Promise.all(urls.map(u => fetch(u).then(r => r.status))), assets);
+      expect(new Set(statuses)).toEqual(new Set([403]));
+      await context.close();
+    } finally {
+      edge.close();
+    }
   });
 });

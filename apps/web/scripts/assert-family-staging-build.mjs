@@ -41,7 +41,8 @@ check(config.observability?.enabled === false, "Workers Logs/observability off (
 const vars = config.vars ?? {};
 check(Object.keys(vars).sort().join(",") === "CRESCO_ACCESS_AUD,CRESCO_ACCESS_TEAM_DOMAIN", `only the two access vars are declared (got ${Object.keys(vars).join(",")})`);
 check(vars.CRESCO_ACCESS_TEAM_DOMAIN === "" && vars.CRESCO_ACCESS_AUD === "", "access vars are empty in the repository artifact (deploy without review = 503 for everyone)");
-check(!("CRESCO_ACCESS_JWKS" in vars) && !("CRESCO_STAGING_ALLOWED_EMAIL_SHA256" in vars), "no local-review JWKS and no allowlist in the artifact");
+check(!Object.keys(vars).some(k => /JWK|KEY|CERT/i.test(k)) && !("CRESCO_STAGING_ALLOWED_EMAIL_SHA256" in vars), "no key-material variable and no allowlist in the artifact");
+check(config.upload_source_maps === false, "upload_source_maps is false (the artifact ships no source maps; wrangler deploy must not look for them)");
 
 // 2. Transitive inventory from source maps (before removing them): which source files and
 //    packages were actually bundled into the client and server outputs.
@@ -53,6 +54,13 @@ for (const root of roots) for (const file of walk(root)) if (file.endsWith(".map
     for (const s of JSON.parse(readFileSync(file, "utf8")).sources ?? []) sources.add(s.replace(/\\/g, "/").replace(/^(\.\.\/)+/, ""));
   } catch { /* unreadable map: counted, not inventoried */ }
   rmSync(file);
+}
+// Remove the now-dangling sourceMappingURL comments so nothing (wrangler, browsers) looks for maps.
+let mapRefsStripped = 0;
+for (const root of roots) for (const file of walk(root)) if (/\.(m?js|css)$/.test(file)) {
+  const text = readFileSync(file, "utf8");
+  const next = text.replace(/\n?(?:\/\/[#@] sourceMappingURL=[^\n]*|\/\*# sourceMappingURL=[^*]*\*\/)\s*$/, "\n");
+  if (next !== text) { writeFileSync(file, next); mapRefsStripped++; }
 }
 const packages = new Set();
 const appSources = new Set();
@@ -94,6 +102,14 @@ for (const file of files) {
   if (text.includes("Charts are turned off in this supervised session")) pilotMarker = true;
   for (const [re, label] of MARKERS) if (re.test(text)) (markerHits[label] ??= []).push(rel(file));
 }
+const leftoverMaps = files.filter(f => f.endsWith(".map"));
+const leftoverRefs = files.filter(f => /\.(m?js|css)$/.test(f) && /sourceMappingURL=/.test(readFileSync(f, "utf8").slice(-300)));
+check(leftoverMaps.length === 0 && leftoverRefs.length === 0, `no source maps and no trailing sourceMappingURL references (${mapRefsStripped} stripped; left: ${[...leftoverMaps, ...leftoverRefs].map(rel).join(",") || "none"})`);
+// P0: the deployable Worker has no static/configured key path. Its only key source is the team's certs URL.
+const serverText = walk(join(web, "dist/server")).filter(f => f.endsWith(".js")).map(f => readFileSync(f, "utf8")).join("\n");
+check(!/_JWKS|JWKS_JSON|staticJwks/.test(serverText), "the Worker bundle contains no static-JWKS variable or code path");
+check((serverText.match(/\/cdn-cgi\/access\/certs/g) ?? []).length === 1, "the Worker bundle names exactly one key source (<team origin>/cdn-cgi/access/certs)");
+check(serverText.includes("private, no-store") && !/private, max-age=31536000, immutable/.test(serverText), "protected responses, assets included, are private, no-store");
 for (const [, label] of MARKERS) check(!markerHits[label], `no ${label} in ${scanned} text files${markerHits[label] ? ": " + markerHits[label].join(", ") : ""}`);
 check(pilotMarker, "pilot wording present (hypothetical prices, charts off)");
 check(!files.some(f => /(^|[\\/])\.env|\.dev\.vars$/.test(f)), "no .env or .dev.vars file in the artifact");
@@ -152,7 +168,7 @@ const manifest = {
   builtAt: new Date().toISOString(),
   node: process.version,
   platform: process.platform,
-  scan: { files: scanned, sourceMapsInventoriedAndRemoved: maps, tradingviewHits: 0, pilotMarker },
+  scan: { files: scanned, sourceMapsInventoriedAndRemoved: maps, sourceMapReferencesStripped: mapRefsStripped, tradingviewHits: 0, pilotMarker },
   routes: routeList,
   serverBareImports: [...bareImports].sort(),
   bundledPackages: [...packages].sort(),

@@ -27,7 +27,8 @@ check(manifest.kind === "cresco-family-staging-artifact", "manifest is a Cresco 
 check(manifest.worker === "cresco-family-staging" && config.name === "cresco-family-staging", "artifact targets only the new Worker cresco-family-staging");
 check(config.workers_dev === false && config.preview_urls === false && !config.routes?.length && !config.route, "artifact is sealed: no workers.dev, preview URLs or routes");
 check(config.assets?.run_worker_first === true, "every request runs the access gate first");
-check(config.vars?.CRESCO_ACCESS_TEAM_DOMAIN === "" && config.vars?.CRESCO_ACCESS_AUD === "" && !("CRESCO_ACCESS_JWKS" in (config.vars ?? {})), "artifact carries no access configuration (fails closed until reviewed values are supplied)");
+check(config.vars?.CRESCO_ACCESS_TEAM_DOMAIN === "" && config.vars?.CRESCO_ACCESS_AUD === "" && Object.keys(config.vars ?? {}).length === 2, "artifact carries no access configuration (fails closed until reviewed values are supplied)");
+check(config.upload_source_maps === false, "upload_source_maps is false (no source maps ship; wrangler deploy does not look for them)");
 check(manifest.scan?.tradingviewHits === 0 && manifest.scan?.pilotMarker === true, "the build's own scan passed (0 TradingView, pilot wording present)");
 check(Array.isArray(manifest.routes) && manifest.routes.length === 24 && manifest.routes.every(r => r === "/" || r.startsWith("/try")), "route table is the 24 Family routes only");
 check(!manifest.bundledPackages?.some(p => p.startsWith("@solana/") || ["jayson", "stream-json", "uuid"].includes(p)), "no Solana-chain advisory package bundled");

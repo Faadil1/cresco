@@ -42,6 +42,10 @@ if (familyBuild) {
 }
 
 export default defineConfig({
+  // F16 staging: generate source maps for every environment so the build check can inventory the
+  // exact bundled sources and packages; the check then deletes every map and map reference, and
+  // the staging Worker config sets upload_source_maps: false.
+  ...(staging ? { build: { sourcemap: true }, environments: { client: { build: { sourcemap: true } }, rsc: { build: { sourcemap: true } }, ssr: { build: { sourcemap: true } } } } : {}),
   define: {
     "process.env.NEXT_PUBLIC_CRESCO_BUILD_SHA": JSON.stringify(process.env.NEXT_PUBLIC_CRESCO_BUILD_SHA),
     "process.env.NEXT_PUBLIC_CRESCO_FAMILY_ONLY": JSON.stringify(familyBuild ? "1" : "0"),

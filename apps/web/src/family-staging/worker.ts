@@ -57,7 +57,7 @@ const familyStagingWorker = {
       if (!STATIC_ASSET.test(path)) return denial(404, nonce, https);
       const asset = await env.ASSETS.fetch(new Request(new URL(path, url), { method: request.method }));
       if (asset.status !== 200) return denial(404, nonce, https);
-      return hardenResponse(asset, { nonce, https, immutableAsset: true });
+      return hardenResponse(asset, { nonce, https });
     }
 
     if (!familyWebRouteAllowed(pagePath(path))) return denial(404, nonce, https);

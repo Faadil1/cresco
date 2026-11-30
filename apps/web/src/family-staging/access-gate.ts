@@ -7,10 +7,13 @@
  * Every request that reaches the staging Worker, on ANY hostname that routes to it
  * (custom domain, workers.dev, preview/version URL, alternate route), must carry a valid
  * Cloudflare Access application token in the `Cf-Access-Jwt-Assertion` header:
- *   - RS256 signature by a key of the configured Access team (JWKS from the team domain);
- *   - `aud` contains the configured Access application AUD tag;
- *   - `iss` is exactly https://<team domain>;
- *   - not expired, not used before `nbf`/`iat` (60 s clock leeway);
+ *   - RS256 signature by a key published by the configured Access team, fetched from
+ *     https://<team>.cloudflareaccess.com/cdn-cgi/access/certs (the ONLY key source: there is no
+ *     static or configured key set, and no variable can supply or override keys);
+ *   - `aud` contains the configured Access application AUD tag; `iss` is exactly the team origin;
+ *   - numeric `exp` and `iat` (and `nbf` if present), not expired, not in the future (60 s leeway),
+ *     and a lifetime `exp - iat` of at most 24 h (the staging Access session is 8 h; Access app
+ *     tokens expire with the session, so a longer-lived token means a misconfigured application);
  *   - an `email` claim (service tokens, which have none, are refused);
  *   - SHA-256(lower-cased email) is in the configured allowlist of approved adult cofounders.
  * Missing or invalid configuration denies every request (503). No secret link, query string,
@@ -18,24 +21,26 @@
  * the hostname is the primary control; this gate makes a missing or misrouted Access policy
  * fail closed instead of open.
  *
+ * LOCAL REVIEW ONLY: the team may instead be `127.0.0.1:<port>` (the review harness's own key
+ * endpoint, http://127.0.0.1:<port>/cdn-cgi/access/certs, issuer http://127.0.0.1:<port>). That form
+ * is accepted only when the request itself arrives on a loopback host; on any other host it is a
+ * configuration error (503). A hosted Worker also cannot reach a loopback address.
+ *
+ * Signing keys are cached per isolate for 10 minutes; an unknown key id triggers a refetch at most
+ * every 30 s. A key Cloudflare withdraws can therefore stay trusted for up to 10 minutes; the
+ * immediate shutdown is deleting the allowlist secret (every request 503).
+ *
  * No email address is stored in the repository: the allowlist holds SHA-256 hex digests and is
  * supplied as a Worker secret at deployment time.
  */
 
 export type StagingEnv = {
-  /** e.g. "example-team.cloudflareaccess.com" (Worker var). */
+  /** "<team>.cloudflareaccess.com" (Worker var). Local review harness only: "127.0.0.1:<port>". */
   CRESCO_ACCESS_TEAM_DOMAIN?: string;
   /** The Access application's AUD tag, 64 hex characters (Worker var or secret). */
   CRESCO_ACCESS_AUD?: string;
   /** Comma/space separated SHA-256 hex digests of approved lower-cased emails (Worker secret). */
   CRESCO_STAGING_ALLOWED_EMAIL_SHA256?: string;
-  /**
-   * LOCAL REVIEW HARNESS ONLY: a static JWKS (public keys) used instead of fetching the team's
-   * certs. Holding public keys grants nothing (tokens still need the private key), but the
-   * deploy preflight (scripts/family-staging-preflight.mjs) refuses a hosted configuration that
-   * sets it, because hosted Access keys rotate.
-   */
-  CRESCO_ACCESS_JWKS?: string;
 };
 
 export type GateDecision =
@@ -43,33 +48,43 @@ export type GateDecision =
   | { ok: false; status: 403 | 503; reason: string };
 
 const TEAM_DOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cloudflareaccess\.com$/;
+const LOCAL_REVIEW_TEAM = /^127\.0\.0\.1:[1-9][0-9]{1,4}$/;
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const HEX64 = /^[0-9a-f]{64}$/;
 const LEEWAY_SECONDS = 60;
-const JWKS_TTL_MS = 10 * 60 * 1000;
-const JWKS_REFRESH_MIN_MS = 30 * 1000;
+export const MAX_TOKEN_LIFETIME_SECONDS = 24 * 60 * 60;
+export const JWKS_TTL_MS = 10 * 60 * 1000;
+export const JWKS_REFRESH_MIN_MS = 30 * 1000;
 
 type Jwk = JsonWebKey & { kid?: string; alg?: string };
-type JwksCacheEntry = { team: string; keys: Map<string, CryptoKey>; fetchedAt: number };
+type JwksCacheEntry = { origin: string; keys: Map<string, CryptoKey>; fetchedAt: number };
 let jwksCache: JwksCacheEntry | null = null;
 
 export function __resetJwksCacheForTests() {
   jwksCache = null;
 }
 
-export type GateConfig = { team: string; aud: string; allowlist: Set<string>; staticJwks: string | null };
+/** `origin` is the only place keys come from and the only accepted issuer. */
+export type GateConfig = { origin: string; aud: string; allowlist: Set<string> };
 
-/** Parses and validates the staging access configuration. Anything malformed returns null (deny). */
-export function readGateConfig(env: StagingEnv | undefined): GateConfig | null {
+/**
+ * Parses and validates the staging access configuration for this request. Anything malformed,
+ * and a local-review team on a non-loopback request, returns null (deny every request).
+ */
+export function readGateConfig(env: StagingEnv | undefined, requestUrl: URL): GateConfig | null {
   const team = (env?.CRESCO_ACCESS_TEAM_DOMAIN ?? "").trim().toLowerCase();
   const aud = (env?.CRESCO_ACCESS_AUD ?? "").trim().toLowerCase();
   const list = (env?.CRESCO_STAGING_ALLOWED_EMAIL_SHA256 ?? "")
     .split(/[\s,]+/)
     .map(s => s.trim().toLowerCase())
     .filter(Boolean);
-  if (!TEAM_DOMAIN.test(team) || !HEX64.test(aud)) return null;
+  if (!HEX64.test(aud)) return null;
   if (list.length === 0 || list.length > 20 || !list.every(h => HEX64.test(h))) return null;
-  const staticJwks = env?.CRESCO_ACCESS_JWKS?.trim() || null;
-  return { team, aud, allowlist: new Set(list), staticJwks };
+  let origin: string;
+  if (TEAM_DOMAIN.test(team)) origin = `https://${team}`;
+  else if (LOCAL_REVIEW_TEAM.test(team) && Number(team.split(":")[1]) <= 65535 && LOOPBACK_HOSTS.has(requestUrl.hostname)) origin = `http://${team}`;
+  else return null;
+  return { origin, aud, allowlist: new Set(list) };
 }
 
 function b64urlToBytes(input: string): Uint8Array<ArrayBuffer> {
@@ -105,17 +120,17 @@ async function importKeys(jwksText: string): Promise<Map<string, CryptoKey>> {
 }
 
 async function keyFor(config: GateConfig, kid: string, fetcher: typeof fetch, now: number): Promise<CryptoKey | null> {
-  if (config.staticJwks) return (await importKeys(config.staticJwks)).get(kid) ?? null;
-  const fresh = jwksCache && jwksCache.team === config.team && now - jwksCache.fetchedAt < JWKS_TTL_MS;
-  const canRefresh = !jwksCache || jwksCache.team !== config.team || now - jwksCache.fetchedAt >= JWKS_REFRESH_MIN_MS;
+  const same = jwksCache !== null && jwksCache.origin === config.origin;
+  const fresh = same && now - jwksCache!.fetchedAt < JWKS_TTL_MS;
+  const canRefresh = !same || now - jwksCache!.fetchedAt >= JWKS_REFRESH_MIN_MS;
   if (fresh && jwksCache!.keys.has(kid)) return jwksCache!.keys.get(kid)!;
-  if (!fresh || (!jwksCache!.keys.has(kid) && canRefresh)) {
+  if (!fresh || canRefresh) {
     // The only outbound request this Worker ever makes: the Access team's public signing keys.
-    const res = await fetcher(`https://${config.team}/cdn-cgi/access/certs`, { headers: { accept: "application/json" } });
+    const res = await fetcher(`${config.origin}/cdn-cgi/access/certs`, { headers: { accept: "application/json" }, redirect: "manual" });
     if (!res.ok) return null;
-    jwksCache = { team: config.team, keys: await importKeys(await res.text()), fetchedAt: now };
+    jwksCache = { origin: config.origin, keys: await importKeys(await res.text()), fetchedAt: now };
   }
-  return jwksCache?.keys.get(kid) ?? null;
+  return jwksCache?.origin === config.origin ? jwksCache.keys.get(kid) ?? null : null;
 }
 
 export async function sha256Hex(text: string): Promise<string> {
@@ -123,22 +138,30 @@ export async function sha256Hex(text: string): Promise<string> {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+const isTime = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0;
+
 /** Decides whether this request is from an approved adult cofounder. Never throws: errors deny. */
 export async function checkAccess(
   request: Request,
   env: StagingEnv | undefined,
   options: { fetcher?: typeof fetch; nowMs?: number } = {},
 ): Promise<GateDecision> {
-  const config = readGateConfig(env);
+  let url: URL;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return { ok: false, status: 403, reason: "ACCESS_BAD_URL" };
+  }
+  const config = readGateConfig(env, url);
   if (!config) return { ok: false, status: 503, reason: "STAGING_ACCESS_NOT_CONFIGURED" };
   const token = request.headers.get("cf-access-jwt-assertion");
   if (!token) return { ok: false, status: 403, reason: "ACCESS_ASSERTION_MISSING" };
   try {
-    const parts = token.split(".");
+    const parts = token.trim().split(".");
     if (parts.length !== 3 || token.length > 8192) return { ok: false, status: 403, reason: "ACCESS_ASSERTION_MALFORMED" };
     const header = decodeJson(parts[0]);
     const claims = decodeJson(parts[1]);
-    if (header.alg !== "RS256" || typeof header.kid !== "string") return { ok: false, status: 403, reason: "ACCESS_ASSERTION_ALG" };
+    if (header.alg !== "RS256" || typeof header.kid !== "string" || header.kid === "") return { ok: false, status: 403, reason: "ACCESS_ASSERTION_ALG" };
     const nowMs = options.nowMs ?? Date.now();
     const key = await keyFor(config, header.kid, options.fetcher ?? fetch, nowMs);
     if (!key) return { ok: false, status: 403, reason: "ACCESS_KEY_UNKNOWN" };
@@ -152,10 +175,13 @@ export async function checkAccess(
     const now = Math.floor(nowMs / 1000);
     const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
     if (!aud.includes(config.aud)) return { ok: false, status: 403, reason: "ACCESS_AUD_MISMATCH" };
-    if (claims.iss !== `https://${config.team}`) return { ok: false, status: 403, reason: "ACCESS_ISSUER_MISMATCH" };
-    if (typeof claims.exp !== "number" || claims.exp + LEEWAY_SECONDS < now) return { ok: false, status: 403, reason: "ACCESS_EXPIRED" };
-    if (typeof claims.nbf === "number" && claims.nbf - LEEWAY_SECONDS > now) return { ok: false, status: 403, reason: "ACCESS_NOT_YET_VALID" };
-    if (typeof claims.iat === "number" && claims.iat - LEEWAY_SECONDS > now) return { ok: false, status: 403, reason: "ACCESS_NOT_YET_VALID" };
+    if (claims.iss !== config.origin) return { ok: false, status: 403, reason: "ACCESS_ISSUER_MISMATCH" };
+    if (!isTime(claims.exp) || !isTime(claims.iat) || (claims.nbf !== undefined && !isTime(claims.nbf))) {
+      return { ok: false, status: 403, reason: "ACCESS_TIME_CLAIMS_INVALID" };
+    }
+    if (claims.exp + LEEWAY_SECONDS < now) return { ok: false, status: 403, reason: "ACCESS_EXPIRED" };
+    if ((claims.nbf ?? 0) - LEEWAY_SECONDS > now || claims.iat - LEEWAY_SECONDS > now) return { ok: false, status: 403, reason: "ACCESS_NOT_YET_VALID" };
+    if (claims.exp <= claims.iat || claims.exp - claims.iat > MAX_TOKEN_LIFETIME_SECONDS) return { ok: false, status: 403, reason: "ACCESS_LIFETIME_INVALID" };
     if (typeof claims.email !== "string" || !claims.email.includes("@")) return { ok: false, status: 403, reason: "ACCESS_NOT_A_PERSON" };
     const emailSha256 = await sha256Hex(claims.email.trim().toLowerCase());
     if (!config.allowlist.has(emailSha256)) return { ok: false, status: 403, reason: "ACCESS_NOT_APPROVED" };
@@ -167,10 +193,9 @@ export async function checkAccess(
 
 /* ------------------------------------------------------------------ transport */
 
-const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 /** HTTPS URL to redirect a plain-HTTP, non-loopback request to; null when no redirect applies. */
 export function httpsRedirectTarget(url: URL): string | null {
-  if (url.protocol === "https:" || LOOPBACK.has(url.hostname)) return null;
+  if (url.protocol === "https:" || LOOPBACK_HOSTS.has(url.hostname)) return null;
   return `https://${url.host}${url.pathname}${url.search}`;
 }
 
@@ -226,7 +251,7 @@ export const PERMISSIONS_POLICY = [
 ].join(", ");
 
 /** Applies the hardening headers to any response (pages, redirects, errors, static assets, denials). */
-export function hardenResponse(response: Response, opts: { nonce: string; https: boolean; immutableAsset?: boolean }): Response {
+export function hardenResponse(response: Response, opts: { nonce: string; https: boolean }): Response {
   const out = new Response(response.body, response);
   const h = out.headers;
   h.set("Content-Security-Policy", contentSecurityPolicy(opts.nonce, opts.https));
@@ -237,7 +262,9 @@ export function hardenResponse(response: Response, opts: { nonce: string; https:
   h.set("Cross-Origin-Opener-Policy", "same-origin");
   h.set("Cross-Origin-Resource-Policy", "same-origin");
   h.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-  h.set("Cache-Control", opts.immutableAsset && out.status === 200 ? "private, max-age=31536000, immutable" : "private, no-store");
+  // Protected content, assets included, is never stored: after logout or revocation nothing can be
+  // reused from the browser cache without passing the gate again.
+  h.set("Cache-Control", "private, no-store");
   if (opts.https) h.set("Strict-Transport-Security", "max-age=31536000");
   h.delete("X-Powered-By");
   h.delete("Server");

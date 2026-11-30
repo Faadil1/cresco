@@ -23,6 +23,8 @@
   },
   "workers_dev": false,
   "preview_urls": false,
+  // The staging build deletes source maps (after inventorying them) and their references.
+  "upload_source_maps": false,
   "observability": {
     "enabled": false
   },
