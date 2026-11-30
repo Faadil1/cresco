@@ -283,7 +283,7 @@ export function PaperPortfolioScreen() {
             <Link href="/try/explore/real" className={`${m.holdings.length ? secondaryBtn : primaryBtn} !min-h-11 !px-4`} data-testid="paper-go-real">
               {m.holdings.length ? <><Plus aria-hidden className="size-4"/>Paper buy</> : <>Go to real companies<ArrowRight aria-hidden className="size-4"/></>}
             </Link>
-            {m.holdings.length ? <Link href="/try/explore/real" className={`${secondaryBtn} !min-h-11 !px-4`}><Minus aria-hidden className="size-4"/>Paper sell</Link> : null}
+            {m.holdings.length ? <Link href={`/try/explore/real/${m.holdings[0].id}/trade`} className={`${secondaryBtn} !min-h-11 !px-4`} data-testid="paper-go-sell"><Minus aria-hidden className="size-4"/>Paper sell</Link> : null}
           </div>
         </div>
         {m.holdings.length ? (
@@ -295,6 +295,7 @@ export function PaperPortfolioScreen() {
                   <span className="block text-[15px] font-bold text-navy-strong">{name(h.id)?.name} <span className="text-[13px] font-semibold text-ink-2">{name(h.id)?.ticker}</span></span>
                   <span className="block text-[13px] text-ink-2">{(h.sharesHundredths / 100).toFixed(2)} paper shares · cost {usd(h.costBasisCents)}</span>
                   {h.quote ? <span className="block text-[12px] text-ink-2" data-testid={`paper-price-source-${h.id}`}>{h.quote.reference === HYPOTHETICAL_REFERENCE ? `Hypothetical practice price ${usd(h.quote.priceCents)} from ${h.quote.asOf} · invented, not a real price` : `Your price ${usd(h.quote.priceCents)} from ${h.quote.asOf} · ${h.quote.reference} · not verified`}</span> : null}
+                  <Link href={`/try/explore/real/${h.id}/trade`} className="inline-flex min-h-11 items-center gap-1 text-[13px] font-bold text-family-action underline underline-offset-4" data-testid={`paper-sell-${h.id}`}>Paper sell or buy more {name(h.id)?.ticker}</Link>
                 </span>
                 <span className="text-right text-[15px] font-bold text-navy-strong">{h.valueCents === null ? "No price" : usd(h.valueCents)}
                   {h.unrealizedCents !== null ? <span className={`block text-[13px] font-semibold ${h.unrealizedCents < 0 ? "text-loss-text" : "text-ink-2"}`}>{signed(h.unrealizedCents)}</span> : null}</span>
