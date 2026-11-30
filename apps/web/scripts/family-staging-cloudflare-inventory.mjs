@@ -8,13 +8,14 @@
 //                          Read, Zone Read, DNS Read, Workers Routes Read, Access: Apps and Policies
 //                          Read, Access: Organizations Read, Billing Read.
 //   CLOUDFLARE_ACCOUNT_ID  optional when the token sees exactly one account.
-//   STAGING_HOSTNAME       the proposed staging hostname.
+//   STAGING_HOSTNAME       the proposed hostname (a zone hostname, or <worker>.<subdomain>.workers.dev).
+//   CRESCO_WORKER_NAME     the proposed Worker name (default cresco-family-staging; public beta: cresco-family-beta).
 // Output: a JSON report and one verdict line. Without a token it prints NOT_VERIFIED and exits 2.
 // Usage: CLOUDFLARE_API_TOKEN=… STAGING_HOSTNAME=… node scripts/family-staging-cloudflare-inventory.mjs
 import { pathToFileURL } from "node:url";
 
 export const API = "https://api.cloudflare.com/client/v4";
-export const WORKER_NAME = "cresco-family-staging";
+export const DEFAULT_WORKER_NAME = "cresco-family-staging";
 const EXISTING_WORKERS = ["cresco", "cresco-family-web", "cresco-family-api", "cresco-api-stocklana"];
 
 /** GET-only Cloudflare API client. Any other method, host or path shape is refused. */
@@ -33,8 +34,8 @@ export function redact(value) {
   return JSON.parse(JSON.stringify(value, (_, v) => (typeof v === "string" && /@/.test(v) ? "[redacted]" : v)));
 }
 
-export async function inventory({ token, accountId, hostname, fetcher = fetch }) {
-  const report = { readOnly: true, method: "GET only", findings: {}, verdicts: {}, notVerified: [] };
+export async function inventory({ token, accountId, hostname, workerName = DEFAULT_WORKER_NAME, fetcher = fetch }) {
+  const report = { readOnly: true, method: "GET only", workerName, findings: {}, verdicts: {}, notVerified: [] };
   if (!token) {
     report.verdicts.overall = "NOT_VERIFIED";
     report.notVerified.push("no CLOUDFLARE_API_TOKEN provided: account, plan, zones, hostname, Worker name and Access configuration are NOT_VERIFIED");
@@ -65,7 +66,7 @@ export async function inventory({ token, accountId, hostname, fetcher = fetch })
   if (note("workers scripts", scripts)) {
     const names = scripts.result.map(s => s.id);
     report.findings.workers = { count: names.length, names, existingProtected: EXISTING_WORKERS.filter(n => names.includes(n)) };
-    report.verdicts.workerNameAvailable = !names.includes(WORKER_NAME);
+    report.verdicts.workerNameAvailable = !names.includes(workerName);
   }
   const sub = await get(`${A}/workers/subdomain`);
   if (note("workers.dev subdomain", sub)) report.findings.workersDevSubdomain = sub.result?.subdomain ?? null;
@@ -75,7 +76,14 @@ export async function inventory({ token, accountId, hostname, fetcher = fetch })
   const zones = await get(`/zones?account.id=${account.id}&per_page=50`);
   if (note("zones", zones)) {
     report.findings.zones = zones.result.map(z => ({ name: z.name, status: z.status, plan: z.plan?.name ?? null }));
-    if (hostname) {
+    if (hostname && hostname.toLowerCase().endsWith(".workers.dev")) {
+      // workers.dev: the hostname is <worker>.<account subdomain>.workers.dev; it is free exactly when the name is.
+      const host = hostname.toLowerCase();
+      const expected = report.findings.workersDevSubdomain ? `${workerName}.${report.findings.workersDevSubdomain}.workers.dev` : null;
+      report.findings.hostname = { hostname: host, workersDev: true, expected };
+      report.verdicts.hostnameAvailable = expected === host && report.verdicts.workerNameAvailable === true;
+      if (expected !== host) report.notVerified.push(`hostname: ${host} is not ${expected ?? "<unknown subdomain>"}`);
+    } else if (hostname) {
       const host = hostname.toLowerCase();
       const zone = zones.result.filter(z => host === z.name || host.endsWith(`.${z.name}`)).sort((a, b) => b.name.length - a.name.length)[0];
       report.findings.hostname = { hostname: host, zone: zone?.name ?? null, zonePlan: zone?.plan?.name ?? null };
@@ -110,7 +118,7 @@ export async function inventory({ token, accountId, hostname, fetcher = fetch })
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const report = await inventory({ token: process.env.CLOUDFLARE_API_TOKEN, accountId: process.env.CLOUDFLARE_ACCOUNT_ID, hostname: process.env.STAGING_HOSTNAME });
+  const report = await inventory({ token: process.env.CLOUDFLARE_API_TOKEN, accountId: process.env.CLOUDFLARE_ACCOUNT_ID, hostname: process.env.STAGING_HOSTNAME, workerName: process.env.CRESCO_WORKER_NAME || DEFAULT_WORKER_NAME });
   console.log(JSON.stringify(report, null, 2));
   console.log(`CLOUDFLARE_INVENTORY ${report.verdicts.overall}`);
   process.exit(report.verdicts.overall === "INVENTORY_COMPLETE" ? 0 : 2);

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { API, inventory as inventoryScript, readOnlyClient, redact } from "../../scripts/family-staging-cloudflare-inventory.mjs";
 
 const F = (f: unknown) => f as typeof fetch;
-const inventory = (o: { token: string; hostname: string; fetcher: unknown }) => inventoryScript({ accountId: undefined, ...o, fetcher: F(o.fetcher) });
+const inventory = (o: { token: string; hostname: string; fetcher: unknown; workerName?: string }) => inventoryScript({ accountId: undefined, ...o, fetcher: F(o.fetcher) });
 const ok = (result: unknown) => new Response(JSON.stringify({ success: true, result }));
 function fakeCloudflare(overrides: Record<string, unknown> = {}) {
   const routes: Record<string, unknown> = {
@@ -70,5 +70,13 @@ describe("F16 Step 0: read-only Cloudflare inventory", () => {
   });
   it("redact removes email-like strings anywhere", () => {
     expect(redact({ a: ["x@y.z", "ok"], b: { c: "name@example.org's Account" } })).toEqual({ a: ["[redacted]", "ok"], b: { c: "[redacted]" } });
+  });
+  it("public beta: checks the given Worker name and its workers.dev hostname", async () => {
+    const free = await inventory({ token: "t", workerName: "cresco-family-beta", hostname: "cresco-family-beta.example.workers.dev", fetcher: fakeCloudflare() });
+    expect(free.verdicts).toMatchObject({ workerNameAvailable: true, hostnameAvailable: true });
+    const taken = await inventory({ token: "t", workerName: "cresco-family-beta", hostname: "cresco-family-beta.example.workers.dev", fetcher: fakeCloudflare({ "/accounts/acc1/workers/scripts": [{ id: "cresco-family-beta" }] }) });
+    expect(taken.verdicts).toMatchObject({ workerNameAvailable: false, hostnameAvailable: false });
+    const wrongSub = await inventory({ token: "t", workerName: "cresco-family-beta", hostname: "cresco-family-beta.other.workers.dev", fetcher: fakeCloudflare() });
+    expect(wrongSub.verdicts.hostnameAvailable).toBe(false);
   });
 });

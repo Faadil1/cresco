@@ -1,0 +1,42 @@
+{
+  // PROPOSED public Family beta Worker. NOT DEPLOYED. Public by design: no login, no Access.
+  // A new, dedicated Worker: it shares no name, route, domain, binding or deployment with any
+  // existing Worker ("cresco", "cresco-family-web", "cresco-family-api", "cresco-api-stocklana",
+  // the private staging proposal "cresco-family-staging", NOVA or Florallis).
+  // Served only at https://cresco-family-beta.<account subdomain>.workers.dev. See
+  // docs/family/F17_PUBLIC_BETA_READINESS.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cresco-family-beta",
+  "compatibility_date": "2026-08-06",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  // vinext's Worker entry; the beta build aliases it to src/family-beta/worker.ts (vite.config.ts).
+  "main": "vinext/server/fetch-handler",
+  "assets": {
+    "directory": "dist/client",
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    // Hashed build assets and the icon are served by the asset platform (not billed as Worker
+    // requests, headers from dist/client/_headers). Everything else runs the Worker.
+    "run_worker_first": ["/*", "!/_next/static/*", "!/icon.svg"]
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "upload_source_maps": false,
+  "observability": {
+    "enabled": false
+  },
+  // Workers Paid: cap CPU per request so a pathological request cannot run long.
+  "limits": {
+    "cpu_ms": 100
+  },
+  // Per-client request limit for Worker-served requests (pages and RSC payloads).
+  "ratelimits": [
+    {
+      "name": "PUBLIC_RATE_LIMITER",
+      "namespace_id": "1701",
+      "simple": { "limit": 300, "period": 60 }
+    }
+  ]
+}
